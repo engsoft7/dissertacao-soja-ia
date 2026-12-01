@@ -2348,7 +2348,7 @@ with st.expander("Sobre a tecnologia e as fontes de dados", expanded=False):
 ''' + f'''    * **Ministério da Agricultura (tela Janela de plantio):**
       {fontes_do_plantio_md()}
 {texto_conab_sobre(LEV_ESTADO, UF, NOME_ESTADO)[1]}\n''' + f'''    * **Valor da Terra Nua (Receita Federal):** {("A tabela do exercício 2026 cobre 13 dos 38 municípios paraenses; nos demais, o painel informa que não há valor oficial, em vez de estimar." if UF == "PA" else "O painel não dispõe de uma tabela municipal oficial de VTN para este estado e, por isso, não estima nem reutiliza valores do Pará.")} Quando disponível, é referência fiscal para o ITR, não preço de mercado; não entra no cálculo da margem.
-    *Repositório Acadêmico:* [github.com/engsoft7/dissertacao-soja-ia](https://github.com/engsoft7/dissertacao-soja-ia)
+    *Repositório Acadêmico:* [github.com/engsoft7/dissertacao-soja-ia](https://github.com/engsoft7/agrointeligencia)
 
     ---
     **AgroInteligência** | Plataforma de Inteligência Preditiva para Safra de Soja — {NOME_ESTADO}

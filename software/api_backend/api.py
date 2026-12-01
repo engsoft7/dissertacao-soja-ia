@@ -12,6 +12,7 @@ import precos_para
 import precos_conab
 import avisos_inmet
 import plantio
+from operacao import RefreshGate, health_payload
 from idioma import idioma as idioma_do_pedido, textos_en
 from fastapi import FastAPI, Header, HTTPException
 from functools import lru_cache
@@ -40,23 +41,14 @@ import model as M
 # simulação é o de porteira da CONAB, constante e definido em financas.py.
 _finance_cache = {"cbot_saca": None, "usd_brl": None, "ts": 0.0}
 _finance_lock = threading.Lock()
-_finance_refreshing = False
+_finance_refresh_gate = RefreshGate()
 
 
 def _iniciar_refresh_finance() -> bool:
     """Inicia no máximo uma atualização de cotações por processo."""
-    global _finance_refreshing
-    with _finance_lock:
-        if _finance_refreshing:
-            return False
-        _finance_refreshing = True
-    try:
-        threading.Thread(target=_refresh_finance, daemon=True).start()
-        return True
-    except Exception:
-        with _finance_lock:
-            _finance_refreshing = False
-        raise
+    return _finance_refresh_gate.start(
+        lambda: threading.Thread(target=_refresh_finance, daemon=True).start()
+    )
 
 
 def _refresh_finance():
@@ -82,9 +74,7 @@ def _refresh_finance():
     except Exception as e:
         print(f"Finance refresh erro (usando cache): {e}", flush=True)
     finally:
-        global _finance_refreshing
-        with _finance_lock:
-            _finance_refreshing = False
+        _finance_refresh_gate.finish()
 
     # A cotação física por praça vinha da Notícias Agrícolas, que desde
     # 12/11/2026 barra acesso automático (issue #187) e saiu do produto. Os
@@ -388,27 +378,13 @@ def ping():
 @app.get("/api/health")
 def health():
     """Readiness operacional sem expor caminhos, credenciais ou dados pessoais."""
-    disponiveis = estados.disponiveis()
-    estado_status = []
-    for e in disponiveis:
-        ce = AppState.estados.get(e.uf)
-        estado_status.append({
-            "uf": e.uf,
-            "carregado": ce is not None,
-            "ano_referencia": int(ce.last_year) if ce is not None else None,
-            "origem": getattr(ce, "origem", None) if ce is not None else None,
-        })
-    total_prontos = sum(1 for item in estado_status if item["carregado"])
-    total = len(estado_status)
-    modelo_padrao_pronto = AppState.estados.get(estados.PADRAO) is not None
-    return {
-        "status": "ready" if modelo_padrao_pronto else "degraded",
-        "model_loaded": AppState.df is not None,
-        "estados_prontos": total_prontos,
-        "estados_disponiveis": total,
-        "estados": estado_status,
-        "timestamp": int(time.time()),
-    }
+    return health_payload(
+        estados.disponiveis(),
+        AppState.estados,
+        estados.PADRAO,
+        AppState.df is not None,
+        int(time.time()),
+    )
 
 
 class PrevisaoRequest(BaseModel):

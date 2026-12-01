@@ -310,7 +310,7 @@ def semanal_por_regiao_imediata(linhas: Iterable[bytes]) -> tuple[list[dict], co
         saida[chave] = {"uf": uf, "cod_ibge_regiao": codigo, "regiao_imediata": regiao,
                         "inicio": ini.isoformat(), "fim": fim.isoformat(),
                         "preco_kg": preco[0], "preco_saca": preco[1],
-                        "unidade_medida": unidade, "valor_original": r["vlr_produto_kg"].strip()}
+                        "unidade_medida": unidade, "valor_original": _formata(preco[0])}
     return sorted(saida.values(), key=lambda x: (x["uf"], x["regiao_imediata"], x["inicio"])), descartes
 
 def _ordena_semanal(linhas: Iterable[dict]) -> list[dict]:

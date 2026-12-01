@@ -1,4 +1,4 @@
-"""Testes unitários do endpoint operacional da API."""
+"""Testes da lógica operacional sem importar o servidor FastAPI ou carregar modelos."""
 from pathlib import Path
 from types import SimpleNamespace
 import sys
@@ -6,64 +6,67 @@ import sys
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / "software" / "api_backend"))
 
-import api
+from operacao import RefreshGate, health_payload
 
 
-def test_health_informa_prontidao_parcial_sem_expor_dados_internos(monkeypatch):
+def test_health_informa_prontidao_parcial_sem_expor_dados_internos():
     estados = [
         SimpleNamespace(uf="PA", nome="Pará"),
         SimpleNamespace(uf="MT", nome="Mato Grosso"),
     ]
     carregado = SimpleNamespace(last_year=2024, origem="cache da build")
-    monkeypatch.setattr(api.estados, "disponiveis", lambda: estados)
-    monkeypatch.setattr(api.AppState, "estados", {"PA": carregado})
-    monkeypatch.setattr(api.AppState, "df", object())
 
-    resultado = api.health()
+    resultado = health_payload(estados, {"PA": carregado}, "PA", True, 123456)
 
-    assert resultado["status"] == "ready"
-    assert resultado["model_loaded"] is True
-    assert resultado["estados_prontos"] == 1
-    assert resultado["estados_disponiveis"] == 2
-    assert resultado["estados"] == [
-        {"uf": "PA", "carregado": True, "ano_referencia": 2024, "origem": "cache da build"},
-        {"uf": "MT", "carregado": False, "ano_referencia": None, "origem": None},
-    ]
-    assert "timestamp" in resultado
+    assert resultado == {
+        "status": "ready",
+        "model_loaded": True,
+        "estados_prontos": 1,
+        "estados_disponiveis": 2,
+        "estados": [
+            {"uf": "PA", "carregado": True, "ano_referencia": 2024, "origem": "cache da build"},
+            {"uf": "MT", "carregado": False, "ano_referencia": None, "origem": None},
+        ],
+        "timestamp": 123456,
+    }
     assert not any("path" in chave.lower() or "secret" in chave.lower()
                    for chave in resultado)
 
 
-def test_health_fica_degraded_quando_estado_padrao_nao_esta_pronto(monkeypatch):
-    monkeypatch.setattr(
-        api.estados, "disponiveis",
-        lambda: [SimpleNamespace(uf="PA", nome="Pará")],
+def test_health_fica_degraded_quando_estado_padrao_nao_esta_pronto():
+    resultado = health_payload(
+        [SimpleNamespace(uf="PA", nome="Pará")], {}, "PA", False, 123456
     )
-    monkeypatch.setattr(api.AppState, "estados", {})
-    monkeypatch.setattr(api.AppState, "df", None)
-
-    resultado = api.health()
 
     assert resultado["status"] == "degraded"
     assert resultado["model_loaded"] is False
     assert resultado["estados_prontos"] == 0
 
 
-def test_atualizacao_financeira_nao_abre_threads_concorrentes(monkeypatch):
+def test_refresh_gate_impede_threads_concorrentes():
+    gate = RefreshGate()
     iniciadas = []
 
-    class ThreadFake:
-        def __init__(self, target, daemon):
-            self.target = target
-            self.daemon = daemon
+    assert gate.start(lambda: iniciadas.append("primeira")) is True
+    assert gate.start(lambda: iniciadas.append("segunda")) is False
+    assert iniciadas == ["primeira"]
 
-        def start(self):
-            iniciadas.append(self)
+    gate.finish()
+    assert gate.start(lambda: iniciadas.append("terceira")) is True
+    assert iniciadas == ["primeira", "terceira"]
 
-    monkeypatch.setattr(api.threading, "Thread", ThreadFake)
-    monkeypatch.setattr(api, "_finance_refreshing", False)
 
-    assert api._iniciar_refresh_finance() is True
-    assert api._iniciar_refresh_finance() is False
-    assert len(iniciadas) == 1
-    assert api._finance_refreshing is True
+def test_refresh_gate_libera_trava_se_o_inicio_falhar():
+    gate = RefreshGate()
+
+    def falha():
+        raise RuntimeError("não iniciou")
+
+    try:
+        gate.start(falha)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("A falha de inicialização deveria ser propagada")
+
+    assert gate.start(lambda: None) is True

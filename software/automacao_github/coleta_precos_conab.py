@@ -4,8 +4,9 @@
 A CONAB levanta toda semana os preços agropecuários e publica o resultado no
 Portal de Informações Agropecuárias, em arquivos de texto abertos:
 
-    PrecosSemanalMunicipio.txt   semana a semana, por município levantado
-    PrecosMensalUF.txt           média do mês, por unidade da federação
+    PrecosSemanalMunicipio.txt       semana a semana, por município levantado
+    PrecosSemanalRegiaoImediata.txt  semana a semana, por região geográfica imediata
+    PrecosMensalUF.txt               média do mês, por unidade da federação
 
 Os dois trazem todos os produtos e níveis de comercialização (varejo, atacado,
 preço pago e preço recebido pelo produtor), em R$/kg. Daqui sai só a soja em
@@ -34,7 +35,7 @@ Uso:
     python coleta_precos_conab.py --diagnostico
         baixa e resume, sem gravar nada
     python coleta_precos_conab.py --saida pesquisa/dados/conab [--resumo resumo.md]
-        grava precos_soja_semanal_municipio.csv e precos_soja_mensal_uf.csv
+        grava as séries semanal municipal, semanal regional e mensal por UF
 """
 from __future__ import annotations
 
@@ -55,6 +56,7 @@ import requests
 PASTA = "https://portaldeinformacoes.conab.gov.br/downloads/arquivos/"
 URL_SEMANAL = PASTA + "PrecosSemanalMunicipio.txt"
 URL_MENSAL = PASTA + "PrecosMensalUF.txt"
+URL_REGIONAL = PASTA + "PrecosSemanalRegiaoImediata.txt"
 PAGINA = "https://portaldeinformacoes.conab.gov.br/download-arquivos.html"
 UA = {"User-Agent": "AgroInteligencia-Dissertacao/1.0 (UFPA; pesquisa academica)"}
 
@@ -105,11 +107,16 @@ COLUNAS_SEMANAL = ("produto", "classificao_produto", "id_produto", "nom_municipi
                    "dsc_nivel_comercializacao", "valor_produto_kg")
 COLUNAS_MENSAL = ("produto", "classificao_produto", "id_produto", "uf", "regiao", "ano", "mes",
                   "dsc_nivel_comercializacao", "valor_produto_kg")
+COLUNAS_REGIONAL = ("produto", "classificao_produto", "id_produto", "nom_regiao_imediata", "cod_ibge", "uf",
+                    "regiao", "ano", "mes", "semana", "data_inicial_final_semana", "nivel_comercializacao",
+                    "vlr_unidade_medida", "unidade_medida", "vlr_produto_kg")
 
 ARQ_SEMANAL = "precos_soja_semanal_municipio.csv"
 ARQ_MENSAL = "precos_soja_mensal_uf.csv"
+ARQ_REGIONAL = "precos_soja_semanal_regiao_imediata.csv"
 CAMPOS_SEMANAL = ("uf", "cod_ibge", "municipio", "inicio", "fim", "preco_kg", "preco_saca")
 CAMPOS_MENSAL = ("uf", "ano", "mes", "preco_kg", "preco_saca")
+CAMPOS_REGIONAL = ("uf", "cod_ibge_regiao", "regiao_imediata", "inicio", "fim", "preco_kg", "preco_saca", "unidade_medida", "valor_original")
 
 _MINUSCULAS = {"DA", "DAS", "DE", "DO", "DOS", "E"}
 
@@ -263,6 +270,49 @@ def mensal_por_uf(linhas: Iterable[bytes]) -> tuple[list[dict], collections.Coun
     return _ordena_mensal(saida.values()), descartes
 
 
+def semanal_por_regiao_imediata(linhas: Iterable[bytes]) -> tuple[list[dict], collections.Counter]:
+    """Soja em grão recebida pelo produtor, por região geográfica imediata e semana.
+
+    O código IBGE de seis dígitos identifica a região imediata, não um município.
+    O preço oficial em R$/kg é mantido e convertido para R$/saca de 60 kg.
+    Só aceita unidade kg para impedir conversão de unidade errada.
+    """
+    saida: dict[tuple, dict] = {}
+    descartes: collections.Counter = collections.Counter()
+    for r in registros(linhas, COLUNAS_REGIONAL, descartes):
+        uf = r["uf"].strip().upper()
+        if uf not in ESTADOS or normaliza(r["produto"]) != "SOJA":
+            continue
+        if not normaliza(r["classificao_produto"]).startswith("EM GR"):
+            continue
+        if "RECEBIDO" not in normaliza(r["nivel_comercializacao"]):
+            continue
+        unidade = normaliza(r["unidade_medida"])
+        if unidade != "KG":
+            descartes["unidade diferente de kg"] += 1
+            continue
+        preco = _preco(r["vlr_produto_kg"], descartes)
+        if preco is None:
+            continue
+        try:
+            ini, fim = semana(r["data_inicial_final_semana"])
+        except ValueError:
+            descartes["semana ilegível"] += 1
+            continue
+        codigo = r["cod_ibge"].strip()
+        if not re.fullmatch(r"\d{6}", codigo):
+            descartes["código IBGE regional inválido"] += 1
+            continue
+        regiao = " ".join(r["nom_regiao_imediata"].strip().split()).title()
+        chave = (uf, codigo, ini.isoformat())
+        if chave in saida and saida[chave]["preco_kg"] != preco[0]:
+            descartes["semana regional repetida com outro valor (vale a última)"] += 1
+        saida[chave] = {"uf": uf, "cod_ibge_regiao": codigo, "regiao_imediata": regiao,
+                        "inicio": ini.isoformat(), "fim": fim.isoformat(),
+                        "preco_kg": preco[0], "preco_saca": preco[1],
+                        "unidade_medida": unidade, "valor_original": r["vlr_produto_kg"].strip()}
+    return sorted(saida.values(), key=lambda x: (x["uf"], x["regiao_imediata"], x["inicio"])), descartes
+
 def _ordena_semanal(linhas: Iterable[dict]) -> list[dict]:
     return sorted(linhas, key=lambda x: (x["uf"], x["municipio"], x["cod_ibge"], x["inicio"]))
 
@@ -316,7 +366,7 @@ def _br(iso: str) -> str:
     return f"{d}/{m}/{a}"
 
 
-def resumo(semanal: list[dict], mensal: list[dict], descartes: collections.Counter) -> str:
+def resumo(semanal: list[dict], mensal: list[dict], regional: list[dict], descartes: collections.Counter) -> str:
     """O que há em cada estado, para o log e para o corpo do PR."""
     out = ["## Preço da soja em grão recebido pelo produtor (CONAB)", "",
            f"Fonte: [Portal de Informações Agropecuárias da CONAB]({PAGINA}), "
@@ -332,6 +382,18 @@ def resumo(semanal: list[dict], mensal: list[dict], descartes: collections.Count
             out.append(f"| {uf} | {mun} | {len(ls)} | {_br(ls[0]['inicio'])} | "
                        f"{_br(ls[-1]['inicio'])} a {_br(ls[-1]['fim'])} | {_reais(ls[-1]['preco_saca'])} |")
         out.append("")
+    if regional:
+        out += ["### Preço semanal por região geográfica imediata", "",
+                "| UF | Região imediata | Código IBGE regional | Última semana | Preço |",
+                "|---|---|---:|---|---:|"]
+        grupos = collections.defaultdict(list)
+        for l in regional:
+            grupos[(l["uf"], l["cod_ibge_regiao"], l["regiao_imediata"])].append(l)
+        for (uf, codigo, nome), ls in sorted(grupos.items()):
+            ultima = max(ls, key=lambda x: x["inicio"])
+            inicio, fim = _br(ultima["inicio"]), _br(ultima["fim"])
+            out.append(f"| {uf} | {nome} | {codigo} | {inicio} a {fim} | {_reais(ultima['preco_saca'])} |")
+        out += ["", "A cotação é regional; não representa uma cotação municipal.", ""]
     if mensal:
         out += ["### Média do mês por estado", "", "| UF | Meses | Desde | Último mês | Preço |", "|---|---:|---|---|---:|"]
         grupos = collections.defaultdict(list)
@@ -342,7 +404,7 @@ def resumo(semanal: list[dict], mensal: list[dict], descartes: collections.Count
             out.append(f"| {uf} | {len(ls)} | {int(ls[0]['mes']):02d}/{ls[0]['ano']} | "
                        f"{int(ls[-1]['mes']):02d}/{ls[-1]['ano']} | {_reais(ls[-1]['preco_saca'])} |")
         out.append("")
-    sem_dado = [uf for uf in ESTADOS if uf not in {l["uf"] for l in semanal} | {l["uf"] for l in mensal}]
+    sem_dado = [uf for uf in ESTADOS if uf not in {l["uf"] for l in semanal} | {l["uf"] for l in mensal} | {l["uf"] for l in regional}]
     if sem_dado:
         out += [f"Sem preço de soja em grão nos arquivos: {', '.join(sem_dado)}.", ""]
     if descartes:
@@ -368,18 +430,23 @@ def main(argv: list[str] | None = None) -> int:
 
     semanal, d1 = semanal_por_municipio(baixa(URL_SEMANAL))
     mensal, d2 = mensal_por_uf(baixa(URL_MENSAL))
-    if not semanal and not mensal:
+    regional, d3 = semanal_por_regiao_imediata(baixa(URL_REGIONAL))
+    if not semanal and not mensal and not regional:
         raise FormatoNovo("nenhuma linha de soja em grão (preço recebido pelo produtor) nos estados do produto")
 
     if args.saida is not None and not args.diagnostico:
         semanal = _ordena_semanal(junta(le_csv(args.saida / ARQ_SEMANAL), semanal, ("uf", "cod_ibge", "inicio")))
         mensal = _ordena_mensal(junta(le_csv(args.saida / ARQ_MENSAL), mensal, ("uf", "ano", "mes")))
+        regional = sorted(junta(le_csv(args.saida / ARQ_REGIONAL), regional,
+                                 ("uf", "cod_ibge_regiao", "inicio")),
+                          key=lambda x: (x["uf"], x["regiao_imediata"], x["inicio"]))
         mudou = [nome for nome, linhas, campos in ((ARQ_SEMANAL, semanal, CAMPOS_SEMANAL),
-                                                   (ARQ_MENSAL, mensal, CAMPOS_MENSAL))
+                                                   (ARQ_MENSAL, mensal, CAMPOS_MENSAL),
+                                                   (ARQ_REGIONAL, regional, CAMPOS_REGIONAL))
                  if grava(linhas, campos, args.saida / nome)]
         print("Arquivos alterados:", ", ".join(mudou) if mudou else "nenhum")
 
-    texto_resumo = resumo(semanal, mensal, d1 + d2)
+    texto_resumo = resumo(semanal, mensal, regional, d1 + d2 + d3)
     print(texto_resumo)
     if args.resumo is not None:
         args.resumo.write_text(texto_resumo, encoding="utf-8")

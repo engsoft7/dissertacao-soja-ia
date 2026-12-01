@@ -88,3 +88,58 @@
   .loading i { animation: none; }
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+
+/* Legibilidade: tipografia ampliada em celulares */
+@media (max-width: 850px) {
+  body { font-size: 15px; }
+  .crumb { font-size: 12px; }
+  .heading p { font-size: 14px; }
+  .filters label { font-size: 11px; letter-spacing: .4px; }
+  .filters select, .city-select select { font-size: 14px; }
+  .hero-tag { font-size: 10px; }
+  .hero p { font-size: 14px; }
+  .kpi-head { font-size: 12px; }
+  .kpi > b { font-size: 18px; }
+  .kpi > small { font-size: 11px; }
+  .section-title h3, .panel-title h3 { font-size: 16px; }
+  .section-title > span { font-size: 10px; }
+  .panel-title p { font-size: 13px; }
+  .legend { font-size: 11px; }
+  .insight b { font-size: 13px; }
+  .insight p, .note { font-size: 12px; }
+  .finance small { font-size: 11px; }
+  .finance b { font-size: 15px; }
+  th, td { font-size: 12px; }
+  footer { font-size: 11px; }
+}
+@media (max-width: 560px) {
+  .crumb { font-size: 11px; }
+  .heading p { font-size: 14px; }
+  .eyebrow { font-size: 10px; letter-spacing: .7px; }
+  .filters label { font-size: 11px; }
+  .filters select, .city-select select { font-size: 14px; }
+  .hero-tag { font-size: 9px; }
+  .hero p { font-size: 14px; line-height: 1.6; }
+  .kpi-head { font-size: 11px; }
+  .kpi > b { font-size: 17px; }
+  .kpi > small { font-size: 11px; }
+  .panel-title h3 { font-size: 15px; }
+  .panel-title p { font-size: 12px; }
+  .legend { font-size: 11px; }
+  .finance small { font-size: 10px; }
+  .finance b { font-size: 14px; }
+  .sources span { font-size: 11px; }
+  .scenario-tag { font-size: 10px; }
+  .alert-heading b { font-size: 14px; }
+  .error, .loading, .empty { font-size: 12px; }
+  footer { font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .crumb { font-size: 10px; }
+  .kpi-head { font-size: 10px; }
+  .kpi > b { font-size: 16px; }
+  .kpi > small { font-size: 10px; }
+  .filters label { font-size: 11px; }
+  .filters select, .city-select select { font-size: 14px; }
+}

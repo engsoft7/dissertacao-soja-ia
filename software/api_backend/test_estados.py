@@ -96,8 +96,12 @@ def test_previsao_financas_simulacao_e_mapa(cliente):
     assert m["uf"] == "MA" and m["para"] is None and m["conab_fonte"].startswith("CONAB, Balsas")
     # A média do mês da CONAB é a do próprio estado (nula enquanto a coleta não a tiver).
     assert m["conab_mensal"] is None or m["conab_mensal"]["uf"] == "MA"
+    assert isinstance(m["conab_semanal_regional"], list)
+    assert all(x["uf"] == "MA" and len(x["cod_ibge_regiao"]) == 6 for x in m["conab_semanal_regional"])
     pa = cliente.get("/api/mercado").json()
     assert pa["conab_mensal"] is None or pa["conab_mensal"]["uf"] == "PA"
+    assert isinstance(pa["conab_semanal_regional"], list)
+    assert all(x["uf"] == "PA" and len(x["cod_ibge_regiao"]) == 6 for x in pa["conab_semanal_regional"])
 
 
 def test_textos_da_praca_em_reais():

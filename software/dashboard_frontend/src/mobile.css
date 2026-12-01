@@ -1,0 +1,90 @@
+/* Ajustes dedicados para telas menores. Mantém o layout desktop inalterado. */
+@media (max-width: 850px) {
+  html, body, #root { min-width: 320px; width: 100%; min-height: 100%; }
+  .app { min-height: 100dvh; overflow-x: clip; }
+  main { width: 100%; min-width: 0; }
+  .sidebar { padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .topbar {
+    min-height: 60px;
+    height: auto;
+    padding-top: max(7px, env(safe-area-inset-top));
+    padding-bottom: 7px;
+    gap: 8px;
+  }
+  .content { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .heading { align-items: stretch; }
+  .filters { width: 100%; }
+  .filters label, .filters select, .city-select { min-width: 0; }
+  .columns, .columns.lower { grid-template-columns: minmax(0, 1fr); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel, .kpi { min-width: 0; }
+  .chart, .chart > div { min-width: 0; max-width: 100%; }
+  .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+  .table-wrap table { min-width: 560px; }
+  .map-frame { width: 100%; max-width: 100%; }
+  .mobile-menu, .close-menu, .icon-btn, .nav-item, .primary, .outline { min-height: 44px; }
+  button, select, input { touch-action: manipulation; }
+}
+
+@media (max-width: 560px) {
+  .topbar { min-height: 58px; padding-left: 10px; padding-right: 10px; }
+  .crumb { flex: 1 1 auto; min-width: 0; font-size: 10px; }
+  .top-actions { flex: 0 0 auto; gap: 5px; }
+  .top-actions .avatar.mini { display: none; }
+  .top-actions .install-btn { width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; gap: 0; font-size: 0; }
+  .top-actions .install-btn svg { width: 16px; height: 16px; }
+  .content { padding: 18px 12px 24px; }
+  .heading { gap: 13px; margin-bottom: 18px; }
+  .heading h1 { font-size: clamp(23px, 6.5vw, 29px); line-height: 1.16; overflow-wrap: anywhere; }
+  .heading p { font-size: 12px; line-height: 1.55; }
+  .filters { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 8px; }
+  .filters label { font-size: 8px; }
+  .filters select, .city-select { width: 100%; min-height: 46px; }
+  .city-select select { min-width: 0; width: 100%; }
+  .hero { min-height: 0; padding: 22px 16px; margin-bottom: 20px; }
+  .hero-copy { max-width: 100%; }
+  .hero h2 { font-size: clamp(25px, 7.2vw, 30px); line-height: 1.14; }
+  .hero p { max-width: 255px; font-size: 11px; line-height: 1.65; }
+  .hero-graphic { right: -105px; opacity: .12; pointer-events: none; }
+  .hero-year { display: none; }
+  .kpis { gap: 8px; margin-bottom: 12px; }
+  .kpi { min-height: 108px; padding: 11px 10px; }
+  .kpi-head { align-items: flex-start; gap: 5px; font-size: 9px; line-height: 1.35; }
+  .kpi-head span { flex: 0 0 27px; width: 27px; height: 27px; }
+  .kpi > b { white-space: normal; overflow-wrap: anywhere; font-size: clamp(13px, 3.8vw, 16px); line-height: 1.25; }
+  .kpi > small { display: block; font-size: 8px; line-height: 1.4; }
+  .panel { padding: 15px 12px; }
+  .panel-head { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+  .panel-title h3 { font-size: 13px; line-height: 1.35; }
+  .panel-title p { font-size: 10px; line-height: 1.5; }
+  .chart { height: 215px; }
+  .chart.tall { height: 275px; }
+  .legend { flex-wrap: wrap; gap: 8px 12px; }
+  .legend small { width: 100%; margin-left: 0; }
+  .finance { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .finance > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .finance b { text-align: right; font-size: 13px; }
+  .scenario-controls { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .scenario-controls .primary { grid-column: auto; width: 100%; justify-content: center; }
+  .scenario-result { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .scenario-result > div { padding-bottom: 9px; border-bottom: 1px solid var(--border); }
+  .scenario-result > div:last-child { padding-bottom: 0; border-bottom: 0; }
+  .json-grid, .planting-summary { grid-template-columns: minmax(0, 1fr); }
+  .map-frame { height: min(62dvh, 520px); min-height: 360px; }
+  footer { flex-direction: column; gap: 8px; line-height: 1.5; }
+}
+
+@media (max-width: 380px) {
+  .content { padding-left: 10px; padding-right: 10px; }
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .kpi { padding: 10px 8px; }
+  .kpi-head { font-size: 8px; }
+  .kpi > b { font-size: 13px; }
+  .top-actions { gap: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar { transition: none; }
+  .loading i { animation: none; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

@@ -1350,6 +1350,12 @@ fator_tecnologico = st.sidebar.number_input(
 )
 st.sidebar.caption("Baseline: Quantas sacas/ha a fazenda colhe em um ano normal?")
 
+def info_popover(explicacao: str, rotulo: str = "Ver explicação") -> None:
+    """Mostra explicações sob demanda, sem ocupar espaço permanente na tela."""
+    with st.popover("ⓘ", help=rotulo):
+        st.markdown(explicacao)
+
+
 def titulo_com_info(titulo: str, explicacao: str, nivel: str = "subheader") -> None:
     """Título enxuto com explicação opcional em um ícone de informação."""
     col_titulo, col_info = st.columns([0.94, 0.06])
@@ -1499,7 +1505,7 @@ if tela_atual == "📍 Inteligência Territorial":
             assoc = getattr(estimador, "associacao", None) or M.associacao_climatica(df)
             fc, ft = assoc["chuva"]["faixa"], assoc["temperatura"]["faixa"]
             sinal = lambda v, c: f"{v:+.{c}f}".replace(".", ",")
-            st.caption(
+            info_popover(
                 f"Os limites são a faixa observada nos {len(df)} registros da base: chuva de "
                 f"{sinal(fc[0], 0)}% a {sinal(fc[1], 0)}% e temperatura de {sinal(ft[0], 1)} a "
                 f"{sinal(ft[1], 1)} °C em relação ao normal de cada município. A base não tem o que "
@@ -1522,7 +1528,7 @@ if tela_atual == "📍 Inteligência Territorial":
                 if a["vale"]:
                     return f"{rotulo}: {sinal(a['kg_ha'], 1)} kg/ha {por} ({ic})"
                 return f"{rotulo}: sem efeito claro ({ic}), não entra no cenário"
-            st.caption(
+            info_popover(
                 f"**O que este número vale.** É o efeito medido na base {ESTADO.do}, em relação ao "
                 "normal de cada município, com o intervalo de confiança "
                 "por reamostragem de safras. " +
@@ -1559,9 +1565,9 @@ if tela_atual == "📍 Inteligência Territorial":
                   <span style="color:var(--text-muted);">{unidade}</span>
                 </div>"""
             st.markdown(html, unsafe_allow_html=True)
-            st.caption(
+            info_popover(
                 "**Dica:** Clique em qualquer ponto do mapa para alternar o município selecionado (Vermelho = Principal | Azul = Comparação).")
-            st.caption(
+            info_popover(
                 "**Geometrias:** contorno do estado da malha municipal do IBGE e "
                 "rios do Natural Earth, ambos versionados em `pesquisa/dados/`. "
                 "O mapa não usa camada de terceiros em tempo de execução.")
@@ -1651,14 +1657,14 @@ if tela_atual == "📈 Análise Histórica":
                                             Nome=[disp(m) for m in serie_obs["municipio"]]),
                            is_dark=is_dark, unidade=unidade, projecao=projecao),
         width="stretch", config=SEM_BARRA)
-    st.caption(
+    info_popover(
         "O trecho tracejado é projeção, não safra publicada: são as três "
         "seguintes à última do IBGE, e o hover traz a margem de cada uma. "
         "Sem clima observado para elas, o modelo usa a média climática do "
         "município — o que sobra, ali, é a tendência. A linha cheia traz todas "
         "as safras que o IBGE publicou, inclusive as que a máscara do MapBiomas "
         "não captou e que, por isso, ficam fora do modelo.")
-    st.caption("Gráfico interativo: arraste para selecionar um período, dois toques para resetar o zoom.")
+    info_popover("Gráfico interativo: arraste para selecionar um período, dois toques para resetar o zoom.")
 
     st.subheader("Expansão da área plantada")
     st.plotly_chart(plot_area(serie_plot, is_dark=is_dark),
@@ -1687,7 +1693,7 @@ if tela_atual == "💰 Viabilidade Financeira":
         "Informe os valores praticados na sua propriedade e ajuste a expectativa "
         "produtiva na barra lateral para aproximar a simulação da realidade da fazenda.",
         nivel="markdown")
-    st.caption("Ajuste preço, custo e produtividade para simular o resultado da sua fazenda.")
+    info_popover("Ajuste preço, custo e produtividade para simular o resultado da sua fazenda.")
 
     with st.spinner("Processando margem de lucro com IA Georreferenciada..."):
         r_eco = ajustar_r(estimador.estimar(municipio, int(ano_alvo)))
@@ -1712,7 +1718,7 @@ if tela_atual == "💰 Viabilidade Financeira":
         # módulo. Foi exatamente isso que derrubou o app publicado em 30/08/2026.
         print(f"[painel] base de custos indisponivel: {type(e).__name__}: {e}",
               flush=True)
-        st.caption(
+        info_popover(
             "A base de custos não pôde ser consultada agora. O custo abaixo é a "
             "referência da CONAB adotada pelo produto, o VTN não é exibido e "
             "todos os campos continuam editáveis.")
@@ -1814,7 +1820,7 @@ if tela_atual == "💰 Viabilidade Financeira":
     prod_e_do_usuario = abs(est_sacas_ha - est_modelo_sc) > 0.05
     rotulo_prod = "informada" if prod_e_do_usuario else "projetada"
     if prod_e_do_usuario:
-        st.caption(
+        info_popover(
             f"Calculando sobre {dec(est_sacas_ha)} sc/ha, informadas por você. "
             f"O modelo estima {dec(est_modelo_sc)} sc/ha "
             f"({qtd(r_eco['estimativa_kg_ha'])} kg/ha).")
@@ -1893,7 +1899,7 @@ if tela_atual == "💰 Viabilidade Financeira":
     </div>
     """, unsafe_allow_html=True)
 
-    st.caption(
+    info_popover(
         f"As faixas vêm do erro típico do modelo (± {dec(erro_sacas)} sc/ha, "
         f"o mesmo do cartão de validação), convertido a {brl_md(preco)} por saca: "
         f"± {brl_md(erro_reais)}/ha. A faixa cobre só o erro do modelo na "
@@ -1907,7 +1913,7 @@ if tela_atual == "💰 Viabilidade Financeira":
     # referência apurou. Sem elas a margem operacional é fácil de ler como lucro.
     renda_fatores_ha = CUSTO_TOTAL_PADRAO_HA - CUSTO_OPERACIONAL_PADRAO_HA
     margem_total = margem_ha - renda_fatores_ha
-    st.caption(
+    info_popover(
         f"**A custo total:** a margem acima é operacional e não remunera o "
         f"patrimônio empregado. Descontando também a renda de fatores da CONAB "
         f"({brl_md(renda_fatores_ha, 2)}/ha, que remunera terra e capital), "
@@ -1928,7 +1934,7 @@ if tela_atual == "💰 Viabilidade Financeira":
 
     resultado_ref = (PRECO_RECEBIDO_CONAB_SACA_REF
                      - CUSTO_OPERACIONAL_CONAB_SACA_REF) * PRODUTIVIDADE_REFERENCIA_CONAB_SC
-    st.caption(
+    info_popover(
         f"**Na praça de referência:** no mesmo levantamento da CONAB, em "
         f"{PRACA_CONAB}, o preço recebido ({brl_md(PRECO_RECEBIDO_CONAB_SACA_REF, 2)}"
         f"/sc) ficou abaixo do custo operacional "
@@ -1938,12 +1944,12 @@ if tela_atual == "💰 Viabilidade Financeira":
         f"referência do levantamento ({PRODUTIVIDADE_REFERENCIA_CONAB_SC:.0f} sc/ha), "
         f"já que o custo por hectare não acompanha essa diferença.")
     if vtn_publicado is None:
-        st.caption(
+        info_popover(
             f"**Valor da Terra Nua ({disp(municipio)}):** a Receita Federal não "
             f"publica VTN para este município na tabela do exercício 2026. O "
             f"painel informa isso em vez de estimar um valor.")
     else:
-        st.caption(
+        info_popover(
             # duas casas: a Receita publica o VTN ao centavo e a nota existe para ser
             # conferida contra a tabela oficial
             f"**Valor da Terra Nua ({disp(municipio)}):** {brl_md(vtn_publicado, 2)}"
@@ -1963,7 +1969,7 @@ if tela_atual == "💰 Viabilidade Financeira":
         st.subheader("Preço da soja no Pará")
         para, cot_mes = buscar_preco_para()
         if not para or not para.get("meses"):
-            st.caption("A série mensal do Pará não pôde ser consultada agora; "
+            info_popover("A série mensal do Pará não pôde ser consultada agora; "
                        "a estimativa volta quando a fonte responder.")
         else:
             # O Streamlit Cloud, ao receber um push, roda o app.py novo mas mantém
@@ -1986,7 +1992,7 @@ if tela_atual == "💰 Viabilidade Financeira":
                       ("+" if para["base_brl_saca"] >= 0 else "−") + brl(abs(para["base_brl_saca"]), 2) + "/sc")
             st.plotly_chart(plot_para_mensal(para["meses"], is_dark=is_dark),
                             width="stretch", config={"displayModeBar": False})
-            st.caption(
+            info_popover(
                 f"Médias mensais em reais por saca. Pará: {para['fonte']}; o mês corrente "
                 f"entra com a média parcial. Chicago: contrato mais próximo da CBOT, "
                 f"convertido pelo dólar de cada dia. A base de cada mês é a diferença "
@@ -1995,7 +2001,7 @@ if tela_atual == "💰 Viabilidade Financeira":
             if cot_mes and cot_mes.get("velas"):
                 st.plotly_chart(plot_para_diario(cot_mes["velas"], is_dark=is_dark),
                                 width="stretch", config={"displayModeBar": False})
-                st.caption(
+                info_popover(
                     f"Último mês, dia a dia (fechamento de cada pregão). O Pará estimado é "
                     f"Chicago de cada dia somado à base do mês — estimativa, não cotação de praça. Cotação "
                     f"de bolsa com atraso de cerca de {cot_mes.get('atraso_min', 10)} min.")
@@ -2011,7 +2017,7 @@ if tela_atual == "💰 Viabilidade Financeira":
             secao_preco_para()
     except Exception as e:  # noqa: BLE001 — abrir a página vale mais
         print(f"[painel] seção do Pará falhou: {type(e).__name__}: {e}", flush=True)
-        st.caption("A estimativa do preço no Pará está indisponível no momento.")
+        info_popover("A estimativa do preço no Pará está indisponível no momento.")
 
     st.divider()
 
@@ -2171,7 +2177,7 @@ if tela_atual == "🌦️ Tempo na lavoura":
                       help=f"Vento de {cur['wind_speed_10m']:.0f} km/h a 10 m, com rajadas de "
                            f"{cur.get('wind_gusts_10m') or 0:.0f} km/h, reduzido a 2 m pela FAO-56.")
             c4.metric("Chuva na última hora", f"{cur.get('precipitation') or 0:.1f} mm".replace(".", ","))
-            st.caption(f"{T.descricao_tempo(cur.get('weather_code'))} · leitura de "
+            info_popover(f"{T.descricao_tempo(cur.get('weather_code'))} · leitura de "
                        f"{agora.strftime('%d/%m/%Y %H:%M')} (hora local)")
 
             st.markdown("#### Janela de pulverização")
@@ -2191,7 +2197,7 @@ if tela_atual == "🌦️ Tempo na lavoura":
                     st.markdown(f"**Nenhuma janela boa de 2 horas ou mais nas próximas {len(horas)} horas.**")
                 st.plotly_chart(graficos.plot_janela_pulverizacao(horas, is_dark=is_dark),
                                 use_container_width=True, config={"displayModeBar": False})
-                st.caption("Critérios da Embrapa Soja (Adegas e Gazziero, 2020): até 30 °C, umidade acima de "
+                info_popover("Critérios da Embrapa Soja (Adegas e Gazziero, 2020): até 30 °C, umidade acima de "
                            "60%, vento de 3 a 8 km/h (até 10 km/h só com ponta antideriva) e sem chuva nas 2 "
                            "horas seguintes. O vento na lavoura é o de 10 m reduzido a 2 m de altura (FAO-56). "
                            "Passe o mouse numa hora para ver os números. Confira na bula o intervalo sem chuva "
@@ -2231,7 +2237,7 @@ if tela_atual == "🌦️ Tempo na lavoura":
             st.plotly_chart(graficos.plot_chuva_et0(d, hoje, is_dark=is_dark), use_container_width=True,
                             config={"displayModeBar": False})
 
-            st.caption("Previsão: Open-Meteo.com (CC BY 4.0), a partir de modelos meteorológicos, com cache "
+            info_popover("Previsão: Open-Meteo.com (CC BY 4.0), a partir de modelos meteorológicos, com cache "
                        "de meia hora. Avisos: INMET (alertas.inmet.gov.br). A previsão do tempo serve às "
                        "operações do dia a dia. Ela não entra na estimativa de produtividade, que usa o clima "
                        "observado das safras.")
@@ -2261,7 +2267,7 @@ if tela_atual == "🌱 Janela de plantio":
         hoje = date.today()
         cal, z = _plantio["calendario"], _plantio["zarc"]
         safra_ini = int(_plantio["safra"].split("/")[0])
-        st.caption(f"Safra {_plantio['safra']}")
+        info_popover(f"Safra {_plantio['safra']}")
 
         st.markdown("#### Calendário de semeadura")
         semeadura = P.periodo((cal or {}).get("semeadura"))
@@ -2271,14 +2277,14 @@ if tela_atual == "🌱 Janela de plantio":
         else:
             st.markdown(f"**{P.frase_do_calendario(cal, hoje)}**")
             if cal.get("regiao"):
-                st.caption(f"Região {cal['regiao']} do estado na portaria")
+                info_popover(f"Região {cal['regiao']} do estado na portaria")
             vazio = P.periodo(cal.get("vazio"))
             if vazio:
                 st.markdown(f"Vazio sanitário: {vazio[0]:%d/%m/%Y} a {vazio[1]:%d/%m/%Y}")
             st.markdown(f"Semeadura: {semeadura[0]:%d/%m/%Y} a {semeadura[1]:%d/%m/%Y}")
             if cal.get("observacao"):
-                st.caption(cal["observacao"])
-            st.caption(f"Fonte: [{cal['fonte']}]({cal['url']}), no Diário Oficial da União.")
+                info_popover(cal["observacao"])
+            info_popover(f"Fonte: [{cal['fonte']}]({cal['url']}), no Diário Oficial da União.")
 
         st.markdown("#### Risco climático (ZARC)")
         if z is None:
@@ -2328,7 +2334,7 @@ if tela_atual == "🌱 Janela de plantio":
                 st.dataframe(pd.DataFrame(linhas), hide_index=True, use_container_width=True)
             else:
                 st.markdown("Nenhum decêndio indicado para este grupo e este solo.")
-            st.caption("O risco é a chance de perder parte da lavoura por clima adverso, como seca na floração, "
+            info_popover("O risco é a chance de perder parte da lavoura por clima adverso, como seca na floração, "
                        f"segundo o ZARC. Fonte: {z.get('portaria') or 'portaria do ZARC'}"
                        f", [tábua de risco do Ministério da Agricultura]({z['url']}) (dados abertos, CC BY).")
         st.info("Fora do calendário de semeadura, plantar soja é proibido. Fora da janela do ZARC, é "

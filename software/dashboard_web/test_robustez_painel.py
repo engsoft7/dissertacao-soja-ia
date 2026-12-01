@@ -458,7 +458,7 @@ def test_aviso_conab_usa_levantamento_do_estado_selecionado():
         nomes=("meses_desde_o_levantamento", "aviso_de_defasagem"),
         constantes=("MESES_SIGLA_CONAB", "MESES_PARA_AVISAR_CONAB",
                     "MESES_PARA_ALERTAR_CONAB"),
-        extras={"LEVANTAMENTO_CONAB": {
+        extras={"date": date, "LEVANTAMENTO_CONAB": {
             "levantamento": "MAR-2026",
             "levantamento_extenso": "março de 2026"}})
     outro = {"levantamento": "OUT-2026", "levantamento_extenso": "outubro de 2026"}

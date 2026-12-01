@@ -54,3 +54,45 @@ def test_balanco_de_chuva():
 def test_descricoes():
     assert t.descricao_tempo(3) == "Nublado" and t.direcao_vento(48) == "NE" and t.direcao_vento(350) == "N"
     assert t.categoria_uv(9.15) == "muito alto" and t.categoria_uv(11) == "extremo"
+
+def test_openmeteo_repete_429_e_respeita_retry_after(monkeypatch):
+    class Resposta:
+        def __init__(self, status, payload=None, headers=None):
+            self.status_code = status
+            self.payload = payload or {}
+            self.headers = headers or {}
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                erro = t.requests.exceptions.HTTPError(f"HTTP {self.status_code}")
+                erro.response = self
+                raise erro
+
+        def json(self):
+            return self.payload
+
+    respostas = iter([
+        Resposta(429, headers={"Retry-After": "0"}),
+        Resposta(200, {"ok": True}),
+    ])
+    esperas = []
+    monkeypatch.setattr(t.requests, "get", lambda *a, **k: next(respostas))
+    monkeypatch.setattr(t.time, "sleep", esperas.append)
+
+    assert t._baixa_openmeteo({"latitude": -3.0}) == {"ok": True}
+    assert esperas == [0.0]
+
+
+def test_openmeteo_nao_repete_erro_de_certificado(monkeypatch):
+    chamadas = []
+    def falha(*args, **kwargs):
+        chamadas.append(1)
+        raise t.requests.exceptions.SSLError("certificado inválido")
+    monkeypatch.setattr(t.requests, "get", falha)
+
+    try:
+        t._baixa_openmeteo({})
+        assert False, "deveria propagar o erro de certificado"
+    except t.requests.exceptions.SSLError:
+        pass
+    assert len(chamadas) == 1

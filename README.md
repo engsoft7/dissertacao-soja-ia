@@ -1,4 +1,7 @@
-# Aplicação da Inteligência Artificial na Previsão da Produtividade da Soja
+# AgroInteligência — Plataforma Integrada de Gestão e Inteligência Agrícola
+
+> Repositório do software AgroInteligência e dos materiais de pesquisa que fundamentam seus componentes de inteligência agrícola. A pesquisa original tem foco na previsão da produtividade da soja; o produto foi ampliado para gestão e análise agrícola em diferentes estados.
+
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21285918-1682D4?logo=doi&logoColor=white)](https://doi.org/10.5281/zenodo.21285918)
 [![Painel online](https://img.shields.io/badge/painel_online-soja--para.streamlit.app-FF4B4B?logo=streamlit&logoColor=white)](https://soja-para.streamlit.app)

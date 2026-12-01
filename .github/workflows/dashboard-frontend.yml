@@ -1,0 +1,24 @@
+name: Dashboard frontend
+on:
+  pull_request:
+    paths: ["software/dashboard_frontend/**", ".github/workflows/dashboard-frontend.yml"]
+  push:
+    branches: [main]
+    paths: ["software/dashboard_frontend/**", ".github/workflows/dashboard-frontend.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: software/dashboard_frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: software/dashboard_frontend/package.json
+      - run: npm install
+      - run: npm run build

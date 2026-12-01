@@ -184,3 +184,124 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .install-btn:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--green) 19%,var(--panel));border-color:var(--green)}
 .install-btn:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 @media(max-width:560px){.install-btn{min-height:32px;padding:0 8px;font-size:9px}.install-btn svg{width:13px;height:13px}.top-actions{gap:6px}}
+
+
+/* Responsividade mobile — revisão de navegação, filtros e conteúdo */
+.app{width:100%;max-width:100%;overflow-x:clip}
+main{width:calc(100% - 270px);min-width:0}
+.content{width:100%;min-width:0}
+.heading>div:first-child,.panel-title,.panel-head,.kpi,.columns>*{min-width:0}
+button,select{touch-action:manipulation}
+.mobile-menu,.close-menu,.icon-btn,.nav-item{min-height:42px}
+.mobile-menu{width:42px;height:42px;padding:0;border-radius:10px}
+.close-menu{width:40px;height:40px;border-radius:10px}
+.filters select,.city-select{max-width:100%;min-width:0}
+.city-select select{width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.table-wrap table{min-width:560px}
+.map-frame{display:block;max-width:100%}
+.chart{overflow:hidden}
+@media(max-width:850px){
+  main{width:100%}
+  .topbar{position:sticky;top:0;z-index:18;min-width:0;gap:8px}
+  .crumb{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;gap:7px}
+  .crumb span{flex-shrink:0}
+  .top-actions{flex-shrink:0;gap:7px}
+  .content{padding:24px clamp(14px,3vw,22px) 26px}
+  .heading{align-items:stretch}
+  .filters{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);width:100%}
+  .filters label{min-width:0}
+  .filters select,.city-select{width:100%;min-height:44px}
+  .columns,.columns.lower{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{min-width:0}
+  .panel-head{align-items:flex-start}
+  .map-frame{height:min(68vh,560px);min-height:380px}
+}
+@media(max-width:560px){
+  .topbar{height:60px;padding:0 10px}
+  .crumb{font-size:10px;gap:6px}
+  .top-actions{gap:5px}
+  .top-actions .avatar.mini{display:none}
+  .icon-btn{width:38px;height:38px;flex:0 0 38px}
+  .mobile-menu{width:38px;height:38px;flex:0 0 38px}
+  .content{padding:19px 12px 24px}
+  .heading{gap:14px;margin-bottom:18px}
+  .heading h1{font-size:clamp(23px,6.4vw,28px);line-height:1.15;overflow-wrap:anywhere}
+  .heading p{font-size:12px;line-height:1.55}
+  .eyebrow{font-size:8px;letter-spacing:1.1px;flex-wrap:wrap}
+  .filters{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px}
+  .filters label{font-size:8px;letter-spacing:.7px}
+  .filters select,.city-select{min-height:46px;padding-left:8px;padding-right:7px;font-size:11px}
+  .city-select{gap:4px}
+  .city-select svg{width:13px;flex:0 0 13px}
+  .city-select select{padding-left:2px}
+  .hero{min-height:0;padding:23px 17px 21px;margin-bottom:22px}
+  .hero-copy{max-width:100%}
+  .hero-tag{font-size:7px;letter-spacing:.8px;max-width:100%;white-space:normal}
+  .hero h2{font-size:clamp(25px,7.4vw,31px);letter-spacing:-1px;margin:16px 0 9px}
+  .hero p{font-size:11px;line-height:1.65;max-width:250px}
+  .hero-graphic{right:-100px;opacity:.13;pointer-events:none}
+  .primary{min-height:44px;padding:0 14px}
+  .section-title{align-items:flex-start;gap:8px}
+  .section-title>span{font-size:7px;white-space:normal;text-align:right}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:13px}
+  .kpi{min-height:112px;padding:12px 10px}
+  .kpi-head{align-items:flex-start;font-size:9px;line-height:1.35}
+  .kpi-head span{width:27px;height:27px;flex:0 0 27px}
+  .kpi>b{font-size:clamp(13px,3.8vw,16px);margin:10px 0 5px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+  .kpi>small{font-size:8px;line-height:1.4;display:block}
+  .columns{gap:11px;margin-bottom:11px}
+  .panel{padding:15px 12px;border-radius:13px}
+  .panel-head{gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .panel-title h3{font-size:13px;line-height:1.35}
+  .panel-title p{font-size:10px;line-height:1.5}
+  .chart{height:220px}
+  .chart.tall{height:280px}
+  .chart svg{overflow:visible}
+  .legend{font-size:8px;gap:9px;flex-wrap:wrap}
+  .legend small{width:100%;margin:0}
+  .finance{grid-template-columns:1fr;gap:12px;padding:13px 0 8px}
+  .finance>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+  .finance small{font-size:8px}
+  .finance b{font-size:13px;text-align:right}
+  .sources{gap:6px;margin:12px 0}
+  .sources span{font-size:9px;padding:7px 9px}
+  .scenario-tag{font-size:7px}
+  .scenario-controls{gap:15px}
+  .scenario-controls .primary{width:100%;justify-content:center}
+  .scenario-result{gap:12px}
+  .scenario-result>div{padding-bottom:9px;border-bottom:1px solid var(--border)}
+  .scenario-result>div:last-child{padding-bottom:0;border-bottom:0}
+  .zarc-section{padding:12px 10px}
+  .zarc-filters{grid-template-columns:1fr;gap:10px}
+  .decendio-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .decendio{padding:6px 4px}
+  .planting-summary{grid-template-columns:1fr}
+  .planting-season,.planting-date{padding:12px}
+  .planting-season b{font-size:20px}
+  .alert-card{grid-template-columns:30px minmax(0,1fr);gap:9px;padding:13px 10px}
+  .alert-card>svg{width:30px;height:30px;padding:7px}
+  .alert-heading{align-items:flex-start;flex-direction:column;gap:6px}
+  .alert-heading b{font-size:12px}
+  .error{align-items:flex-start;font-size:10px;line-height:1.5}
+  .error button{flex:0 0 30px;min-height:30px}
+  .loading{font-size:9px;line-height:1.5}
+  .empty{padding:20px 12px;font-size:10px;line-height:1.5}
+  .map-frame{height:62vh;min-height:360px;max-height:520px}
+  footer{font-size:9px;line-height:1.5;padding-top:18px}
+}
+@media(max-width:380px){
+  .content{padding-left:10px;padding-right:10px}
+  .filters{grid-template-columns:1fr}
+  .filters select,.city-select{min-height:44px}
+  .hero h2{font-size:25px}
+  .kpi{padding:10px 8px}
+  .kpi-head{font-size:8px}
+  .kpi>b{font-size:13px}
+  .top-actions{gap:4px}
+  .live{display:none}
+}
+@media(hover:none){
+  .nav-item:hover,.kpi:hover,.alert-card:hover,.primary:hover{transform:none}
+}

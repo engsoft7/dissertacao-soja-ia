@@ -65,3 +65,36 @@ def test_arquivo_do_repositorio_quando_existe():
         if m is not None:
             assert pc.PRECO_MIN <= m["preco_saca"] <= pc.PRECO_MAX
             assert m["mes"][:2] == "20" and m["mes"][4] == "-"
+
+
+
+def test_semanal_regional_retorna_ultima_cotacao_por_regiao_sem_chamar_de_municipal(tmp_path):
+    a = tmp_path / "regional.csv"
+    a.write_text(
+        "uf,cod_ibge_regiao,regiao_imediata,inicio,fim,preco_kg,preco_saca,unidade_medida,valor_original\\n"
+        "PA,150007,Paragominas,2026-11-16,2026-11-20,2.2,132,60 KG,2.2\\n"
+        "PA,150007,Paragominas,2026-11-23,2026-11-27,2.3,138,60 KG,2.3\\n"
+        "PA,150012,Redenção,2026-11-23,2026-11-27,2.0,120,60 KG,2.0\\n"
+        "MT,510001,Cuiabá,2026-11-23,2026-11-27,2.4,144,60 KG,2.4\\n",
+        encoding="utf-8")
+    dados = pc.semanal_regional("PA", a)
+    assert len(dados) == 2
+    paragominas = next(x for x in dados if x["cod_ibge_regiao"] == "150007")
+    assert paragominas["inicio"] == "2026-11-23"
+    assert paragominas["preco_saca"] == 138.0
+    assert "regional" in paragominas["fonte"].lower()
+    assert all(len(x["cod_ibge_regiao"]) == 6 for x in dados)
+
+
+def test_semanal_regional_ignora_linhas_invalidas_ou_de_outro_estado(tmp_path):
+    a = tmp_path / "regional.csv"
+    a.write_text(
+        "uf,cod_ibge_regiao,regiao_imediata,inicio,fim,preco_kg,preco_saca,unidade_medida,valor_original\\n"
+        "PA,150007,Paragominas,2026-11-23,2026-11-27,2.3,138,60 KG,2.3\\n"
+        "PA,150012,Redenção,inválida,2026-11-27,2.0,120,60 KG,2.0\\n"
+        "PA,123,Região inválida,2026-11-23,2026-11-27,2.0,120,60 KG,2.0\\n"
+        "MT,510001,Cuiabá,2026-11-23,2026-11-27,2.4,144,60 KG,2.4\\n",
+        encoding="utf-8")
+    dados = pc.semanal_regional("PA", a)
+    assert len(dados) == 1
+    assert dados[0]["regiao_imediata"] == "Paragominas"

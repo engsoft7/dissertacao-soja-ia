@@ -103,6 +103,16 @@
     <string name="caderno_exportar">Exportar a planilha do caderno</string>
     <string name="caderno_exportar_assunto">Caderno da safra (AgroInteligência)</string>
     <string name="caderno_exportar_sem_app">Nenhum aplicativo para compartilhar a planilha.</string>
+    <string name="caderno_backup_exportar">Salvar cópia de segurança em JSON</string>
+    <string name="caderno_backup_importar">Restaurar cópia de segurança</string>
+    <string name="caderno_backup_titulo">Restaurar o Caderno da Safra?</string>
+    <string name="caderno_backup_confirmar">O arquivo contém %1$d lançamentos. A restauração substituirá todos os lançamentos atuais. Faça uma cópia antes, se quiser preservá-los.</string>
+    <string name="caderno_backup_substituir">Substituir e restaurar</string>
+    <string name="caderno_backup_cancelar">Cancelar</string>
+    <string name="caderno_backup_salvo">Cópia de segurança salva.</string>
+    <string name="caderno_backup_restaurado">Caderno restaurado com sucesso.</string>
+    <string name="caderno_backup_falhou">Não foi possível salvar a cópia de segurança.</string>
+    <string name="caderno_backup_invalido">Arquivo inválido ou incompatível. O caderno atual não foi alterado.</string>
     <string name="caderno_privacidade">Os lançamentos ficam só neste celular. Saem dele apenas se você exportar a planilha.</string>
     <string name="caderno_safra">Safra %1$s</string>
     <string name="caderno_resumo">Resumo da safra</string>

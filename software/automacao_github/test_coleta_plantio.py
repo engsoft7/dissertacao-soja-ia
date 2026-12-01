@@ -328,3 +328,32 @@ def test_safra_em_uso_vem_da_ultima_coleta(tmp_path):
     (tmp_path / "fontes_plantio.json").write_text(
         '{"safra": "2027/2028", "calendario": {"fonte": "Portaria nova", "url": "https://x"}}', encoding="utf-8")
     assert cp.safra_em_uso(tmp_path) == {"safra": "2027/2028", "fonte": "Portaria nova", "url": "https://x"}
+
+
+def test_get_repete_timeout_e_recupera(monkeypatch):
+    chamadas = []
+    respostas = [cp.requests.exceptions.Timeout("temporário"),
+                 type("Resposta", (), {"raise_for_status": lambda self: None})()]
+    def fake_get(url, **kwargs):
+        chamadas.append(url)
+        item = respostas.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+    monkeypatch.setattr(cp.requests, "get", fake_get)
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    cp._get("https://fonte-oficial.example/dados")
+    assert len(chamadas) == 2
+
+
+def test_get_nao_contorna_certificado_tls(monkeypatch):
+    chamadas = []
+    def fake_get(url, **kwargs):
+        chamadas.append((url, kwargs))
+        raise cp.requests.exceptions.SSLError("hostname mismatch")
+    monkeypatch.setattr(cp.requests, "get", fake_get)
+    import pytest
+    with pytest.raises(cp.requests.exceptions.SSLError):
+        cp._get("https://fonte-oficial.example/dados", timeout=20)
+    assert len(chamadas) == 1
+    assert "verify" not in chamadas[0][1] or chamadas[0][1]["verify"] is not False

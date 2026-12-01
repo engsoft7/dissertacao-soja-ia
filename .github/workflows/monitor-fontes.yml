@@ -40,7 +40,7 @@ jobs:
         run: |
           python - <<'PY' | tee "$RUNNER_TEMP/relatorio.md"
           import json, sys, traceback, requests
-          import mercado, precos_para, avisos_inmet
+          import mercado, precos_para, avisos_inmet, tempo
           falhas, linhas = [], []
           def confere(nome, f):
               try:
@@ -58,12 +58,10 @@ jobs:
               assert len(h) >= 12, f'só {len(h)} meses lidos'
               return f"{len(h)} meses, último {h[-1]['mes']}: R$ {h[-1]['para']}"
           def openmeteo():
-              r = requests.get('https://api.open-meteo.com/v1/forecast', timeout=30, params={
-                  'latitude': -3.0, 'longitude': -47.35, 'current': 'temperature_2m',
-                  'hourly': 'precipitation_probability', 'daily': 'et0_fao_evapotranspiration',
-                  'past_days': 7, 'forecast_days': 7, 'timezone': 'auto'})
-              r.raise_for_status(); d = r.json()
-              assert d['current']['temperature_2m'] is not None and len(d['hourly']['time']) == 336
+              # Usa o mesmo cache, serialização e retry do backend; não abre
+              # uma segunda rota de chamadas concorrentes para a mesma fonte.
+              d = tempo.previsao(-3.0, -47.35)
+              assert d and d['current']['temperature_2m'] is not None and len(d['hourly']['time']) == 336
               return f"{d['current']['temperature_2m']} °C em Paragominas"
           def inmet():
               d = avisos_inmet._baixa()

@@ -82,9 +82,9 @@ jobs:
           idade = (date.today() - ultima).days if ultima else 9999
           defasado = ultima is None or idade > 45
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"semanal_defasado={'true' if defasado else 'false'}\\n")
-              out.write(f"ultima_semana={ultima.isoformat() if ultima else 'desconhecida'}\\n")
-              out.write(f"idade_dias={idade}\\n")
+              out.write(f"semanal_defasado={'true' if defasado else 'false'}\n")
+              out.write(f"ultima_semana={ultima.isoformat() if ultima else 'desconhecida'}\n")
+              out.write(f"idade_dias={idade}\n")
           if defasado:
               print(f"::warning::A série municipal semanal da CONAB está desatualizada: {ultima} ({idade} dias).")
           else:
@@ -99,7 +99,7 @@ jobs:
           IDADE: ${{ steps.atualidade.outputs.idade_dias }}
         run: |
           titulo="Coleta dos preços da CONAB falhou"
-          n=$(gh issue list --state open --search "in:title "$titulo"" --json number -q '.[0].number')
+          n=$(gh issue list --state open --search "in:title $titulo" --json number -q '.[0].number')
           corpo="Série semanal desatualizada: último período disponível no arquivo municipal: **$ULTIMA** (há **$IDADE dias**). O download respondeu, mas isso não significa que a série tenha sido atualizada. A coleta preservou os dados anteriores e não publicou valores estimados. Verifique a migração da CONAB para preços por região geográfica imediata."
           if [ -n "$n" ]; then
             ja=$(gh issue view "$n" --json comments --jq '[.comments[].body] | any(contains("Série semanal desatualizada:"))')

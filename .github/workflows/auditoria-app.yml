@@ -71,7 +71,7 @@ jobs:
           pip install --quiet requests
           python software/automacao_github/auditoria_numeros.py software/aplicativo_mobile/app/build/auditoria
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"

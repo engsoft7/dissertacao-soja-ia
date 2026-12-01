@@ -56,8 +56,8 @@ def referencias_do_docx(caminho):
 
 def consulta(doi):
     url = API + requests.utils.quote(doi)
-    cab = {'User-Agent': f'dissertacao-soja-ia/1.0 (mailto:{MAILTO})' if MAILTO
-           else 'dissertacao-soja-ia/1.0'}
+    cab = {'User-Agent': f'agrointeligencia/1.0 (mailto:{MAILTO})' if MAILTO
+           else 'agrointeligencia/1.0'}
     r = requests.get(url, headers=cab, timeout=30)
     if r.status_code == 404:
         return None

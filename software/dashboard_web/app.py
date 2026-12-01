@@ -222,6 +222,16 @@ def texto_conab_sobre(levantamento: dict, uf: str, nome_estado: str) -> tuple[st
     return preco_md, custo_md
 
 
+def aviso_custo_defasado(hoje: date | None = None, levantamento: dict | None = None) -> str | None:
+    """Avisa sobre o custo antigo mesmo quando o preço diário está atualizado."""
+    lev = levantamento or LEVANTAMENTO_CONAB
+    meses = meses_desde_o_levantamento(hoje, lev)
+    if meses is None or meses < MESES_PARA_AVISAR_CONAB:
+        return None
+    quando = lev.get("levantamento_extenso", "data desconhecida")
+    return (f"O custo continua vindo do levantamento de {quando}, há {meses} meses. "
+            "Se o seu custeio mudou desde então, edite também o campo de custo.")
+
 # ── FONTES DA JANELA DE PLANTIO ──────────────────────────────────────────────
 # O "Sobre" citava a portaria do calendário de semeadura e a safra por extenso.
 # A coleta troca de portaria e de tábua do ZARC sozinha (coleta_plantio.py,
@@ -1733,9 +1743,13 @@ if tela_atual == "💰 Viabilidade Financeira":
 
     # O aviso vem antes dos campos, e não como nota de rodapé: se o preço está
     # velho, quem vai ler a margem precisa saber disso antes de lê-la.
-    _aviso_conab = aviso_de_defasagem(levantamento=LEV_ESTADO)
+    _aviso_conab = (aviso_de_defasagem(levantamento=LEV_ESTADO)
+                     if praca_hoje is None else None)
+    _aviso_custo = aviso_custo_defasado(levantamento=LEV_ESTADO)
     if _aviso_conab:
-        st.warning(f"**Preço possivelmente desatualizado.** {_aviso_conab}")
+        st.warning(f"**Preço de referência possivelmente desatualizado.** {_aviso_conab}")
+    if _aviso_custo:
+        st.warning(f"**Custo de referência possivelmente desatualizado.** {_aviso_custo}")
 
     with col_eco1:
         preco = st.number_input(

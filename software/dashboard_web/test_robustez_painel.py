@@ -490,3 +490,18 @@ def test_texto_economico_do_sobre_respeita_a_praca_e_o_estado():
     assert "em Mato Grosso" in custo_mt
     assert "Pará" not in preco_mt + custo_mt
 
+
+def test_custo_antigo_e_avisado_mesmo_com_preco_diario():
+    from datetime import date
+    painel = _funcoes_do_painel(
+        nomes=("meses_desde_o_levantamento", "aviso_custo_defasado"),
+        constantes=("MESES_SIGLA_CONAB", "MESES_PARA_AVISAR_CONAB",
+                    "MESES_PARA_ALERTAR_CONAB"),
+        extras={"date": date, "LEVANTAMENTO_CONAB": {
+            "levantamento": "MAR-2026",
+            "levantamento_extenso": "março de 2026"}})
+    lev = {"levantamento": "OUT-2026", "levantamento_extenso": "outubro de 2026"}
+    aviso = painel["aviso_custo_defasado"](date(2027, 4, 1), lev)
+    assert aviso and "custo continua vindo" in aviso
+    assert "outubro de 2026" in aviso and "6 meses" in aviso
+    assert "preço" not in aviso.lower()

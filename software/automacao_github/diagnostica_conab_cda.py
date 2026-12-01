@@ -47,7 +47,7 @@ CABECALHO = {
     # O portal responde diferente a quem não parece navegador em alguns
     # endpoints; declarar um agente honesto e identificável é o meio-termo
     # entre mentir e ser recusado.
-    'User-Agent': 'dissertacao-soja-ia/1.0 (atualizacao de custos CONAB)',
+    'User-Agent': 'agrointeligencia/1.0 (atualizacao de custos CONAB)',
     'Accept': '*/*',
 }
 

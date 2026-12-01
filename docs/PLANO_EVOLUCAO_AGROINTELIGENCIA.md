@@ -43,18 +43,22 @@ Cada entrega deve ser pequena, rastreável e acompanhada de teste automatizado.
 
 - O Caderno da Safra permanece local e sem backup automático, em respeito à
   política de privacidade atual.
-- **Implementado nesta branch (commit `c477c775`):** exportação de backup JSON
-  pelo seletor de documentos do Android e restauração escolhida pelo usuário;
-  validação de versão, aplicativo, data, limites de tamanho/quantidade, datas,
-  valores finitos e IDs duplicados; confirmação explícita antes de substituir
-  os lançamentos atuais. O CSV continua disponível para planilhas. O backup
+- **Implementado nesta branch:** exportação de backup JSON pelo seletor de
+  documentos do Android e restauração escolhida pelo usuário; validação
+  estrutural dos campos antes da desserialização, versão, aplicativo, data,
+  limites de tamanho/quantidade, datas, valores finitos e IDs duplicados;
+  confirmação explícita antes de substituir os lançamentos atuais. A gravação
+  local usa arquivo temporário sincronizado e substituição atômica, sem ignorar
+  falha de gravação. O CSV continua disponível para planilhas. O backup
   permanece local e não é enviado à nuvem.
 - **Testes adicionados:** ida e volta preservando campos, versão desconhecida,
-  IDs duplicados, arquivo incompatível e limite de tamanho. A execução CI desta
-  revisão ainda precisa concluir antes de considerar a entrega validada.
+  IDs duplicados, arquivo incompatível, limite de tamanho, campos ausentes ou
+  com tipo incorreto e gravação/substituição do arquivo com Robolectric.
+  O workflow Android já concluiu com sucesso na revisão anterior; a nova rodada
+  que inclui estas correções deve concluir antes de fechar a entrega.
 - **Ainda pendente:** testes instrumentados em aparelho real, migração de
-  versões antigas do JSON, gravação interrompida e recuperação de arquivo
-  corrompido. Fotos e preferências não fazem parte deste backup.
+  versões antigas do JSON e recuperação assistida de arquivo corrompido.
+  Fotos e preferências não fazem parte deste backup.
 
 ### P2 — evolução analítica
 

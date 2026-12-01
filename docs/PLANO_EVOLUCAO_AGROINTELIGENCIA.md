@@ -43,12 +43,18 @@ Cada entrega deve ser pequena, rastreável e acompanhada de teste automatizado.
 
 - O Caderno da Safra permanece local e sem backup automático, em respeito à
   política de privacidade atual.
-- Próxima melhoria recomendada: fluxo explícito de exportação e restauração,
-  com validação de esquema, pré-visualização, confirmação de sobrescrita e
-  tratamento de arquivo inválido. A opção de cópia protegida/criptografada
-  deve ser avaliada separadamente; não enviar dados à nuvem por padrão.
-- Cobrir migração de versões do JSON, gravação interrompida, arquivo corrompido,
-  duplicidade de lançamentos e restauração em aparelho novo.
+- **Implementado nesta branch (commit `c477c775`):** exportação de backup JSON
+  pelo seletor de documentos do Android e restauração escolhida pelo usuário;
+  validação de versão, aplicativo, data, limites de tamanho/quantidade, datas,
+  valores finitos e IDs duplicados; confirmação explícita antes de substituir
+  os lançamentos atuais. O CSV continua disponível para planilhas. O backup
+  permanece local e não é enviado à nuvem.
+- **Testes adicionados:** ida e volta preservando campos, versão desconhecida,
+  IDs duplicados, arquivo incompatível e limite de tamanho. A execução CI desta
+  revisão ainda precisa concluir antes de considerar a entrega validada.
+- **Ainda pendente:** testes instrumentados em aparelho real, migração de
+  versões antigas do JSON, gravação interrompida e recuperação de arquivo
+  corrompido. Fotos e preferências não fazem parte deste backup.
 
 ### P2 — evolução analítica
 

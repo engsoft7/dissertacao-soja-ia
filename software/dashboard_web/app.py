@@ -1779,7 +1779,7 @@ if tela_atual == "💰 Viabilidade Financeira":
             f"Custo operacional de referência — {PRACA_CONAB} (R$/ha)",
             min_value=0,
             value=int(custos_locais["custo_ha"]),
-            step=100)
+            step=100,
             help=(f"CONAB: custo operacional da soja em {PRACA_CONAB}, "
                   f"levantamento de {LEV_ESTADO['levantamento_extenso']}. "
                   f"{esc_md(LEV_ESTADO['textos']['nota_custo'])} "
@@ -1787,7 +1787,7 @@ if tela_atual == "💰 Viabilidade Financeira":
                   f"Atenção: custo por hectare fixo, baseado em "
                   f"{PRODUTIVIDADE_REFERENCIA_CONAB_SC:.0f} sc/ha. "
                   "Custos adicionais de colheita, secagem e frete das sacas "
-                  "acima dessa produtividade não estão incluídos."))
+                  "acima dessa produtividade não estão incluídos.")))
     # O Valor da Terra Nua sai dos campos editáveis e do grid de resultados.
     # Era um campo que o usuário podia alterar sem que nada na tela mudasse,
     # porque o VTN não entra em cálculo nenhum, e um cartão de patrimônio no

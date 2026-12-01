@@ -1,6 +1,6 @@
 # Publica a política de privacidade do aplicativo no GitHub Pages, o endereço
 # público que a Play Store pede no Play Console:
-#   https://engsoft7.github.io/agrointeligencia/politica-de-privacidade/
+#   https://engsoft7.com.br/agrointeligencia/politica-de-privacidade/
 #
 # O texto vive em software/aplicativo_mobile/loja/politica_de_privacidade.md e
 # é ele que se edita; a página é gerada daqui. Enquanto o arquivo trouxer o
@@ -67,9 +67,24 @@ jobs:
           {corpo}
           </body></html>"""
           open("site/politica-de-privacidade/index.html", "w", encoding="utf-8").write(pagina)
-          open("site/index.html", "w", encoding="utf-8").write(
-              '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=politica-de-privacidade/">'
-              '<a href="politica-de-privacidade/">Política de privacidade do AgroInteligência</a>')
+          open("site/index.html", "w", encoding="utf-8").write("""<!doctype html>
+          <html lang="pt-BR">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="robots" content="noindex,follow">
+            <meta http-equiv="refresh" content="0; url=https://agro.engsoft7.com.br/">
+            <link rel="canonical" href="https://agro.engsoft7.com.br/">
+            <title>AgroInteligência — Engsoft7</title>
+            <script>window.location.replace("https://agro.engsoft7.com.br/");</script>
+          </head>
+          <body>
+            <p>O AgroInteligência está em seu endereço oficial:
+              <a href="https://agro.engsoft7.com.br/">agro.engsoft7.com.br</a>.
+              <a href="politica-de-privacidade/">Política de privacidade</a>.
+            </p>
+          </body>
+          </html>""")
           EOF
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -1,14 +1,24 @@
 {
+  "id": "/",
   "name": "AgroInteligência — Plataforma de Inteligência Agrícola",
   "short_name": "AgroInteligência",
-  "description": "Plataforma de inteligência agrícola, previsão de safra e análise territorial.",
+  "description": "Plataforma de inteligência agrícola, previsão experimental de safra e análise territorial.",
   "lang": "pt-BR",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#07130f",
   "theme_color": "#0b1b14",
+  "categories": [
+    "business",
+    "productivity",
+    "education"
+  ],
   "icons": [
     {
       "src": "/favicon.svg",

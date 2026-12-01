@@ -1,10 +1,10 @@
 package com.agrointeligencia.app
 
 import com.google.gson.Gson
-import com.google.gson.JsonParseException
+import com.google.gson.JsonElement
 import com.google.gson.JsonParser
-import java.time.LocalDate
 import java.time.Instant
+import java.time.LocalDate
 
 private const val VERSAO_BACKUP_CADERNO = 1
 private const val MAX_LANCAMENTOS_BACKUP = 100_000
@@ -25,31 +25,91 @@ fun backupCaderno(registros: List<RegistroCaderno>): String {
 }
 
 /**
- * Lê e valida uma cópia antes de permitir qualquer substituição.
- * Rejeita versão desconhecida, campos ausentes, enum/data inválidos e IDs repetidos.
+ * Lê e valida a estrutura JSON antes da conversão. Gson pode criar objetos sem
+ * executar os construtores Kotlin; por isso campos ausentes ou com tipo errado
+ * precisam ser rejeitados antes de acessar as propriedades não nulas.
  */
 fun restauraBackupCaderno(json: String): List<RegistroCaderno> {
     require(json.toByteArray(Charsets.UTF_8).size <= 5 * 1024 * 1024) { "Backup maior que 5 MB" }
-    val raiz = JsonParser.parseString(json)
+    val raiz = try {
+        JsonParser.parseString(json)
+    } catch (e: RuntimeException) {
+        throw IllegalArgumentException("JSON inválido", e)
+    }
     require(raiz.isJsonObject) { "Formato inválido" }
     val obj = raiz.asJsonObject
-    require(obj.get("aplicativo")?.asString == "AgroInteligencia") { "Aplicativo incompatível" }
-    require(obj.get("versao_esquema")?.asInt == VERSAO_BACKUP_CADERNO) { "Versão incompatível" }
-    require(obj.get("exportado_em")?.asString?.let { runCatching { Instant.parse(it) }.isSuccess } == true) {
-        "Data de exportação inválida"
+    require(obj.get("aplicativo")?.let { it.isJsonPrimitive && it.asJsonPrimitive.isString && it.asString == "AgroInteligencia" } == true) {
+        "Aplicativo incompatível"
     }
+    require(obj.get("versao_esquema")?.let { inteiroJson(it) == VERSAO_BACKUP_CADERNO.toLong() } == true) {
+        "Versão incompatível"
+    }
+    require(obj.get("exportado_em")?.let {
+        it.isJsonPrimitive && it.asJsonPrimitive.isString &&
+            runCatching { Instant.parse(it.asString) }.isSuccess
+    } == true) { "Data de exportação inválida" }
+
     val elemento = obj.get("lancamentos")
     require(elemento != null && elemento.isJsonArray) { "Lançamentos ausentes" }
     require(elemento.asJsonArray.size() <= MAX_LANCAMENTOS_BACKUP) { "Muitos lançamentos" }
+    elemento.asJsonArray.forEachIndexed { indice, item -> validarEstruturaLancamento(item, indice) }
+
     val registros = try {
         Gson().fromJson(elemento, Array<RegistroCaderno>::class.java)?.toList()
-            ?: error("Lançamentos inválidos")
-    } catch (e: JsonParseException) {
+            ?: throw IllegalArgumentException("Lançamentos inválidos")
+    } catch (e: RuntimeException) {
         throw IllegalArgumentException("Lançamentos inválidos", e)
     }
     validarRegistrosCaderno(registros)
     return registros
 }
+
+private fun inteiroJson(elemento: JsonElement): Long? {
+    if (!elemento.isJsonPrimitive || !elemento.asJsonPrimitive.isNumber) return null
+    val texto = elemento.asJsonPrimitive.asString
+    if (!texto.matches(Regex("-?\\d+"))) return null
+    return texto.toLongOrNull()
+}
+
+private fun validarEstruturaLancamento(item: JsonElement, indice: Int) {
+    require(item.isJsonObject) { "Lançamento $indice inválido" }
+    val obj = item.asJsonObject
+    require(inteiroJson(obj.get("id") ?: return erroCampo(indice, "id"))?.let { it > 0L } == true) {
+        "ID inválido no lançamento $indice"
+    }
+    require(inteiroJson(obj.get("safra") ?: return erroCampo(indice, "safra"))?.let { it in 1900L..2200L } == true) {
+        "Safra inválida no lançamento $indice"
+    }
+    val tipo = obj.get("tipo")
+    require(tipo != null && tipo.isJsonPrimitive && tipo.asJsonPrimitive.isString &&
+        runCatching { TipoRegistro.valueOf(tipo.asString) }.isSuccess) {
+        "Tipo inválido no lançamento $indice"
+    }
+    val data = obj.get("data")
+    require(data != null && data.isJsonPrimitive && data.asJsonPrimitive.isString &&
+        runCatching { LocalDate.parse(data.asString) }.isSuccess) {
+        "Data inválida no lançamento $indice"
+    }
+    validarTextoOpcional(obj.get("descricao"), 2_000, "descrição", indice)
+    validarTextoOpcional(obj.get("unidade"), 100, "unidade", indice)
+    listOf("area", "quantidade", "valor").forEach { campo ->
+        val valor = obj.get(campo) ?: return@forEach
+        require(valor.isJsonNull || (valor.isJsonPrimitive && valor.asJsonPrimitive.isNumber &&
+            valor.asDouble.isFinite() && valor.asDouble >= 0.0)) {
+            "Valor inválido em $campo no lançamento $indice"
+        }
+    }
+}
+
+private fun validarTextoOpcional(valor: JsonElement?, limite: Int, campo: String, indice: Int) {
+    if (valor == null || valor.isJsonNull) return
+    require(valor.isJsonPrimitive && valor.asJsonPrimitive.isString && valor.asString.length <= limite) {
+        "Texto inválido em $campo no lançamento $indice"
+    }
+}
+
+private fun erroCampo(indice: Int, campo: String): Nothing =
+    throw IllegalArgumentException("Campo $campo ausente no lançamento $indice")
 
 private fun validarRegistrosCaderno(registros: List<RegistroCaderno>) {
     require(registros.size <= MAX_LANCAMENTOS_BACKUP) { "Muitos lançamentos" }

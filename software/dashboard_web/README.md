@@ -1,4 +1,4 @@
-# Painel de estimativa da produtividade da soja — Pará, Mato Grosso e Maranhão
+# Painel de estimativa da produtividade da soja — cinco estados
 
 Produto técnico da dissertação *Aplicação da Inteligência Artificial na previsão
 da produtividade da soja* (PPCA/UFPA).
@@ -23,8 +23,10 @@ Abre em `http://localhost:8501`.
   média) na base do produto, que vai até a safra de 2025 e é a que o painel
   mostra; na base congelada da dissertação, até 2024, é de ± 416 kg/ha (13,9%).
 - O estado se escolhe na barra lateral: o **Pará**, que é o recorte da
-  dissertação, e, como extensão, **Mato Grosso** e **Maranhão**, com a base, o
-  custo e as praças de cada um (`software/api_backend/estados.py`).
+  dissertação, e, como extensão, **Mato Grosso**, **Maranhão**, **Tocantins** e
+  **Rondônia**, cada um com sua base e série oficial (`software/api_backend/estados.py`).
+  Preço e custo usam as praças da CONAB documentadas para cada estado; em
+  Rondônia, a praça de referência é Sorriso (MT), sempre identificada na tela.
 - Exibe os valores em **kg/ha** ou em **sacas de 60 kg por hectare (sc/ha)**,
   à escolha do usuário; a conversão é apenas de exibição, o modelo opera em kg/ha.
 - Permite **simular cenários climáticos** (chuva e temperatura da safra). O

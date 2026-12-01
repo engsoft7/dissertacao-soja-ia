@@ -77,8 +77,16 @@ jobs:
                   linhas = list(islice(r.iter_lines(), 3))
                   for i, linha in enumerate(linhas, 1):
                       print(f"LINHA_{i}: {linha.decode('utf-8-sig', 'replace')[:2000]}")
-                  if not linhas:
-                      print("::warning::Arquivo regional oficial vazio.")
+              with requests.get(url, headers={"User-Agent": "AgroInteligencia/1.0"}, timeout=(15, 180), stream=True) as r:
+                  r.raise_for_status()
+                  encontrados = 0
+                  for linha in r.iter_lines():
+                      partes = linha.decode("utf-8-sig", "replace").split(";")
+                      if len(partes) == 15 and partes[0].strip().upper() == "SOJA" and partes[5].strip().upper() in {"PA", "MT", "MA", "TO", "RO"}:
+                          encontrados += 1
+                          if encontrados <= 8:
+                              print(f"AMOSTRA_SOJA_{encontrados}: {linha.decode('utf-8-sig', 'replace')[:2000]}")
+                  print(f"TOTAL_LINHAS_SOJA_NOS_ESTADOS: {encontrados}")
           except requests.RequestException as e:
               print(f"::warning::Não foi possível diagnosticar a série regional oficial: {type(e).__name__}: {e}")
           PY

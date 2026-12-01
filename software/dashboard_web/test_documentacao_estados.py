@@ -22,3 +22,28 @@ def test_dashboard_documenta_todos_os_estados_disponiveis_no_produto():
     assert "média do próprio estado" in texto
     assert "38 municípios" not in texto
     assert "1.579/2026" not in texto
+
+def test_pracas_conab_e_valores_economicos_por_estado():
+    """Cada UF usa a praça documentada, sem herdar preço/custo do Pará."""
+    esperadas = {
+        "MT": {"SORRISO-MT", "PRIMAVERA DO LESTE-MT"},
+        "MA": {"BALSAS-MA"},
+        "TO": {"PEDRO AFONSO-TO"},
+        "RO": {"SORRISO-MT"},
+    }
+    for uf, pracas in esperadas.items():
+        estado = estados.ESTADOS[uf]
+        assert {p[0] for p in estado.pracas_conab} == pracas
+        praca_csv, rotulo = estados.praca_conab(estado, None)
+        lev = estados.levantamento_da_praca(
+            praca_csv, rotulo, "MAR-2026", "março de 2026")
+        assert lev["praca_csv"] == praca_csv
+        assert lev["praca"] == rotulo
+        assert lev["preco_recebido_saca"] > 0
+        assert lev["custo_operacional_saca"] > 0
+        assert lev["custo_operacional_ha"] > 0
+        if uf == "RO":
+            assert lev["praca"] == "Sorriso (MT)"
+        else:
+            assert lev["praca"].endswith(f"({uf})")
+

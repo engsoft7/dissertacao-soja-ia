@@ -57,7 +57,8 @@ Abre em `http://localhost:8501`.
 - Traz um **panorama ordenável dos municípios da base do estado selecionado**
   (produtividade recente, área e repetição na PAM) e um bloco **"Sobre este
   painel"** com metodologia, autoria, DOI e instrução de citação.
-- Faz a **análise econômica** (receita, custo e margem por hectare). O preço e
+- Estima a **produção total** (toneladas e sacas = produtividade × área da base)
+  e faz a **análise econômica** (receita, custo e margem por hectare). O preço e
   o custo de referência são vinculados à praça CONAB definida para o estado:
   Pedro Afonso (TO) como referência regional do Pará; Sorriso ou Primavera do
   Leste para Mato Grosso, conforme proximidade; Balsas para Maranhão; Pedro
@@ -90,11 +91,13 @@ para 0,12 sem qualquer ganho real de capacidade preditiva. A validação aqui é
 
 ## Limitação central
 
-As variáveis climáticas e espectrais **não superam** o modelo de referência
-(histórico municipal + tendência): R² de 0,216 em ambos os casos. A causa está
-documentada na seção 6.4 da dissertação — cerca de 40% das transições interanuais
-da PAM nos municípios paraenses são valores repetidos, e nenhum modelo recupera
-variação que não existe na variável-alvo.
+No recorte do **Pará**, as variáveis climáticas e espectrais não superam o modelo
+de referência (histórico municipal + tendência): R² de 0,216 em ambos os casos.
+A causa está documentada na seção 6.4 da dissertação — cerca de 40% das
+transições interanuais da PAM nos municípios paraenses são valores repetidos, e
+nenhum modelo recupera variação que não existe na variável-alvo. Esse resultado
+não deve ser generalizado automaticamente para as outras quatro UFs: cada uma
+tem base, validação e associação climática próprias.
 
 Por isso o painel é honesto quanto ao que entrega: uma estimativa útil, com
 incerteza declarada, e um diagnóstico da qualidade do dado que a sustenta.

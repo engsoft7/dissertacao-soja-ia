@@ -5,7 +5,7 @@ da produtividade da soja* (PPCA/UFPA).
 
 ## Acessar
 
-Versão publicada: **<https://soja-para.streamlit.app>**
+Painel Streamlit de contingência: **<https://soja-para.streamlit.app>**.\n\n**Novo painel principal (React): <https://agrointeligencia-dashboard.onrender.com>**
 
 Para executar localmente:
 

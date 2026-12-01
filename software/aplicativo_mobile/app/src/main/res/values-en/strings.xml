@@ -105,7 +105,7 @@
     <string name="caderno_exportar">Export the notebook spreadsheet</string>
     <string name="caderno_exportar_assunto">Season notebook (AgroInteligência)</string>
     <string name="caderno_exportar_sem_app">No app to share the spreadsheet.</string>
-    <string name="caderno_privacidade">The entries stay on this phone only. They leave it only if you export the spreadsheet.</string>
+    <string name="caderno_privacidade">The entries stay on this phone only. They leave it only if you export the spreadsheet or save a backup.</string>
     <string name="caderno_safra">%1$s season</string>
     <string name="caderno_resumo">Season summary</string>
     <string name="caderno_resumo_vazio">No entries this season. Start with the planting, with the area, and record the costs, the harvest and the sales.</string>

@@ -245,7 +245,8 @@ def test_csvs_gravados_no_repositorio_tem_o_formato_esperado():
     pasta = Path(__file__).resolve().parents[2] / "pesquisa" / "dados" / "conab"
     semanal = cpc.le_csv(pasta / cpc.ARQ_SEMANAL)
     mensal = cpc.le_csv(pasta / cpc.ARQ_MENSAL)
-    if not semanal and not mensal:
+    regional = cpc.le_csv(pasta / cpc.ARQ_REGIONAL)
+    if not semanal and not mensal and not regional:
         pytest.skip("a coleta automática ainda não gravou os preços da CONAB")
     for l in semanal:
         assert tuple(l) == cpc.CAMPOS_SEMANAL
@@ -256,6 +257,18 @@ def test_csvs_gravados_no_repositorio_tem_o_formato_esperado():
         assert tuple(l) == cpc.CAMPOS_MENSAL
         assert l["uf"] in cpc.ESTADOS and 1 <= int(l["mes"]) <= 12
         assert cpc.PRECO_MIN <= float(l["preco_saca"]) <= cpc.PRECO_MAX
+    for l in regional:
+        assert tuple(l) == cpc.CAMPOS_REGIONAL
+        assert l["uf"] in cpc.ESTADOS
+        assert len(l["cod_ibge_regiao"]) == 6 and l["cod_ibge_regiao"].isdigit()
+        assert l["regiao_imediata"].strip()
+        assert date.fromisoformat(l["inicio"]) <= date.fromisoformat(l["fim"])
+        preco_kg = float(l["preco_kg"])
+        preco_saca = float(l["preco_saca"])
+        assert 0 < preco_kg <= cpc.PRECO_MAX / cpc.SACA_KG
+        assert cpc.PRECO_MIN <= preco_saca <= cpc.PRECO_MAX
+        assert abs(preco_saca - preco_kg * cpc.SACA_KG) < 0.02
+        assert l["unidade_medida"].strip().upper() in {"KG", "60 KG"}
 
 
 def test_get_repete_timeout_e_recupera(monkeypatch):

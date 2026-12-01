@@ -223,3 +223,30 @@ def test_csvs_gravados_no_repositorio_tem_o_formato_esperado():
         assert tuple(l) == cpc.CAMPOS_MENSAL
         assert l["uf"] in cpc.ESTADOS and 1 <= int(l["mes"]) <= 12
         assert cpc.PRECO_MIN <= float(l["preco_saca"]) <= cpc.PRECO_MAX
+
+
+def test_get_repete_timeout_e_recupera(monkeypatch):
+    chamadas = []
+    respostas = [cpc.requests.exceptions.Timeout("temporário"),
+                 type("Resposta", (), {"raise_for_status": lambda self: None})()]
+    def fake_get(url, **kwargs):
+        chamadas.append(url)
+        item = respostas.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+    monkeypatch.setattr(cpc.requests, "get", fake_get)
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    cpc._get("https://fonte-oficial.example/dados")
+    assert chamadas == ["https://fonte-oficial.example/dados"] * 2
+
+
+def test_get_nao_repete_erro_de_certificado(monkeypatch):
+    chamadas = []
+    def fake_get(url, **kwargs):
+        chamadas.append(url)
+        raise cpc.requests.exceptions.SSLError("hostname mismatch")
+    monkeypatch.setattr(cpc.requests, "get", fake_get)
+    with pytest.raises(cpc.requests.exceptions.SSLError):
+        cpc._get("https://fonte-oficial.example/dados")
+    assert len(chamadas) == 1

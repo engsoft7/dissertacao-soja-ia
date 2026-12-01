@@ -229,6 +229,7 @@ cd /tmp/conferencia && <comando acima>
 | Tag `v2.6.2` (16/11/2026) — preços da CONAB: coleta diária e média do mês no Mercado (app 2.9.2) | 220 | 42.558 | `9ffe45280252a4b93d14ed15d0b25ad972b324c3f6d7096b599d67afbd3ec329` |
 | Tag `v2.7.0` (16/11/2026) — app 2.10.0: gráfico de velas de trader, imagens da loja a cada versão, ficha com os cinco estados e segurança | 224 | 43.811 | `90bb3debc72dbe46d2904be54bc96d7e8095f6ecf404cf88fd04b4730aa7dd08` |
 | Tag `v2.7.1` (16/11/2026) — app 2.10.1 sem o cartão de fotos para treino, e Dependabot para as actions | 224 | 43.447 | `cbc1f41964c0084d2dd9f5258bf45c06ef2c3325acd0e5cb34fe369628d84599` |
+| Tag `v2.7.2` (01/12/2026) — app 2.10.2 — backup e restauração do Caderno da Safra | 227 | 43.803 | `12ad048d282046c9bc89ced1cde0abfc197aed200bf6480bfd5c0db4d62d1fd3` |
 
 A `v2.3.8` (DOI 10.5281/zenodo.22348036) acrescenta os três geradores do
 manuscrito submetido à CEA em `pesquisa/05_artigo/` — são os primeiros
@@ -989,6 +990,26 @@ arquivos e 43.447 linhas. O DOI de versão desta etiqueta é
 10.5281/zenodo.24294668, atribuído pelo Zenodo no depósito disparado pela
 publicação do Release em 16/11/2026.
 
+A `v2.7.2` foi registrada pelo workflow `registra-doi.yml` na publicação do
+Release, em 01/12/2026, com o título “v2.7.2 — App 2.10.2 — backup e restauração
+do Caderno da Safra”. Em relação à `v2.7.1`, entram 3 arquivos-fonte
+(`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/CadernoBackup.kt`,
+`software/aplicativo_mobile/app/src/test/java/com/agrointeligencia/app/CadernoArmazenamentoTest.kt`
+e
+`software/aplicativo_mobile/app/src/test/java/com/agrointeligencia/app/CadernoBackupTest.kt`);
+mudam 6 (`pesquisa/09_contagem_por_imagem/ciclo_retreino.py`,
+`software/aplicativo_mobile/app/build.gradle.kts`,
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/Caderno.kt`,
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/MainActivity.kt`,
+`software/automacao_github/coleta_plantio.py` e
+`software/automacao_github/test_coleta_plantio.py`).
+
+O resumo criptográfico da `v2.7.2` foi calculado pelo mesmo workflow sobre uma
+cópia limpa da etiqueta (commit `11707d0`), com o critério do comando acima: 227
+arquivos e 43.803 linhas. O DOI de versão desta etiqueta é
+10.5281/zenodo.24723185, atribuído pelo Zenodo no depósito disparado pela
+publicação do Release em 01/12/2026.
+
 Os treze valores registrados antes da `v2.4.2` foram recalculados em 22/10/2026
 a partir de cópias limpas dos respectivos commits, e conferem; o da `v2.4.2` foi
 calculado pela primeira vez na mesma data. A tag da defesa é a `v2.3.7`, e é do
@@ -1246,6 +1267,7 @@ O software está atualmente publicado sob **Licença MIT** (permissiva).
 - **DOI da `v2.6.1`:** 10.5281/zenodo.24278703
 - **DOI da `v2.6.2`:** 10.5281/zenodo.24281916
 - **DOI da `v2.7.0`:** 10.5281/zenodo.24288687
-- **DOI da versão mais recente (`v2.7.1`):** 10.5281/zenodo.24294668
+- **DOI da `v2.7.1`:** 10.5281/zenodo.24294668
+- **DOI da versão mais recente (`v2.7.2`):** 10.5281/zenodo.24723185
 - **Painel Web:** https://soja-para.streamlit.app
 - **API Render:** https://agrointeligencia-api.onrender.com

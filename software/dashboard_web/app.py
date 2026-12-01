@@ -202,21 +202,21 @@ def texto_conab_sobre(levantamento: dict, uf: str, nome_estado: str) -> tuple[st
     preco = brl_md(levantamento["preco_recebido_saca"], 2)
     if uf == "PA":
         preco_md = (f"    * **Preço recebido pelo produtor (CONAB):** {preco}/sc no levantamento de {praca}, de {data}. "
-                    f"É a referência de porteira adotada por padrão; o campo é editável. {nota_preco} "
+                    f"É a referência CONAB de porteira usada quando não há cotação diária válida; o campo é editável. {nota_preco} "
                     "A série histórica usada na referência está em pesquisa/dados/conab/serie_pedro_afonso_to.csv.\n")
         custo_md = (f"    * **Custo operacional (CONAB):** {praca}, {data}. O Pará não tem praça própria de custo de soja "
                     f"na extração histórica da CONAB; usa-se o cerrado vizinho como referência regional. {nota_custo} "
                     "O valor é editável e não substitui o orçamento da propriedade.\n")
     elif uf == "RO":
         preco_md = (f"    * **Preço recebido pelo produtor (CONAB):** {preco}/sc na praça de referência {praca}, no levantamento de {data}. "
-                    "Rondônia não tem praça de custo na extração usada; Sorriso (MT) é a referência regional disponível, não uma cotação local. "
+                    "Rondônia não tem praça de custo na extração usada; Sorriso (MT) é a referência regional disponível, usada como fallback, não uma cotação local. "
                     f"{nota_preco} O campo é editável.\n")
         custo_md = (f"    * **Custo operacional (CONAB):** referência regional de {praca}, no levantamento de {data}. "
                     "A CONAB não oferece praça de custo em Rondônia nesta extração; não interprete o valor como orçamento específico da sua fazenda. "
                     f"{nota_custo} O campo é editável.\n")
     else:
         preco_md = (f"    * **Preço recebido pelo produtor (CONAB):** {preco}/sc na praça {praca}, referência de {nome_estado}, no levantamento de {data}. "
-                    f"É preço de porteira, não cotação em tempo real. {nota_preco} O campo é editável.\n")
+                    f"É a referência CONAB usada quando não há cotação diária válida. {nota_preco} O campo é editável.\n")
         custo_md = (f"    * **Custo operacional (CONAB):** referência da praça {praca}, em {nome_estado}, no levantamento de {data}. "
                     f"O valor é regional e pode não representar os custos de cada município ou propriedade. {nota_custo} O campo é editável.\n")
     return preco_md, custo_md
@@ -940,8 +940,8 @@ _COORD_PRACAS_EXTRA = {"barcarena": (-1.5058, -48.6258), "belem": (-1.4558, -48.
 
 
 def praca_para_usar(municipio: str, hoje: date | None = None) -> dict | None:
-    """A cotação que o aplicativo oferece como preço padrão: entre as praças
-    do Pará atualizadas na última semana, a mais perto da sede do município."""
+    """A cotação diária que o painel oferece como preço padrão: entre as praças
+    do estado selecionado atualizadas na última semana, a mais perto da sede do município."""
     import math
     hoje = hoje or date.today()
     em_dia = []

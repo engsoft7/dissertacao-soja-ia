@@ -58,14 +58,16 @@ Abre em `http://localhost:8501`.
   (produtividade recente, área e repetição na PAM) e um bloco **"Sobre este
   painel"** com metodologia, autoria, DOI e instrução de citação.
 - Estima a **produção total** (toneladas e sacas = produtividade × área da base)
-  e faz a **análise econômica** (receita, custo e margem por hectare). O preço e
-  o custo de referência são vinculados à praça CONAB definida para o estado:
+  e faz a **análise econômica** (receita, custo e margem por hectare). O custo operacional e o preço CONAB de fallback são vinculados à praça
+  definida para o estado:
   Pedro Afonso (TO) como referência regional do Pará; Sorriso ou Primavera do
   Leste para Mato Grosso, conforme proximidade; Balsas para Maranhão; Pedro
   Afonso para Tocantins; e Sorriso (MT) como referência regional para Rondônia.
-  A praça, a data e a natureza regional do dado são identificadas na interface.
-  Os valores são referências de levantamento, não cotações em tempo real, e
-  os campos de preço e custo são editáveis. A margem operacional não desconta
+  Quando há cotação Agrolink da praça mais próxima atualizada nos últimos sete
+  dias, ela é o preço padrão; sem cotação válida, o painel usa o preço recebido
+  pela CONAB no levantamento da praça de referência. A fonte e a data aparecem
+  na tela. O custo vem do levantamento CONAB, não de uma cotação diária. Ambos
+  os campos são editáveis e devem ser ajustados ao orçamento real da fazenda. A margem operacional não desconta
   terra, impostos ou financiamento. O painel avisa quando o levantamento está
   envelhecido. Chicago aparece apenas como comparação de bolsa, nunca como
   preço recebido pelo produtor. O Valor da Terra Nua só é exibido onde há dado

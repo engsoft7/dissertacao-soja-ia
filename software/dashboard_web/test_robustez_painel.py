@@ -482,9 +482,11 @@ def test_texto_economico_do_sobre_respeita_a_praca_e_o_estado():
     preco, custo = painel["texto_conab_sobre"](lev, "RO", "Rondônia")
     assert "Rondônia" in preco and "Sorriso (MT)" in preco
     assert "não uma cotação local" in preco
+    assert "fallback" in preco
     assert "não oferece praça de custo em Rondônia" in custo
     preco_mt, custo_mt = painel["texto_conab_sobre"](lev, "MT", "Mato Grosso")
     assert "referência de Mato Grosso" in preco_mt
+    assert "quando não há cotação diária válida" in preco_mt
     assert "em Mato Grosso" in custo_mt
     assert "Pará" not in preco_mt + custo_mt
 

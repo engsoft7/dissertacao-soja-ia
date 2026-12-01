@@ -61,6 +61,28 @@ jobs:
           printf '\n---\nAberto pelo workflow precos-conab.yml e mergeado por ele quando os testes passam.\n' \
             >> "$RUNNER_TEMP/resumo_precos.md"
 
+      # Diagnóstico não destrutivo da nova série regional: registra o cabeçalho
+      # e exemplos do arquivo oficial para permitir migração sem adivinhar colunas.
+      - name: Diagnostica o formato oficial da série regional
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import requests
+          from itertools import islice
+          url = "https://portaldeinformacoes.conab.gov.br/downloads/arquivos/PrecosSemanalRegiaoImediata.txt"
+          try:
+              with requests.get(url, headers={"User-Agent": "AgroInteligencia/1.0"}, timeout=(15, 90), stream=True) as r:
+                  print(f"HTTP: {r.status_code}; URL final: {r.url}; Content-Type: {r.headers.get('Content-Type')}")
+                  r.raise_for_status()
+                  linhas = list(islice(r.iter_lines(), 3))
+                  for i, linha in enumerate(linhas, 1):
+                      print(f"LINHA_{i}: {linha.decode('utf-8-sig', 'replace')[:2000]}")
+                  if not linhas:
+                      print("::warning::Arquivo regional oficial vazio.")
+          except requests.RequestException as e:
+              print(f"::warning::Não foi possível diagnosticar a série regional oficial: {type(e).__name__}: {e}")
+          PY
+
       # O download pode responder 200 e ainda assim entregar uma série
       # congelada. Não confundir coleta tecnicamente bem-sucedida com dado
       # recente: a série municipal antiga ficou parada em jan/2026.

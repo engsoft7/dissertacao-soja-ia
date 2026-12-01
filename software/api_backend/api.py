@@ -511,6 +511,7 @@ def get_mercado(periodo: str = "1d", uf: str | None = None):
             "fisico": fin.get("fisico"),
             "conab_saca": lev["preco_recebido_saca"], "conab_fonte": lev["textos"]["descricao"],
             "conab_mensal": precos_conab.mensal(ce.estado.uf),
+            "conab_semanal_regional": precos_conab.semanal_regional(ce.estado.uf),
         }
     para = precos_para.estima(cotacao, precos_para.serie_mensal())
     if para is not None:
@@ -529,6 +530,7 @@ def get_mercado(periodo: str = "1d", uf: str | None = None):
         "conab_fonte": descricao_do_levantamento(),
         # Referência oficial ao lado da Agrolink: média do mês, de porteira.
         "conab_mensal": precos_conab.mensal("PA"),
+        "conab_semanal_regional": precos_conab.semanal_regional("PA"),
     }
 
 @app.get("/api/contador")

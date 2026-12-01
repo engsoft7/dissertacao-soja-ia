@@ -5,6 +5,7 @@ Painel de Inteligência e Previsão de Safra de Soja — Pará
 Execução:
     streamlit run app.py
 """
+import hashlib
 import importlib
 import model as M
 # O Streamlit Cloud, ao receber um push, roda o app.py novo e mantém na
@@ -856,8 +857,28 @@ if is_dark:
 else:
     alt.themes.enable('default')
 
+def _assinatura_arquivos(*caminhos: Path) -> str:
+    """Hash do conteúdo dos arquivos que alimentam o modelo e suas métricas.
+
+    O cache_resource do Streamlit não percebe alterações no conteúdo de um
+    CSV quando recebe apenas o mesmo caminho. Sem esta assinatura, o processo
+    podia continuar servindo um modelo treinado com a base anterior mesmo
+    depois de um push com dados novos.
+    """
+    digest = hashlib.sha256()
+    for caminho in caminhos:
+        digest.update(str(caminho).encode("utf-8"))
+        try:
+            digest.update(caminho.read_bytes())
+        except OSError:
+            digest.update(b"<arquivo-ausente>")
+    return digest.hexdigest()
+
+
 @st.cache_resource(show_spinner="Carregando modelos de inteligência de safra...")
-def preparar(cache_buster='v3', uf: str = "PA"):
+def preparar(cache_buster='v4', uf: str = "PA", assinatura_dados: str = ""):
+    # assinatura_dados participa da chave do cache; o conteúdo é calculado
+    # antes da chamada, portanto uma nova base força o retreino do modelo.
     df = M.carregar(str(_estados.ESTADOS[uf].base))
     est = M.Estimador().treinar(df)
     metricas = None
@@ -875,7 +896,8 @@ def preparar(cache_buster='v3', uf: str = "PA"):
     return df, est, metricas
 
 
-df, estimador, metricas = preparar(cache_buster='v3', uf=UF)
+assinatura_dados = _assinatura_arquivos(_estados.ESTADOS[UF].base, METRICAS_SALVAS)
+df, estimador, metricas = preparar(cache_buster='v4', uf=UF, assinatura_dados=assinatura_dados)
 
 _muni = carregar_municipios(str(MUNICIPIOS))
 _cod_por_nome = df.drop_duplicates("municipio").set_index("municipio")[

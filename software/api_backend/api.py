@@ -12,6 +12,7 @@ import precos_para
 import precos_conab
 import avisos_inmet
 import plantio
+from operacao import RefreshGate, health_payload
 from idioma import idioma as idioma_do_pedido, textos_en
 from fastapi import FastAPI, Header, HTTPException
 from functools import lru_cache
@@ -40,6 +41,15 @@ import model as M
 # simulação é o de porteira da CONAB, constante e definido em financas.py.
 _finance_cache = {"cbot_saca": None, "usd_brl": None, "ts": 0.0}
 _finance_lock = threading.Lock()
+_finance_refresh_gate = RefreshGate()
+
+
+def _iniciar_refresh_finance() -> bool:
+    """Inicia no máximo uma atualização de cotações por processo."""
+    return _finance_refresh_gate.start(
+        lambda: threading.Thread(target=_refresh_finance, daemon=True).start()
+    )
+
 
 def _refresh_finance():
     """Fetch CBOT soy + USD/BRL in background, update cache."""
@@ -63,6 +73,8 @@ def _refresh_finance():
         print(f"Finance cache atualizado: R$ {brl_price_bag}/sc", flush=True)
     except Exception as e:
         print(f"Finance refresh erro (usando cache): {e}", flush=True)
+    finally:
+        _finance_refresh_gate.finish()
 
     # A cotação física por praça vinha da Notícias Agrícolas, que desde
     # 12/11/2026 barra acesso automático (issue #187) e saiu do produto. Os
@@ -74,7 +86,7 @@ def _get_cached_finance():
     with _finance_lock:
         data = _finance_cache.copy()
     if time.time() - data["ts"] > 900:  # 15 min
-        threading.Thread(target=_refresh_finance, daemon=True).start()
+        _iniciar_refresh_finance()
     return data
 
 
@@ -185,7 +197,7 @@ async def app_lifespan(app: FastAPI):
     # abertura de cada um não esperar as estimativas; depois, os outros estados.
     threading.Thread(target=lambda: (_aquece_historicos("PA"), _carrega_outros_estados()), daemon=True).start()
     # Pre-populate finance cache in background
-    threading.Thread(target=_refresh_finance, daemon=True).start()
+    _iniciar_refresh_finance()
     yield
 
 app = FastAPI(title="AgroInteligência API", description="FastAPI for Soybean Yield Prediction System", lifespan=app_lifespan)
@@ -361,6 +373,19 @@ def _estado_carregado(uf: str | None) -> "EstadoCarregado":
 def ping():
     """Lightweight health/warm-up endpoint for mobile app cold-start."""
     return {"status": "ok", "model_loaded": AppState.df is not None}
+
+
+@app.get("/api/health")
+def health():
+    """Readiness operacional sem expor caminhos, credenciais ou dados pessoais."""
+    return health_payload(
+        estados.disponiveis(),
+        AppState.estados,
+        estados.PADRAO,
+        AppState.df is not None,
+        int(time.time()),
+    )
+
 
 class PrevisaoRequest(BaseModel):
     municipio: str

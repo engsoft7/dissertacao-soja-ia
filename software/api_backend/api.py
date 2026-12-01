@@ -40,6 +40,24 @@ import model as M
 # simulação é o de porteira da CONAB, constante e definido em financas.py.
 _finance_cache = {"cbot_saca": None, "usd_brl": None, "ts": 0.0}
 _finance_lock = threading.Lock()
+_finance_refreshing = False
+
+
+def _iniciar_refresh_finance() -> bool:
+    """Inicia no máximo uma atualização de cotações por processo."""
+    global _finance_refreshing
+    with _finance_lock:
+        if _finance_refreshing:
+            return False
+        _finance_refreshing = True
+    try:
+        threading.Thread(target=_refresh_finance, daemon=True).start()
+        return True
+    except Exception:
+        with _finance_lock:
+            _finance_refreshing = False
+        raise
+
 
 def _refresh_finance():
     """Fetch CBOT soy + USD/BRL in background, update cache."""
@@ -63,6 +81,10 @@ def _refresh_finance():
         print(f"Finance cache atualizado: R$ {brl_price_bag}/sc", flush=True)
     except Exception as e:
         print(f"Finance refresh erro (usando cache): {e}", flush=True)
+    finally:
+        global _finance_refreshing
+        with _finance_lock:
+            _finance_refreshing = False
 
     # A cotação física por praça vinha da Notícias Agrícolas, que desde
     # 12/11/2026 barra acesso automático (issue #187) e saiu do produto. Os
@@ -74,7 +96,7 @@ def _get_cached_finance():
     with _finance_lock:
         data = _finance_cache.copy()
     if time.time() - data["ts"] > 900:  # 15 min
-        threading.Thread(target=_refresh_finance, daemon=True).start()
+        _iniciar_refresh_finance()
     return data
 
 
@@ -185,7 +207,7 @@ async def app_lifespan(app: FastAPI):
     # abertura de cada um não esperar as estimativas; depois, os outros estados.
     threading.Thread(target=lambda: (_aquece_historicos("PA"), _carrega_outros_estados()), daemon=True).start()
     # Pre-populate finance cache in background
-    threading.Thread(target=_refresh_finance, daemon=True).start()
+    _iniciar_refresh_finance()
     yield
 
 app = FastAPI(title="AgroInteligência API", description="FastAPI for Soybean Yield Prediction System", lifespan=app_lifespan)

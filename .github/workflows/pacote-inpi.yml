@@ -1,0 +1,51 @@
+name: Preparar pacote do AgroInteligencia para INPI
+
+on:
+  push:
+    branches:
+      - inpi/agrointeligencia-pacote
+    paths:
+      - .github/workflows/pacote-inpi.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pacote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar a versao exata a ser registrada
+        uses: actions/checkout@v4
+        with:
+          ref: d684c8818894095b1e115b926025b4f5070e0d86
+          fetch-depth: 0
+
+      - name: Gerar arquivo ZIP e SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          COMMIT="d684c8818894095b1e115b926025b4f5070e0d86"
+          ZIP="AgroInteligencia-INPI-${COMMIT:0:12}.zip"
+          git cat-file -e "${COMMIT}^{commit}"
+          git archive --format=zip --prefix="AgroInteligencia/" --output="$ZIP" "$COMMIT"
+          sha256sum "$ZIP" | tee "$ZIP.sha256"
+          {
+            echo "Repositorio: engsoft7/dissertacao-soja-ia"
+            echo "Commit-fonte: $COMMIT"
+            echo "Branch de preparacao: inpi/agrointeligencia-pacote"
+            echo "Conteudo: snapshot de todos os arquivos versionados nesse commit."
+            echo "Hash: SHA-256 do ZIP, calculado apos a compactacao."
+          } > MANIFESTO-INPI.txt
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - name: Publicar pacote como artefato para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgroInteligencia-INPI
+          path: |
+            ${{ env.ZIP }}
+            ${{ env.ZIP }}.sha256
+            MANIFESTO-INPI.txt
+          if-no-files-found: error
+          retention-days: 30

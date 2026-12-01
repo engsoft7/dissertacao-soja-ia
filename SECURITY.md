@@ -16,7 +16,7 @@ aplicativo e da API.
 ## O que vale
 
 Vale sempre a versão mais recente: a do aplicativo na Google Play e no último
-Release, a da API em `agrointeligencia-api.onrender.com` e a do painel no
+Release, a da API em `api.engsoft7.com.br` e a do painel no
 Streamlit. Versões antigas não recebem correção à parte.
 
 ## Como o projeto se protege

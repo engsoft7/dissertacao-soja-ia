@@ -35,6 +35,22 @@ def _mensal(produto, classif, uf, ano, mes, nivel, valor, enc="utf-8"):
     return ";".join(campos).encode(enc)
 
 
+CAB_REGIONAL = ("produto;classificao_produto;id_produto;nom_regiao_imediata;cod_ibge;uf;regiao;ano;mes;semana;"
+                "data_inicial_final_semana;nivel_comercializacao;vlr_unidade_medida;unidade_medida;vlr_produto_kg")
+
+def linhas_regionais():
+    return [
+        CAB_REGIONAL.encode(),
+        ("SOJA;EM GRÃOS;4744;Marabá;150009;PA;NORTE;2026;11;48;"
+         "23-11-2026 - 27-11-2026;PREÇO RECEBIDO P/ PRODUTOR;2.25;kg;2,25").encode("utf-8"),
+        ("SOJA;EM GRÃOS;4744;Marabá;150009;PA;NORTE;2026;11;47;"
+         "16-11-2026 - 20-11-2026;PREÇO RECEBIDO P/ PRODUTOR;2.2;kg;2,2").encode("utf-8"),
+        ("SOJA;EM GRÃOS;4744;Marabá;150009;PA;NORTE;2026;11;48;"
+         "23-11-2026 - 27-11-2026;PREÇO PAGO PELO PRODUTOR;2.3;kg;2,3").encode("utf-8"),
+        ("SOJA;EM GRÃOS;4744;Marabá;150009;PA;NORTE;2026;11;48;"
+         "23-11-2026 - 27-11-2026;PREÇO RECEBIDO P/ PRODUTOR;135;sc;2,25").encode("utf-8"),
+    ]
+
 RECEBIDO = "PREÇO RECEBIDO P/ PRODUTOR"
 PAGO = "PREÇO PAGO PELO PRODUTOR"
 
@@ -132,6 +148,15 @@ def test_mensal_por_uf():
     assert not descartes
 
 
+def test_semanal_por_regiao_imediata_preserva_geografia_e_converte_preco():
+    regional, descartes = cpc.semanal_por_regiao_imediata(linhas_regionais())
+    assert [(x["cod_ibge_regiao"], x["regiao_imediata"], x["inicio"], x["preco_saca"]) for x in regional] == [
+        ("150009", "Marabá", "2026-11-16", 132.0),
+        ("150009", "Marabá", "2026-11-23", 135.0),
+    ]
+    assert all(len(x["cod_ibge_regiao"]) == 6 for x in regional)
+    assert descartes == {"unidade diferente de kg": 1}
+
 def test_cabecalho_diferente_interrompe_a_coleta():
     linhas = linhas_semanais()
     linhas[0] = CAB_SEMANAL.replace(";semana;", ";").encode()
@@ -167,12 +192,12 @@ def test_junta_guarda_o_historico_e_aceita_a_revisao():
 
 
 def test_main_grava_os_csvs_e_so_muda_quando_ha_novidade(tmp_path, monkeypatch, capsys):
-    fontes = {cpc.URL_SEMANAL: linhas_semanais, cpc.URL_MENSAL: linhas_mensais}
+    fontes = {cpc.URL_SEMANAL: linhas_semanais, cpc.URL_MENSAL: linhas_mensais, cpc.URL_REGIONAL: linhas_regionais}
     monkeypatch.setattr(cpc, "baixa", lambda url: iter(fontes[url]()))
     resumo = tmp_path / "resumo.md"
     assert cpc.main(["--saida", str(tmp_path), "--resumo", str(resumo)]) == 0
     saida = capsys.readouterr().out
-    assert "Arquivos alterados: precos_soja_semanal_municipio.csv, precos_soja_mensal_uf.csv" in saida
+    assert "Arquivos alterados: precos_soja_semanal_municipio.csv, precos_soja_mensal_uf.csv, precos_soja_semanal_regiao_imediata.csv" in saida
     assert (tmp_path / cpc.ARQ_SEMANAL).read_text(encoding="utf-8").splitlines() == [
         "uf,cod_ibge,municipio,inicio,fim,preco_kg,preco_saca",
         "MT,5107040,Primavera do Leste,2026-11-02,2026-11-06,1.95,117",
@@ -181,7 +206,14 @@ def test_main_grava_os_csvs_e_so_muda_quando_ha_novidade(tmp_path, monkeypatch, 
     ]
     assert (tmp_path / cpc.ARQ_MENSAL).read_text(encoding="utf-8").splitlines() == [
         "uf,ano,mes,preco_kg,preco_saca", "PA,2026,9,2,120", "PA,2026,10,2.09,125.4", "TO,2026,10,1.92,115.2"]
+    assert (tmp_path / cpc.ARQ_REGIONAL).read_text(encoding="utf-8").splitlines() == [
+        "uf,cod_ibge_regiao,regiao_imediata,inicio,fim,preco_kg,preco_saca,unidade_medida,valor_original",
+        "PA,150009,Marabá,2026-11-16,2026-11-20,2.2,132,KG,2.2",
+        "PA,150009,Marabá,2026-11-23,2026-11-27,2.25,135,KG,2.25",
+    ]
     texto = resumo.read_text(encoding="utf-8")
+    assert "Preço semanal por região geográfica imediata" in texto
+    assert "A cotação é regional; não representa uma cotação municipal." in texto
     assert "| PA | Paragominas | 2 | 26/10/2026 | 02/11/2026 a 06/11/2026 | R$ 124,80 |" in texto
     assert "| TO | 1 | 10/2026 | 10/2026 | R$ 115,20 |" in texto
     # Balsas (MA) veio sem valor: o Maranhão fica sem preço, como Rondônia.

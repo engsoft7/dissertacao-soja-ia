@@ -59,23 +59,6 @@ def test_tratamento_de_erro_nao_depende_do_try():
     assert not problemas, "except depende de nome criado no try: " + "; ".join(problemas)
 
 
-def test_tratamento_de_erro_nao_depende_do_try():
-    """Nenhum `except` pode ler um nome que só o `try` cria."""
-    problemas = []
-    for arquivo in sorted((RAIZ / "software").rglob("*.py")):
-        arvore = ast.parse(arquivo.read_text(encoding="utf-8"), filename=str(arquivo))
-        for no in ast.walk(arvore):
-            if not isinstance(no, ast.Try):
-                continue
-            ligados = _nomes_ligados(no.body)
-            for tratador in no.handlers:
-                risco = sorted(ligados & _nomes_lidos(tratador.body))
-                if risco:
-                    rel = arquivo.relative_to(RAIZ)
-                    problemas.append(f"{rel}:{tratador.lineno} usa {risco}")
-    assert not problemas, "except depende de nome criado no try: " + "; ".join(problemas)
-
-
 def _constante(arquivo: Path, nome: str) -> float:
     """Lê uma constante numérica de módulo sem importar o arquivo."""
     arvore = ast.parse(arquivo.read_text(encoding="utf-8"), filename=str(arquivo))
@@ -468,3 +451,40 @@ def test_anyio_permanece_na_versao_que_nao_derrubou_o_streamlit():
         "O painel depende do pin anyio==4.14.1: a atualização para 4.14.2 "
         "foi associada ao Segmentation fault no Streamlit Cloud."
     )
+
+def test_aviso_conab_usa_levantamento_do_estado_selecionado():
+    from datetime import date
+    painel = _funcoes_do_painel(
+        nomes=("meses_desde_o_levantamento", "aviso_de_defasagem"),
+        constantes=("MESES_SIGLA_CONAB", "MESES_PARA_AVISAR_CONAB",
+                    "MESES_PARA_ALERTAR_CONAB"),
+        extras={"LEVANTAMENTO_CONAB": {
+            "levantamento": "MAR-2026",
+            "levantamento_extenso": "março de 2026"}})
+    outro = {"levantamento": "OUT-2026", "levantamento_extenso": "outubro de 2026"}
+    hoje = date(2027, 4, 1)
+    assert painel["meses_desde_o_levantamento"](hoje, outro) == 6
+    aviso = painel["aviso_de_defasagem"](hoje, outro)
+    assert aviso and "outubro de 2026" in aviso and "6 meses" in aviso
+    assert "março de 2026" not in aviso
+
+
+def test_texto_economico_do_sobre_respeita_a_praca_e_o_estado():
+    painel = _funcoes_do_painel(
+        nomes=("texto_conab_sobre",), constantes=(),
+        extras={"brl_md": lambda v, d=0: f"R$ {v:.{d}f}",
+                "esc_md": lambda s: s})
+    lev = {
+        "praca": "Sorriso (MT)", "levantamento_extenso": "março de 2026",
+        "preco_recebido_saca": 103.90,
+        "textos": {"nota_preco": "nota de preço", "nota_custo": "nota de custo"}
+    }
+    preco, custo = painel["texto_conab_sobre"](lev, "RO", "Rondônia")
+    assert "Rondônia" in preco and "Sorriso (MT)" in preco
+    assert "não uma cotação local" in preco
+    assert "não oferece praça de custo em Rondônia" in custo
+    preco_mt, custo_mt = painel["texto_conab_sobre"](lev, "MT", "Mato Grosso")
+    assert "referência de Mato Grosso" in preco_mt
+    assert "em Mato Grosso" in custo_mt
+    assert "Pará" not in preco_mt + custo_mt
+

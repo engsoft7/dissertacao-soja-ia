@@ -50,6 +50,12 @@ jobs:
           API: ${{ inputs.api }}
         run: ./gradlew --no-daemon assembleDebug ${API:+-PapiBaseUrl=$API}
 
+      - name: Guarda o APK como artefato
+        uses: actions/upload-artifact@v7
+        with:
+          name: apk-de-teste
+          path: software/aplicativo_mobile/app/build/outputs/apk/debug/app-debug.apk
+
       - name: Publica na branch apk-de-teste
         env:
           GH_TOKEN: ${{ github.token }}
@@ -72,9 +78,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add . && git commit -q -m "APK de teste $v (${{ github.run_id }})"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk-de-teste
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: apk-de-teste
-          path: software/aplicativo_mobile/app/build/outputs/apk/debug/app-debug.apk
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk-de-teste

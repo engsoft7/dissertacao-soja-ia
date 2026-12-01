@@ -33,7 +33,7 @@ class AtualizaContadorTest {
         assertFalse("aplicativo antigo demais", precisaBaixar(manifesto(appMinimo = 30), 1, 23))
         assertFalse("falta um arquivo", precisaBaixar(manifesto(arquivos = listOf("contador_vagens_v1.tflite")), 1, 23))
         assertFalse("outro endereço", precisaBaixar(manifesto(url = "https://exemplo.com/"), 1, 23))
-        assertFalse("http", precisaBaixar(manifesto(url = "http://raw.githubusercontent.com/engsoft7/dissertacao-soja-ia/" +
+        assertFalse("http", precisaBaixar(manifesto(url = "http://raw.githubusercontent.com/engsoft7/agrointeligencia/" +
             "0123456789abcdef0123456789abcdef01234567/celular/"), 1, 23))
         assertFalse("branch em vez de commit", precisaBaixar(manifesto(url = ORIGEM_PERMITIDA + "main/celular/"), 1, 23))
         assertFalse("sobe de pasta", precisaBaixar(manifesto(url = ORIGEM_PERMITIDA +

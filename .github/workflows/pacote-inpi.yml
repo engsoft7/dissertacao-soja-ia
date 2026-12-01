@@ -1,4 +1,4 @@
-name: Preparar pacote do AgroInteligencia para INPI
+name: Preparar pacote revisado do AgroInteligencia para INPI
 
 on:
   push:
@@ -15,34 +15,131 @@ jobs:
   pacote:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar a versao exata a ser registrada
+      - name: Obter o commit exato
         uses: actions/checkout@v4
         with:
           ref: d684c8818894095b1e115b926025b4f5070e0d86
           fetch-depth: 0
 
-      - name: Gerar arquivo ZIP e SHA-256
+      - name: Montar pacote-fonte selecionado, manifesto e SHA-256
         shell: bash
         run: |
           set -euo pipefail
-          COMMIT="d684c8818894095b1e115b926025b4f5070e0d86"
-          ZIP="AgroInteligencia-INPI-${COMMIT:0:12}.zip"
-          git cat-file -e "${COMMIT}^{commit}"
-          git archive --format=zip --prefix="AgroInteligencia/" --output="$ZIP" "$COMMIT"
+          python - <<'PY'
+          import datetime
+          import subprocess
+          import zipfile
+
+          commit = "d684c8818894095b1e115b926025b4f5070e0d86"
+          repo = "engsoft7/dissertacao-soja-ia"
+          prefix = "AgroInteligencia/"
+          zip_name = f"AgroInteligencia-INPI-{commit[:12]}.zip"
+
+          roots = (
+              "LICENSE", "README.md", "CITATION.cff", "SECURITY.md",
+              "requirements.txt", "render.yaml", "run.sh", "pytest.ini",
+              "software/api_backend/",
+              "software/dashboard_web/",
+              "software/aplicativo_mobile/",
+              "software/automacao_github/",
+              "pesquisa/dados/",
+              "pesquisa/09_contagem_por_imagem/",
+          )
+          excluded_prefixes = (
+              "software/aplicativo_mobile/teste_premium/",
+              "software/aplicativo_mobile/auditoria/",
+              "software/aplicativo_mobile/ferramentas/",
+          )
+          excluded_exact = {"REGISTRO_INPI.md"}
+
+          subprocess.run(["git", "cat-file", "-e", f"{commit}^{{commit}}"], check=True)
+          raw = subprocess.check_output(["git", "ls-tree", "-r", "-z", "--full-tree", commit])
+          entries = []
+          for record in raw.split(b"\\0"):
+              if not record:
+                  continue
+              meta, path_bytes = record.split(b"\\t", 1)
+              mode, obj_type, blob = meta.decode().split()
+              path = path_bytes.decode("utf-8", "surrogateescape")
+              if obj_type != "blob" or path in excluded_exact:
+                  continue
+              if not any(path == root or path.startswith(root) for root in roots):
+                  continue
+              if any(path.startswith(p) for p in excluded_prefixes):
+                  continue
+              entries.append((path, mode, blob))
+
+          if not entries:
+              raise SystemExit("Nenhum arquivo foi selecionado; pacote abortado.")
+
+          timestamp = int(subprocess.check_output(
+              ["git", "show", "-s", "--format=%ct", commit], text=True
+          ).strip())
+          dt = datetime.datetime.fromtimestamp(timestamp, datetime.timezone.utc)
+          zip_dt = (max(1980, dt.year), dt.month, dt.day, dt.hour, dt.minute, dt.second // 2 * 2)
+          included_bytes = 0
+
+          with zipfile.ZipFile(zip_name, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+              for path, mode, blob in sorted(entries):
+                  data = subprocess.check_output(["git", "cat-file", "blob", blob])
+                  included_bytes += len(data)
+                  info = zipfile.ZipInfo(prefix + path, zip_dt)
+                  info.compress_type = zipfile.ZIP_DEFLATED
+                  info.external_attr = (int(mode, 8) & 0xFFFF) << 16
+                  zf.writestr(info, data)
+
+              manifest = f"""PACOTE DE REGISTRO — AGROINTELIGÊNCIA
+          Repositório: {repo}
+          Commit-fonte imutável: {commit}
+          Data do commit-fonte (UTC): {dt.isoformat()}
+          Escopo: código-fonte e arquivos necessários à execução dos componentes Android, painel web, API e automações do produto.
+          Inclui: software/aplicativo_mobile, software/dashboard_web, software/api_backend, software/automacao_github, pesquisa/dados e pesquisa/09_contagem_por_imagem, além de documentação e configurações selecionadas.
+          Exclui: experimentos e resultados intermediários das pastas pesquisa/01 a pesquisa/08 e pesquisa/10; workflows genéricos de CI/CD; ambientes de desenvolvimento; relatórios históricos de teste premium/auditoria; e REGISTRO_INPI.md, que contém descrições e versões antigas e não deve ser usado como memorial atual.
+          Arquivos incluídos: {len(entries)}
+          Tamanho descompactado dos arquivos incluídos: {included_bytes} bytes
+          Integridade: o SHA-256 do ZIP é calculado após sua geração e entregue em arquivo .sha256 separado.
+
+          AVISO DE TITULARIDADE E TERCEIROS
+          O LICENSE MIT do repositório não substitui as licenças próprias de bibliotecas, modelos, imagens, bases de dados, mapas e documentos de terceiros. Os dados em pesquisa/dados e os modelos TFLite foram mantidos por serem recursos do produto; sua origem, licença, atribuição e eventual autorização de redistribuição devem ser conferidas pelo depositante antes do envio ao INPI. A inclusão neste pacote não declara autoria exclusiva sobre esses materiais.
+          O pacote identifica uma versão-fonte; não constitui, por si só, prova de titularidade, data de criação ou data de publicação.
+          """
+              info = zipfile.ZipInfo(prefix + "MANIFESTO-ESCOPO-INPI.txt", zip_dt)
+              info.compress_type = zipfile.ZIP_DEFLATED
+              zf.writestr(info, manifest.encode("utf-8"))
+
+          with open("MANIFESTO-INPI.txt", "w", encoding="utf-8") as f:
+              f.write(manifest)
+          with open("PACOTE_INPI.env", "w", encoding="utf-8") as f:
+              f.write(f"ZIP={zip_name}\\n")
+          PY
+          source PACOTE_INPI.env
           sha256sum "$ZIP" | tee "$ZIP.sha256"
-          {
-            echo "Repositorio: engsoft7/dissertacao-soja-ia"
-            echo "Commit-fonte: $COMMIT"
-            echo "Branch de preparacao: inpi/agrointeligencia-pacote"
-            echo "Conteudo: snapshot de todos os arquivos versionados nesse commit."
-            echo "Hash: SHA-256 do ZIP, calculado apos a compactacao."
-          } > MANIFESTO-INPI.txt
           echo "ZIP=$ZIP" >> "$GITHUB_ENV"
 
-      - name: Publicar pacote como artefato para download
+      - name: Conferir estrutura do ZIP e manifesto
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - "$ZIP" <<'PY'
+          import sys, zipfile
+          path = sys.argv[1]
+          with zipfile.ZipFile(path) as zf:
+              bad = zf.testzip()
+              names = zf.namelist()
+              assert bad is None, f"CRC inválido: {bad}"
+              assert "AgroInteligencia/MANIFESTO-ESCOPO-INPI.txt" in names
+              assert not any(n.startswith("AgroInteligencia/.github/") for n in names)
+              assert not any("/teste_premium/" in n or "/auditoria/" in n for n in names)
+              assert "AgroInteligencia/software/aplicativo_mobile/app/src/main/assets/contador_vagens_v1.tflite" in names
+              assert "AgroInteligencia/pesquisa/dados/soja_para_painel.csv" in names
+              print(f"ZIP íntegro: {len(names)} entradas.")
+          PY
+          sha256sum -c "$ZIP.sha256"
+
+      - name: Publicar pacote revisado
         uses: actions/upload-artifact@v4
         with:
-          name: AgroInteligencia-INPI
+          name: AgroInteligencia-INPI-revisado
           path: |
             ${{ env.ZIP }}
             ${{ env.ZIP }}.sha256

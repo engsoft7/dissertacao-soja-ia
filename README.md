@@ -5,14 +5,14 @@
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21285918-1682D4?logo=doi&logoColor=white)](https://doi.org/10.5281/zenodo.21285918)
 [![Painel online](https://img.shields.io/badge/painel_online-soja--para.streamlit.app-FF4B4B?logo=streamlit&logoColor=white)](https://soja-para.streamlit.app)
-[![Download App (Android)](https://img.shields.io/badge/Download_APK-Android_Nativo-3DDC84?logo=android&logoColor=white)](https://github.com/engsoft7/dissertacao-soja-ia/releases/latest)
+[![Download App (Android)](https://img.shields.io/badge/Download_APK-Android_Nativo-3DDC84?logo=android&logoColor=white)](https://github.com/engsoft7/agrointeligencia/releases/latest)
 
 <!--Códigos e dados da dissertação de Mestrado Profissional em Computação Aplicada
 (PPCA/UFPA — Campus de Tucuruí).-->
 
 > ### 🚀 Produtos Técnicos (Acesso Direto)
 > 
-> 📱 **Aplicativo Mobile Oficial:** [Baixar APK Android (última versão)](https://github.com/engsoft7/dissertacao-soja-ia/releases/latest)  
+> 📱 **Aplicativo Mobile Oficial:** [Baixar APK Android (última versão)](https://github.com/engsoft7/agrointeligencia/releases/latest)  
 > *Versão nativa construída em Kotlin+Jetpack Compose com simulação climática, feedback tátil (haptics) e alta performance offline.*
 > 
 > 🌐 **Painel Original na Web:** [Acessar Dashboard](https://soja-para.streamlit.app)  
@@ -444,7 +444,7 @@ Alternativa: `./run.sh` na raiz do repositório ativa o ambiente virtual
 <https://share.streamlit.io>, entre com a conta do GitHub, clique em
 **Create app → Deploy a public app from GitHub** e informe:
 
-- **Repository:** `engsoft7/dissertacao-soja-ia`
+- **Repository:** `engsoft7/agrointeligencia`
 - **Branch:** `main`
 - **Main file path:** `software/dashboard_web/app.py`
 

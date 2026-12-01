@@ -222,6 +222,10 @@ como não carregados, sem serem confundidos com erro de cobertura permanente.
   plantio.py                              janela de plantio: calendário da portaria e risco do ZARC
   tempo.py, avisos_inmet.py               tempo na lavoura, janela de pulverização, avisos
   historico_oficial.py, validacao.py      série oficial do IBGE e validação das entradas
+software/dashboard_frontend/
+  src/App.tsx                           painel web oficial (React, TypeScript, Vite)
+  public/                               manifesto PWA, ícones e service worker
+  package.json                          dependências e comandos de desenvolvimento
 software/dashboard_web/
   app.py                                  interface Streamlit (SPA)
   model.py                                núcleo preditivo (produto técnico)

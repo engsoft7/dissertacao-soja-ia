@@ -4,18 +4,21 @@
 
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21285918-1682D4?logo=doi&logoColor=white)](https://doi.org/10.5281/zenodo.21285918)
-[![Painel online](https://img.shields.io/badge/painel_online-React-238B57?logo=react&logoColor=white)](https://agrointeligencia-dashboard.onrender.com)
-[![Download App (Android)](https://img.shields.io/badge/Download_APK-Android_Nativo-3DDC84?logo=android&logoColor=white)](https://github.com/engsoft7/agrointeligencia/releases/latest)
+[![Site Engsoft7](https://img.shields.io/badge/Site_Engsoft7-engsoft7.com.br-111827?logo=googlechrome&logoColor=white)](https://engsoft7.com.br/)
+[![Plataforma online](https://img.shields.io/badge/Plataforma-AgroIntelig%C3%AAncia-238B57?logo=react&logoColor=white)](https://agro.engsoft7.com.br)
+[![Google Play](https://img.shields.io/badge/Google_Play-Baixar_Android-34A853?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.agrointeligencia.app&hl=pt)
+[![API](https://img.shields.io/badge/API-api.engsoft7.com.br-2563EB?logo=fastapi&logoColor=white)](https://api.engsoft7.com.br)
+[![APK e versões](https://img.shields.io/badge/APK-e_vers%C3%B5es-3DDC84?logo=android&logoColor=white)](https://github.com/engsoft7/agrointeligencia/releases/latest)
 
 <!--Códigos e dados da dissertação de Mestrado Profissional em Computação Aplicada
 (PPCA/UFPA — Campus de Tucuruí).-->
 
 > ### 🚀 Produtos Técnicos (Acesso Direto)
 > 
-> 📱 **Aplicativo Mobile Oficial:** [Baixar APK Android (última versão)](https://github.com/engsoft7/agrointeligencia/releases/latest)  
+> 📱 **Aplicativo Mobile Oficial:** [Instalar pela Google Play](https://play.google.com/store/apps/details?id=com.agrointeligencia.app&hl=pt) · [Baixar APK Android (última versão)](https://github.com/engsoft7/agrointeligencia/releases/latest)  
 > *Versão nativa construída em Kotlin+Jetpack Compose com simulação climática, feedback tátil (haptics) e alta performance offline.*
 > 
-> 🌐 **Painel Original na Web:** [Acessar Dashboard](https://soja-para.streamlit.app)  
+> 🌐 **Plataforma oficial:** [Acessar AgroInteligência](https://agro.engsoft7.com.br) · [Site Engsoft7](https://engsoft7.com.br)  
 > *Plataforma via navegador projetada usando Streamlit.*
 
 <!--**Autor:** Maycon Lima dos Santos

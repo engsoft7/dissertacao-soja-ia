@@ -56,7 +56,7 @@ android {
             if (file("../agro_playstore.jks").exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            buildConfigField("String", "API_BASE_URL", "\"https://agrointeligencia-api.onrender.com/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://api.engsoft7.com.br/\"")
         }
         debug {
             // Suffix removed to avoid Android Studio Intent launch mismatch
@@ -65,7 +65,7 @@ android {
             // compila com -PapiBaseUrl=http://10.0.2.2:8000/ (o host, visto do
             // emulador), para percorrer o que a API publicada ainda não tem.
             buildConfigField("String", "API_BASE_URL",
-                "\"${project.findProperty("apiBaseUrl") ?: "https://agrointeligencia-api.onrender.com/"}\"")
+                "\"${project.findProperty("apiBaseUrl") ?: "https://api.engsoft7.com.br/"}\"")
         }
     }
     compileOptions {

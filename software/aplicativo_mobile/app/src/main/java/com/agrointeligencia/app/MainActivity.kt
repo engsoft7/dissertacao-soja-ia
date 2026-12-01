@@ -790,7 +790,7 @@ fun AgroDashboard(abaInicial: Int = 0) {
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             val currentTheme = if (isDark) "dark" else "light"
-                            val mapUrl = "https://agrointeligencia-api.onrender.com/api/mapa/render?theme=${currentTheme}" +
+                            val mapUrl = "https://api.engsoft7.com.br/api/mapa/render?theme=${currentTheme}" +
                                 (selectedMunicipio?.let { "&municipio=${URLEncoder.encode(it, "UTF-8")}" } ?: "") +
                                 (ufParaApi(uf)?.let { "&uf=$it" } ?: "")
                             // Lembra a última URL para não recarregar a cada recomposição.
@@ -816,7 +816,7 @@ fun AgroDashboard(abaInicial: Int = 0) {
                                             override fun shouldOverrideUrlLoading(
                                                 view: WebView, request: android.webkit.WebResourceRequest
                                             ): Boolean {
-                                                if (request.url.host == "agrointeligencia-api.onrender.com") return false
+                                                if (request.url.host == "api.engsoft7.com.br") return false
                                                 runCatching {
                                                     view.context.startActivity(
                                                         android.content.Intent(android.content.Intent.ACTION_VIEW, request.url)

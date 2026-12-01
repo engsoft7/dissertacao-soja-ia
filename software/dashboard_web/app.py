@@ -944,6 +944,30 @@ def _conab_mensal(uf: str = "PA") -> dict | None:
         return None
 
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def _conab_semanal_regional(uf: str = "PA") -> list[dict]:
+    """Últimos preços semanais da CONAB por região imediata, nunca municipal."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "api_backend"))
+        import precos_conab
+        return precos_conab.semanal_regional(uf)
+    except Exception as e:  # noqa: BLE001 — o painel abre mesmo sem o arquivo regional
+        print(f"[painel] série regional da CONAB indisponível: {type(e).__name__}: {e}", flush=True)
+        return []
+
+
+def referencia_conab_regional_md(regioes: list[dict]) -> str:
+    """Resumo curto, com a geografia regional explícita."""
+    if not regioes:
+        return ""
+    itens = [
+        f"{r['regiao_imediata']} {brl_md(float(r['preco_saca']), 2)}/sc "
+        f"({data_br(r['fim'])})"
+        for r in regioes[:5]
+    ]
+    return " **CONAB semanal por região imediata (não municipal):** " + "; ".join(itens) + "."
+
+
 def referencia_conab_md(conab: dict | None, no_estado: str) -> str:
     """A frase da média do mês da CONAB para a legenda do preço, ou "" sem dado.
 
@@ -1781,6 +1805,7 @@ if tela_atual == "💰 Viabilidade Financeira":
                         f"recebe na porteira {ESTADO.no}.")
     # A média do mês da CONAB no estado, coletada todo dia (precos-conab.yml).
     fonte_preco += referencia_conab_md(_conab_mensal(UF), ESTADO.no)
+    fonte_preco += referencia_conab_regional_md(_conab_semanal_regional(UF))
 
 
     # O aviso vem antes dos campos, e não como nota de rodapé: se o preço está

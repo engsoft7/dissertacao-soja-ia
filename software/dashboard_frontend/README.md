@@ -9,4 +9,4 @@ npm run dev
 npm run build
 ```
 
-API padrão: `https://agrointeligencia-api.onrender.com`. Para trocar, configure `VITE_API_URL`. O build gera arquivos estáticos em `dist/`.
+API padrão: `https://api.engsoft7.com.br`. Para trocar, configure `VITE_API_URL`. O build gera arquivos estáticos em `dist/`.

@@ -366,3 +366,19 @@ def test_municipio_conferido_cobre_espelho_ibge_incompleto():
     # Uma resposta atual da API tem precedência sobre o fallback conferido.
     atual = {cp.normaliza("Governador Edison Lobão"): (2104552, "Governador Edison Lobão")}
     assert cp.codigo_ibge("MA", "Governador Edison Lobão", atual) == atual[cp.normaliza("Governador Edison Lobão")]
+
+
+def test_coleta_reusa_calendario_validado_quando_dou_falha(monkeypatch, tmp_path):
+    import json
+    atual = {"safra": "2026/2027", "fonte": cp.PORTARIA, "url": cp.DOU}
+    estados = {uf: [] for uf in cp.ESTADOS}
+    (tmp_path / "calendario_soja_2026_2027.json").write_text(
+        json.dumps({"safra": atual["safra"], "estados": estados}), encoding="utf-8")
+    monkeypatch.setattr(cp, "descobre", lambda saida: {"atual": atual, "alvo": atual,
+        "mesma_safra": False, "tabua": "2026/2027", "recursos": []})
+    monkeypatch.setattr(cp, "calendario", lambda url: (_ for _ in ()).throw(AssertionError("não deve reler DOU")))
+    monkeypatch.setattr(cp, "zarc", lambda recursos, safra: ([], {"recurso": "https://dados",
+        "portarias": {uf: "Portaria" for uf in cp.ESTADOS}}))
+    cp.grava(tmp_path)
+    gravado = json.loads((tmp_path / "calendario_soja_2026_2027.json").read_text(encoding="utf-8"))
+    assert gravado["estados"] == estados

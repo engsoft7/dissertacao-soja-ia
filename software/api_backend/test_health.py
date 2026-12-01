@@ -47,3 +47,23 @@ def test_health_fica_degraded_quando_estado_padrao_nao_esta_pronto(monkeypatch):
     assert resultado["status"] == "degraded"
     assert resultado["model_loaded"] is False
     assert resultado["estados_prontos"] == 0
+
+
+def test_atualizacao_financeira_nao_abre_threads_concorrentes(monkeypatch):
+    iniciadas = []
+
+    class ThreadFake:
+        def __init__(self, target, daemon):
+            self.target = target
+            self.daemon = daemon
+
+        def start(self):
+            iniciadas.append(self)
+
+    monkeypatch.setattr(api.threading, "Thread", ThreadFake)
+    monkeypatch.setattr(api, "_finance_refreshing", False)
+
+    assert api._iniciar_refresh_finance() is True
+    assert api._iniciar_refresh_finance() is False
+    assert len(iniciadas) == 1
+    assert api._finance_refreshing is True

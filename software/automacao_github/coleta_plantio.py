@@ -126,6 +126,11 @@ GRAFIAS = {
     # parecido.
     ("MA", "lagoadapedra"): "Lago da Pedra",
 }
+# Municípios conferidos na tabela oficial do IBGE. Este fallback cobre listas
+# espelhadas antigas/incompletas sem substituir uma resposta atual da API.
+CODIGOS_CONFERIDOS = {
+    ("MA", "governadoredisonlobao"): (2104552, "Governador Edison Lobão"),
+}
 
 
 def normaliza(nome: str) -> str:
@@ -220,8 +225,10 @@ def municipios_da_nota(nota: str) -> tuple[list[str], dict[str, str], str | None
 
 
 def codigo_ibge(uf: str, nome: str, ibge: dict[str, tuple[int, str]]) -> tuple[int, str] | None:
-    """(código, nome no IBGE) de um nome do anexo, com as grafias conferidas; None se não bate."""
-    return ibge.get(normaliza(GRAFIAS.get((uf, normaliza(nome)), nome)))
+    """(código, nome no IBGE) de um nome do anexo, com grafias e exceções conferidas."""
+    chave = (uf, normaliza(nome))
+    nome_normalizado = normaliza(GRAFIAS.get(chave, nome))
+    return ibge.get(nome_normalizado) or CODIGOS_CONFERIDOS.get(chave)
 
 
 def fora_das_regioes(uf: str, ibge: dict[str, tuple[int, str]], regioes: list[dict],

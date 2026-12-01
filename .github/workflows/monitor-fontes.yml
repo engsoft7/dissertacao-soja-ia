@@ -73,7 +73,7 @@ jobs:
               r.raise_for_status(); d = r.json()
               return f"PAM mais recente: {d[1]['D3N']}, Pará {d[1]['V']} kg/ha"
           def api():
-              r = requests.get('https://agrointeligencia-api.onrender.com/api/mercado?periodo=1d', timeout=120)
+              r = requests.get('https://api.engsoft7.com.br/api/mercado?periodo=1d', timeout=120)
               r.raise_for_status(); d = r.json()
               assert d.get('cotacao'), 'sem cotação'
               return 'mercado respondeu' + (', com Pará estimado' if d.get('para') else ', SEM o Pará estimado')

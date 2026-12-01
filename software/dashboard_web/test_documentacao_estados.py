@@ -16,7 +16,7 @@ def test_dashboard_documenta_todos_os_estados_disponiveis_no_produto():
     assert nomes == {"Pará", "Mato Grosso", "Maranhão", "Tocantins", "Rondônia"}
     ausentes = sorted(nome for nome in nomes if nome not in documentacao)
     assert not ausentes, f"Estados da API ausentes na documentação do painel: {ausentes}"
-    texto = documentacao.lower()
+    texto = " ".join(documentacao.lower().split())
     assert "mapa do estado selecionado" in texto
     assert "praça definida para o estado" in texto
     assert "preço conab de fallback" in texto

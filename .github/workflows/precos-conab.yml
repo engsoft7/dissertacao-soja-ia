@@ -84,8 +84,8 @@ jobs:
           PY
 
       # O download pode responder 200 e ainda assim entregar uma série
-      # congelada. Não confundir coleta tecnicamente bem-sucedida com dado
-      # recente: a série municipal antiga ficou parada em jan/2026.
+      # congelada. Prioriza a nova série regional; usa a municipal apenas como
+      # fallback durante a transição.
       - name: Verifica a atualidade da série semanal
         id: atualidade
         run: |
@@ -93,8 +93,10 @@ jobs:
           import csv, os
           from datetime import date
           from pathlib import Path
-          arquivo = Path("pesquisa/dados/conab/precos_soja_semanal_municipio.csv")
+          regional = Path("pesquisa/dados/conab/precos_soja_semanal_regiao_imediata.csv")
+          municipal = Path("pesquisa/dados/conab/precos_soja_semanal_municipio.csv")
           try:
+              arquivo = regional if regional.exists() and regional.stat().st_size > 0 else municipal
               with arquivo.open(encoding="utf-8", newline="") as f:
                   linhas = list(csv.DictReader(f))
               ultima = max((date.fromisoformat(l["fim"]) for l in linhas), default=None)
@@ -108,7 +110,7 @@ jobs:
               out.write(f"ultima_semana={ultima.isoformat() if ultima else 'desconhecida'}\n")
               out.write(f"idade_dias={idade}\n")
           if defasado:
-              print(f"::warning::A série municipal semanal da CONAB está desatualizada: {ultima} ({idade} dias).")
+              print(f"::warning::A série semanal da CONAB está desatualizada: {ultima} ({idade} dias).")
           else:
               print(f"Série semanal atualizada até {ultima} ({idade} dias).")
           PY
@@ -155,6 +157,7 @@ jobs:
           add-paths: |
             pesquisa/dados/conab/precos_soja_semanal_municipio.csv
             pesquisa/dados/conab/precos_soja_mensal_uf.csv
+            pesquisa/dados/conab/precos_soja_semanal_regiao_imediata.csv
           commit-message: "Atualiza os preços da soja da CONAB"
           title: "Atualização automática dos preços da CONAB"
           body-path: ${{ runner.temp }}/resumo_precos.md

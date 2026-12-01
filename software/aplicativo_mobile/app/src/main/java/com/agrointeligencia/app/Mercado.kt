@@ -260,6 +260,21 @@ fun MercadoConteudo(
                                     reais(c.preco_saca)),
                      fontSize = 13.sp, color = secundaria)
             }
+
+            // A série nova é regional: exibe o nome da região e a semana,
+            // sem associar o preço a um município específico.
+            mercado?.conab_semanal_regional?.takeIf { it.isNotEmpty() }?.let { regioes ->
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                Text(stringResource(R.string.mercado_conab_regional_titulo), fontSize = 13.sp,
+                     fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                regioes.take(8).forEach { r ->
+                    Text(stringResource(R.string.mercado_conab_regional_item, r.regiao_imediata,
+                                        reais(r.preco_saca), dataCurta(r.inicio), dataCurta(r.fim)),
+                         fontSize = 12.sp, color = secundaria, lineHeight = 16.sp)
+                }
+                Text(stringResource(R.string.mercado_conab_regional_nota), fontSize = 11.sp,
+                     color = secundaria, lineHeight = 14.sp)
+            }
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.mercado_aviso),
                  fontSize = 12.sp, color = secundaria, lineHeight = 16.sp,

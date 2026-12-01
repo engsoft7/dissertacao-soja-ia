@@ -36,18 +36,8 @@ jobs:
 
   # Compila o aplicativo Android e roda os testes de unidade dele.
   #
-  # Existe porque a correção que devolveu o preço do produtor em Double —
-  # 135,15 aparecia como 135.14999389648438 — foi escrita sem que ninguém
-  # pudesse compilá-la: o ambiente de desenvolvimento não tem o SDK do
-  # Android, e o repositório não tinha nada que compilasse o aplicativo. A
-  # única verificação possível era o autor rodar o Gradle na própria máquina
-  # e descobrir ali. Num produto que vai à defesa, esse é o ponto mais frágil
-  # que a auditoria encontrou.
-  #
-  # assembleDebug e não assembleRelease: release exige a chave de assinatura,
-  # que não está aqui e não deve estar. Compilar em debug prova o que importa
-  # neste ponto — que o código compila — e a assinatura continua sendo um ato
-  # deliberado do autor, na máquina dele.
+  # Compilar em debug prova que o código compila sem exigir a chave de
+  # assinatura da versão de produção.
   android:
     runs-on: ubuntu-latest
     steps:
@@ -56,20 +46,31 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          # O projeto compila contra Java 17 (sourceCompatibility no
-          # build.gradle.kts). Divergir aqui produz erro de bytecode que não
-          # tem nada a ver com o código.
           java-version: "17"
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Compila e roda os testes de unidade
+      # Falhas de rede ao baixar dependências do Maven podem ser transitórias.
+      # Repetimos o comando completo até três vezes; falhas reais de compilação
+      # ou de testes continuam reprovando o job após a última tentativa.
+      - name: Compila e roda os testes Android (até 3 tentativas)
         working-directory: software/aplicativo_mobile
-        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+        shell: bash
+        run: |
+          for tentativa in 1 2 3; do
+            echo "Execução Android: tentativa ${tentativa}/3"
+            if ./gradlew --no-daemon testDebugUnitTest assembleDebug; then
+              exit 0
+            fi
+            if [ "$tentativa" -lt 3 ]; then
+              echo "Falha; aguardando 20 segundos antes de tentar novamente."
+              sleep 20
+            fi
+          done
+          echo "Os testes Android falharam nas três tentativas."
+          exit 1
 
-      # O relatório sobrevive ao fim do job: quando um teste reprova, a
-      # mensagem do Gradle no log raramente basta para entender qual caso
-      # quebrou e com que número.
+      # O relatório sobrevive ao fim do job para facilitar o diagnóstico.
       - name: Guarda o relatório dos testes
         if: always()
         uses: actions/upload-artifact@v7

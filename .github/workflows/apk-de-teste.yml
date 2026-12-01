@@ -70,7 +70,7 @@ jobs:
             echo "# APK de teste do AgroInteligência $v"
             echo
             echo "Build de depuração de \`${GITHUB_REF_NAME}\` (\`${GITHUB_SHA::7}\`), $(date -u +%d/%m/%Y), apk-de-teste.yml."
-            echo "API: ${API:-a publicada (agrointeligencia-api.onrender.com)}."
+            echo "API: ${API:-a publicada (api.engsoft7.com.br)}."
             echo
             echo "Assinado com a chave de depuração: não instala por cima da versão da loja; desinstale-a antes."
           } > "$d/README.md"

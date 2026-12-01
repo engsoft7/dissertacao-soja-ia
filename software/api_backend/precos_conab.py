@@ -22,6 +22,8 @@ from pathlib import Path
 
 ARQUIVO = Path(__file__).resolve().parents[2] / "pesquisa" / "dados" / "conab" / "precos_soja_mensal_uf.csv"
 FONTE = "CONAB, preço da soja em grão recebido pelo produtor, média do mês no estado"
+FONTE_REGIONAL = "CONAB, preço semanal da soja em grão recebido pelo produtor, por região geográfica imediata"
+ARQUIVO_REGIONAL = ARQUIVO.with_name("precos_soja_semanal_regiao_imediata.csv")
 URL = "https://portaldeinformacoes.conab.gov.br/download-arquivos.html"
 PRECO_MIN, PRECO_MAX = 40.0, 400.0
 
@@ -68,3 +70,37 @@ def mensal(uf: str, arquivo: Path | None = None) -> dict | None:
         return None
     ano, mes, preco = max(meses)
     return {"uf": uf, "mes": f"{ano:04d}-{mes:02d}", "preco_saca": round(preco, 2), "fonte": FONTE, "url": URL}
+
+
+
+def semanal_regional(uf: str, arquivo: Path | None = None) -> list[dict]:
+    """Última cotação semanal disponível em cada região imediata do estado.
+
+    O código IBGE de seis dígitos é regional, não municipal. O resultado nunca
+    deve ser apresentado como cotação específica de um município.
+    """
+    por_regiao: dict[str, dict] = {}
+    for linha in _linhas(arquivo or ARQUIVO_REGIONAL):
+        if (linha.get("uf") or "").strip().upper() != uf.upper():
+            continue
+        codigo = (linha.get("cod_ibge_regiao") or "").strip()
+        nome = (linha.get("regiao_imediata") or "").strip()
+        try:
+            inicio = linha["inicio"]
+            fim = linha["fim"]
+            preco = float(linha["preco_saca"])
+            from datetime import date
+            date.fromisoformat(inicio)
+            date.fromisoformat(fim)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if len(codigo) != 6 or not codigo.isdigit() or not nome or not PRECO_MIN <= preco <= PRECO_MAX:
+            continue
+        atual = por_regiao.get(codigo)
+        if atual is None or inicio > atual["inicio"]:
+            por_regiao[codigo] = {
+                "uf": uf.upper(), "cod_ibge_regiao": codigo, "regiao_imediata": nome,
+                "inicio": inicio, "fim": fim, "preco_saca": round(preco, 2),
+                "fonte": FONTE_REGIONAL, "url": URL,
+            }
+    return sorted(por_regiao.values(), key=lambda x: (x["regiao_imediata"], x["cod_ibge_regiao"]))

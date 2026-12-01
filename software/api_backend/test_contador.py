@@ -8,7 +8,7 @@ import pytest
 
 AQUI = Path(__file__).resolve().parent
 ASSETS = AQUI.parent / "aplicativo_mobile" / "app" / "src" / "main" / "assets"
-ENDERECO = re.compile(r"https://raw\.githubusercontent\.com/engsoft7/dissertacao-soja-ia/[0-9a-f]{40}/[A-Za-z0-9_./-]+")
+ENDERECO = re.compile(r"https://raw\.githubusercontent\.com/engsoft7/agrointeligencia/[0-9a-f]{40}/[A-Za-z0-9_./-]+")
 
 
 def manifesto():

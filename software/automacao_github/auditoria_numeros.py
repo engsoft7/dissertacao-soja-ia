@@ -37,7 +37,7 @@ import requests
 RAIZ = Path(__file__).resolve().parents[2]
 # AUDITORIA_API aponta para outra instância, como a API da própria branch
 # rodando no job (auditoria-app.yml), para conferir uma correção antes do merge.
-API = (os.environ.get("AUDITORIA_API") or "https://agrointeligencia-api.onrender.com").rstrip("/")
+API = (os.environ.get("AUDITORIA_API") or "https://api.engsoft7.com.br").rstrip("/")
 SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "software/aplicativo_mobile/app/build/auditoria"
 CABECALHO = {"User-Agent": "Mozilla/5.0 (auditoria AgroInteligencia)"}
 BELEM = timezone(timedelta(hours=-3))

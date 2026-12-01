@@ -45,7 +45,8 @@ import io
 import re
 import sys
 import unicodedata
-from datetime import date
+from datetime import date, datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Iterable, Iterator
 
@@ -63,7 +64,7 @@ UA = {"User-Agent": "AgroInteligencia-Dissertacao/1.0 (UFPA; pesquisa academica)
 _REPETIR_HTTP = {429, 500, 502, 503, 504}
 
 def _get(url: str, **kwargs):
-    """GET com até 3 tentativas para timeout, conexão e HTTP temporário."""
+    """GET com até 3 tentativas, backoff e respeito a Retry-After."""
     import time
     for tentativa in range(3):
         try:
@@ -73,13 +74,26 @@ def _get(url: str, **kwargs):
         except requests.exceptions.SSLError:
             raise  # Não desativar verify nem aceitar certificado incompatível.
         except requests.exceptions.HTTPError as erro:
-            status = getattr(getattr(erro, "response", None), "status_code", None)
+            resposta = erro.response
+            status = getattr(resposta, "status_code", None)
             if status not in _REPETIR_HTTP or tentativa == 2:
                 raise
+            cabecalho = getattr(resposta, "headers", {}).get("Retry-After")
+            espera = None
+            if cabecalho:
+                try:
+                    espera = float(cabecalho)
+                except (TypeError, ValueError):
+                    try:
+                        espera = (parsedate_to_datetime(cabecalho) - datetime.now(timezone.utc)).total_seconds()
+                    except (TypeError, ValueError, OverflowError):
+                        espera = None
+            espera = max(0.0, min(30.0, espera if espera is not None else 2 ** tentativa))
         except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
             if tentativa == 2:
                 raise
-        time.sleep(2 ** tentativa)
+            espera = min(2 ** tentativa, 8)
+        time.sleep(espera)
     raise RuntimeError("GET terminou sem resposta")
 ESTADOS = ("PA", "MT", "MA", "TO", "RO")
 SACA_KG = 60
@@ -339,7 +353,7 @@ def resumo(semanal: list[dict], mensal: list[dict], descartes: collections.Count
 
 def baixa(url: str) -> Iterator[bytes]:
     """As linhas do arquivo, com a verificação de certificado ligada (o padrão do requests)."""
-    with _get(url, headers=UA, timeout=120, stream=True) as r:
+    with _get(url, headers=UA, timeout=(15, 180), stream=True) as r:
         r.raise_for_status()
         yield from r.iter_lines()
 

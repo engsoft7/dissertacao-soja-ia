@@ -209,6 +209,12 @@ pesquisa/dados/
                                           cada estado (monta_base_estados.py)
 software/api_backend/
   api.py                                  API REST (FastAPI) para clientes
+
+A API oferece `GET /api/ping` para aquecimento leve e `GET /api/health`
+para prontidão operacional. O segundo informa se o modelo padrão está pronto,
+quantos estados já carregaram e o ano de referência de cada base disponível;
+não expõe caminhos locais nem credenciais. Estados ainda em preparação aparecem
+como não carregados, sem serem confundidos com erro de cobertura permanente.
   estados.py                              os cinco estados do produto; ?uf= nas rotas
   prepara_estados.py                      estados prontos na build (modelo e históricos)
   financas.py                             cálculos financeiros (VTN, custos)

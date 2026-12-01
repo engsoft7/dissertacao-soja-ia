@@ -1,14 +1,14 @@
 # APK de teste do aplicativo, sem Release: compila o build de depuração desta
 # branch, assinado com a chave de depuração, e o publica na branch
-# apk-de-teste (sobrescrita a cada execução, como a capturas-de-tela), para
-# quem quiser instalar o que ainda não foi publicado.
+# apk-de-teste (sobrescrita a cada execução), para quem quiser instalar o que
+# ainda não foi publicado.
 #
 # Não é o APK da loja: a chave é a de depuração, e por isso ele não instala por
 # cima da versão publicada (desinstale antes). A API é a publicada, a menos que
 # a execução manual informe outra.
 #
-# Disparo: aba Actions > "APK de teste" > Run workflow, ou um push a uma branch
-# de trabalho com "[apk]" na mensagem do commit.
+# Disparo: execução manual ou push em branch de trabalho que altere o app Android
+# ou este workflow. O push da branch também cobre PRs do próprio repositório.
 name: APK de teste
 
 on:
@@ -34,7 +34,6 @@ concurrency:
 
 jobs:
   apk:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[apk]')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -51,15 +50,22 @@ jobs:
           API: ${{ inputs.api }}
         run: ./gradlew --no-daemon assembleDebug ${API:+-PapiBaseUrl=$API}
 
-      - name: Publica na branch apk-de-teste
+      - name: Guarda o APK como artefato
+        uses: actions/upload-artifact@v7
+        with:
+          name: apk-de-teste
+          path: software/aplicativo_mobile/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Prepara os arquivos para publicação
+        id: prepara
         env:
-          GH_TOKEN: ${{ github.token }}
           API: ${{ inputs.api }}
         run: |
+          set -euo pipefail
           v=$(grep -oP 'versionName = "\K[^"]+' software/aplicativo_mobile/app/build.gradle.kts)
-          d="$RUNNER_TEMP/apk"; mkdir -p "$d"
+          d="$RUNNER_TEMP/apk"
+          mkdir -p "$d"
           cp software/aplicativo_mobile/app/build/outputs/apk/debug/app-debug.apk "$d/AgroInteligencia-$v-debug.apk"
-          ls -la "$d"
           {
             echo "# APK de teste do AgroInteligência $v"
             echo
@@ -68,14 +74,37 @@ jobs:
             echo
             echo "Assinado com a chave de depuração: não instala por cima da versão da loja; desinstale-a antes."
           } > "$d/README.md"
-          cd "$d"
-          git init -q -b apk-de-teste
+          echo "Versão: $v"
+          ls -lh "$d"
+          echo "dir=$d" >> "$GITHUB_OUTPUT"
+
+      - name: Inicializa o repositório temporário
+        working-directory: ${{ runner.temp }}/apk
+        run: |
+          set -euo pipefail
+          git init --initial-branch=apk-de-teste
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add . && git commit -q -m "APK de teste $v (${{ github.run_id }})"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk-de-teste
+          git status --short
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: apk-de-teste
-          path: software/aplicativo_mobile/app/build/outputs/apk/debug/app-debug.apk
+      - name: Cria o commit do APK
+        working-directory: ${{ runner.temp }}/apk
+        run: |
+          set -euo pipefail
+          git add --all
+          git status --short
+          git commit -m "Atualiza APK de teste (run ${{ github.run_id }})"
+          git log -1 --oneline
+
+      - name: Publica na branch apk-de-teste
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: ${{ runner.temp }}/apk
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "::error::GITHUB_TOKEN vazio"; exit 1; }
+          echo "Repositório: ${GITHUB_REPOSITORY}"
+          echo "Destino: refs/heads/apk-de-teste"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push --force "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/apk-de-teste
+          echo "Publicação concluída."

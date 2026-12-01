@@ -60,6 +60,31 @@ from pathlib import Path
 import requests
 
 UA = {"User-Agent": "AgroInteligencia-Dissertacao/1.0 (UFPA; pesquisa academica)"}
+
+
+# Retry curto para falhas transitórias de rede. Erros de certificado nunca são
+# contornados nem repetidos: exigem correção na origem ou no endereço oficial.
+_REPETIR_HTTP = {429, 500, 502, 503, 504}
+
+def _get(url: str, **kwargs):
+    """GET com até 3 tentativas para timeout, conexão e HTTP temporário."""
+    import time
+    for tentativa in range(3):
+        try:
+            resposta = requests.get(url, **kwargs)
+            resposta.raise_for_status()
+            return resposta
+        except requests.exceptions.SSLError:
+            raise  # Não desativar verify nem aceitar certificado incompatível.
+        except requests.exceptions.HTTPError as erro:
+            status = getattr(getattr(erro, "response", None), "status_code", None)
+            if status not in _REPETIR_HTTP or tentativa == 2:
+                raise
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+            if tentativa == 2:
+                raise
+        time.sleep(2 ** tentativa)
+    raise RuntimeError("GET terminou sem resposta")
 ESTADOS = ("PA", "MT", "MA", "TO", "RO")
 # A portaria de partida, usada quando ainda não há fontes_plantio.json e a busca
 # no Diário Oficial não responde. A safra em uso fica em fontes_plantio.json.
@@ -100,6 +125,12 @@ GRAFIAS = {
     # da Pedra (IBGE 2105708, que planta soja na PAM), o único do estado com nome
     # parecido.
     ("MA", "lagoadapedra"): "Lago da Pedra",
+}
+# Município e código conferidos na página oficial do IBGE:
+# https://www.ibge.gov.br/cidades-e-estados/ma/governador-edison-lobao.html
+# Este fallback cobre listas espelhadas antigas/incompletas sem substituir a API.
+CODIGOS_CONFERIDOS = {
+    ("MA", "governadoredisonlobao"): (2104552, "Governador Edison Lobão"),
 }
 
 
@@ -195,8 +226,10 @@ def municipios_da_nota(nota: str) -> tuple[list[str], dict[str, str], str | None
 
 
 def codigo_ibge(uf: str, nome: str, ibge: dict[str, tuple[int, str]]) -> tuple[int, str] | None:
-    """(código, nome no IBGE) de um nome do anexo, com as grafias conferidas; None se não bate."""
-    return ibge.get(normaliza(GRAFIAS.get((uf, normaliza(nome)), nome)))
+    """(código, nome no IBGE) de um nome do anexo, com grafias e exceções conferidas."""
+    chave = (uf, normaliza(nome))
+    nome_normalizado = normaliza(GRAFIAS.get(chave, nome))
+    return ibge.get(nome_normalizado) or CODIGOS_CONFERIDOS.get(chave)
 
 
 def fora_das_regioes(uf: str, ibge: dict[str, tuple[int, str]], regioes: list[dict],
@@ -224,12 +257,12 @@ def fora_das_regioes(uf: str, ibge: dict[str, tuple[int, str]], regioes: list[di
 def municipios_ibge(uf: str) -> dict[str, tuple[int, str]]:
     """Nome normalizado -> (código do IBGE, nome) de todos os municípios do estado."""
     try:
-        r = requests.get(IBGE.format(uf=uf), headers=UA, timeout=20)
+        r = _get(IBGE.format(uf=uf), headers=UA, timeout=20)
         r.raise_for_status()
         return {normaliza(m["nome"]): (int(m["id"]), m["nome"]) for m in r.json()}
     except requests.RequestException as e:
         print(f"API do IBGE indisponível ({type(e).__name__}); usando a lista de municípios do kelvins")
-    r = requests.get(KELVINS, headers=UA, timeout=90)
+    r = _get(KELVINS, headers=UA, timeout=90)
     r.raise_for_status()
     r.encoding = "utf-8"
     import io
@@ -308,7 +341,7 @@ def busca_no_dou(q: str, de: date, ate: date, paginas: int = 6) -> list[dict]:
               "delta": str(ATOS_POR_PAGINA)}
     atos, vistos = [], set()
     for pagina in range(1, paginas + 1):
-        r = requests.get(BUSCA_DOU, headers=UA, timeout=120, params=params)
+        r = _get(BUSCA_DOU, headers=UA, timeout=120, params=params)
         r.raise_for_status()
         lidos = resultados_da_busca(r.text)
         novos = [a for a in lidos if a.get("urlTitle") not in vistos]
@@ -334,7 +367,7 @@ def portaria_mais_nova(hoje: date | None = None) -> dict | None:
         print(f"- {c['publicada']:%d/%m/%Y} {c['titulo']}: {c['url']}")
     achada = None
     for c in cands[:8]:
-        pagina = requests.get(c["url"], headers=UA, timeout=120)
+        pagina = _get(c["url"], headers=UA, timeout=120)
         pagina.raise_for_status()
         texto = texto_da_pagina(pagina.text)
         safras = safras_no_texto(texto)
@@ -409,7 +442,7 @@ def tabua_para(safra: str, safras_zarc: list[str]) -> str:
 
 def le_calendario(url: str = DOU) -> tuple[dict, list[str]]:
     """O calendário de cada estado na página da portaria, e o que não bateu na leitura."""
-    r = requests.get(url, headers=UA, timeout=120)
+    r = _get(url, headers=UA, timeout=120)
     r.raise_for_status()
     pagina = r.text
     texto = html_mod.unescape(re.sub(r"\s+", " ", re.sub(r"(?is)<[^>]+>", " ", pagina)))
@@ -495,7 +528,7 @@ def calendario(url: str = DOU) -> dict:
 
 def recursos_do_zarc() -> list[dict]:
     """Os arquivos da tábua de risco do ZARC no catálogo do Ministério, um por safra."""
-    r = requests.get(CKAN, headers=UA, timeout=60)
+    r = _get(CKAN, headers=UA, timeout=60)
     r.raise_for_status()
     return r.json()["result"]["resources"]
 
@@ -503,7 +536,7 @@ def recursos_do_zarc() -> list[dict]:
 def zarc(recursos: list[dict], safra: str = SAFRA) -> tuple[list[dict], dict]:
     alvo = next(x for x in recursos if safra in (x.get("name") or ""))
     linhas, portarias = [], {}
-    with requests.get(alvo["url"], headers=UA, timeout=600, stream=True) as resp:
+    with _get(alvo["url"], headers=UA, timeout=600, stream=True) as resp:
         resp.raise_for_status()
         cab = None
         for bruto in resp.iter_lines():
@@ -578,6 +611,22 @@ def _igual(arquivo: Path, texto: str) -> bool:
         return False
 
 
+def calendario_em_uso(saida: Path, atual: dict) -> dict:
+    """Reusa o último calendário validado quando o Diário Oficial está indisponível."""
+    arquivo = saida / f"calendario_soja_{atual['safra'].replace('/', '_')}.json"
+    try:
+        dados = json.loads(arquivo.read_text(encoding="utf-8"))
+        estados = dados["estados"]
+        if all(uf in estados for uf in ESTADOS):
+            print(f"::notice::Diário Oficial indisponível; mantendo calendário validado de {atual['safra']}.")
+            return estados
+    except (OSError, json.JSONDecodeError, KeyError, TypeError):
+        pass
+    # Sem cópia local íntegra (primeira execução ou arquivo danificado), a
+    # coleta falha em vez de inventar datas ou gravar um calendário parcial.
+    return calendario(atual["url"])
+
+
 def grava(saida: Path, aviso: Path | None = None) -> None:
     saida.mkdir(parents=True, exist_ok=True)
     plano = descobre(saida)
@@ -591,7 +640,9 @@ def grava(saida: Path, aviso: Path | None = None) -> None:
             if aviso:
                 aviso.write_text(texto_do_aviso(atual, alvo, problemas), encoding="utf-8")
             alvo = atual
-            cal = calendario(atual["url"])
+            cal = calendario_em_uso(saida, atual)
+    elif alvo is atual:
+        cal = calendario_em_uso(saida, atual)
     else:
         cal = calendario(alvo["url"])
     safra, portaria, url, tabua = alvo["safra"], alvo["fonte"], alvo["url"], plano["tabua"]

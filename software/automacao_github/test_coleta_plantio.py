@@ -328,3 +328,57 @@ def test_safra_em_uso_vem_da_ultima_coleta(tmp_path):
     (tmp_path / "fontes_plantio.json").write_text(
         '{"safra": "2027/2028", "calendario": {"fonte": "Portaria nova", "url": "https://x"}}', encoding="utf-8")
     assert cp.safra_em_uso(tmp_path) == {"safra": "2027/2028", "fonte": "Portaria nova", "url": "https://x"}
+
+
+def test_get_repete_timeout_e_recupera(monkeypatch):
+    chamadas = []
+    respostas = [cp.requests.exceptions.Timeout("temporário"),
+                 type("Resposta", (), {"raise_for_status": lambda self: None})()]
+    def fake_get(url, **kwargs):
+        chamadas.append(url)
+        item = respostas.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+    monkeypatch.setattr(cp.requests, "get", fake_get)
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    cp._get("https://fonte-oficial.example/dados")
+    assert len(chamadas) == 2
+
+
+def test_get_nao_contorna_certificado_tls(monkeypatch):
+    chamadas = []
+    def fake_get(url, **kwargs):
+        chamadas.append((url, kwargs))
+        raise cp.requests.exceptions.SSLError("hostname mismatch")
+    monkeypatch.setattr(cp.requests, "get", fake_get)
+    import pytest
+    with pytest.raises(cp.requests.exceptions.SSLError):
+        cp._get("https://fonte-oficial.example/dados", timeout=20)
+    assert len(chamadas) == 1
+    assert "verify" not in chamadas[0][1] or chamadas[0][1]["verify"] is not False
+
+
+def test_municipio_conferido_cobre_espelho_ibge_incompleto():
+    # Código confirmado na tabela oficial do IBGE; o fallback CSV antigo pode
+    # não trazer o município mesmo quando a portaria o lista.
+    assert cp.codigo_ibge("MA", "Governador Edison Lobão", {}) == (2104552, "Governador Edison Lobão")
+    # Uma resposta atual da API tem precedência sobre o fallback conferido.
+    atual = {cp.normaliza("Governador Edison Lobão"): (2104552, "Governador Edison Lobão")}
+    assert cp.codigo_ibge("MA", "Governador Edison Lobão", atual) == atual[cp.normaliza("Governador Edison Lobão")]
+
+
+def test_coleta_reusa_calendario_validado_quando_dou_falha(monkeypatch, tmp_path):
+    import json
+    atual = {"safra": "2026/2027", "fonte": cp.PORTARIA, "url": cp.DOU}
+    estados = {uf: [] for uf in cp.ESTADOS}
+    (tmp_path / "calendario_soja_2026_2027.json").write_text(
+        json.dumps({"safra": atual["safra"], "estados": estados}), encoding="utf-8")
+    monkeypatch.setattr(cp, "descobre", lambda saida: {"atual": atual, "alvo": atual,
+        "mesma_safra": False, "tabua": "2026/2027", "recursos": []})
+    monkeypatch.setattr(cp, "calendario", lambda url: (_ for _ in ()).throw(AssertionError("não deve reler DOU")))
+    monkeypatch.setattr(cp, "zarc", lambda recursos, safra: ([], {"recurso": "https://dados",
+        "portarias": {uf: "Portaria" for uf in cp.ESTADOS}}))
+    cp.grava(tmp_path)
+    gravado = json.loads((tmp_path / "calendario_soja_2026_2027.json").read_text(encoding="utf-8"))
+    assert gravado["estados"] == estados

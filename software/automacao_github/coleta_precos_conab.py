@@ -56,6 +56,31 @@ URL_SEMANAL = PASTA + "PrecosSemanalMunicipio.txt"
 URL_MENSAL = PASTA + "PrecosMensalUF.txt"
 PAGINA = "https://portaldeinformacoes.conab.gov.br/download-arquivos.html"
 UA = {"User-Agent": "AgroInteligencia-Dissertacao/1.0 (UFPA; pesquisa academica)"}
+
+
+# Retry curto para falhas transitórias de rede. Erros de certificado nunca são
+# contornados nem repetidos: exigem correção na origem ou no endereço oficial.
+_REPETIR_HTTP = {429, 500, 502, 503, 504}
+
+def _get(url: str, **kwargs):
+    """GET com até 3 tentativas para timeout, conexão e HTTP temporário."""
+    import time
+    for tentativa in range(3):
+        try:
+            resposta = requests.get(url, **kwargs)
+            resposta.raise_for_status()
+            return resposta
+        except requests.exceptions.SSLError:
+            raise  # Não desativar verify nem aceitar certificado incompatível.
+        except requests.exceptions.HTTPError as erro:
+            status = getattr(getattr(erro, "response", None), "status_code", None)
+            if status not in _REPETIR_HTTP or tentativa == 2:
+                raise
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+            if tentativa == 2:
+                raise
+        time.sleep(2 ** tentativa)
+    raise RuntimeError("GET terminou sem resposta")
 ESTADOS = ("PA", "MT", "MA", "TO", "RO")
 SACA_KG = 60
 # Faixa de plausibilidade em R$/saca, a mesma de precos_para.py: fora dela é
@@ -314,7 +339,7 @@ def resumo(semanal: list[dict], mensal: list[dict], descartes: collections.Count
 
 def baixa(url: str) -> Iterator[bytes]:
     """As linhas do arquivo, com a verificação de certificado ligada (o padrão do requests)."""
-    with requests.get(url, headers=UA, timeout=120, stream=True) as r:
+    with _get(url, headers=UA, timeout=120, stream=True) as r:
         r.raise_for_status()
         yield from r.iter_lines()
 

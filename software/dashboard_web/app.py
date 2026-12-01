@@ -164,9 +164,10 @@ MESES_PARA_AVISAR_CONAB = 5
 MESES_PARA_ALERTAR_CONAB = 12
 
 
-def meses_desde_o_levantamento(hoje: date | None = None) -> int | None:
-    """Meses entre o levantamento em uso e hoje. None se o rótulo não for lido."""
-    rotulo = str(LEVANTAMENTO_CONAB.get("levantamento", ""))
+def meses_desde_o_levantamento(hoje: date | None = None, levantamento: dict | None = None) -> int | None:
+    """Meses entre o levantamento selecionado e hoje; por padrão, o do Pará."""
+    lev = levantamento or LEVANTAMENTO_CONAB
+    rotulo = str(lev.get("levantamento", ""))
     sigla, _, ano = rotulo.partition("-")
     if sigla.upper() not in MESES_SIGLA_CONAB or not ano.isdigit():
         return None
@@ -174,12 +175,13 @@ def meses_desde_o_levantamento(hoje: date | None = None) -> int | None:
     return (hoje.year - int(ano)) * 12 + (hoje.month - MESES_SIGLA_CONAB[sigla.upper()])
 
 
-def aviso_de_defasagem(hoje: date | None = None) -> str | None:
-    """Frase a exibir quando o levantamento está velho, ou None se está em dia."""
-    meses = meses_desde_o_levantamento(hoje)
+def aviso_de_defasagem(hoje: date | None = None, levantamento: dict | None = None) -> str | None:
+    """Aviso de idade do levantamento selecionado; por padrão, o do Pará."""
+    lev = levantamento or LEVANTAMENTO_CONAB
+    meses = meses_desde_o_levantamento(hoje, lev)
     if meses is None or meses < MESES_PARA_AVISAR_CONAB:
         return None
-    quando = LEVANTAMENTO_CONAB.get("levantamento_extenso", "data desconhecida")
+    quando = lev.get("levantamento_extenso", "data desconhecida")
     if meses < MESES_PARA_ALERTAR_CONAB:
         return (f"Este levantamento é de {quando}, há {meses} meses. A CONAB "
                 f"não publica em cadência fixa — confira no portal se há um "
@@ -190,6 +192,45 @@ def aviso_de_defasagem(hoje: date | None = None) -> str | None:
             f"Trate o preço como referência histórica, não como cotação atual, "
             f"e edite o campo com o preço que você recebe hoje.")
 
+
+def texto_conab_sobre(levantamento: dict, uf: str, nome_estado: str) -> tuple[str, str]:
+    """Notas econômicas do Sobre ligadas à praça selecionada."""
+    praca = levantamento["praca"]
+    data = levantamento["levantamento_extenso"]
+    nota_preco = esc_md(levantamento["textos"]["nota_preco"])
+    nota_custo = esc_md(levantamento["textos"]["nota_custo"])
+    preco = brl_md(levantamento["preco_recebido_saca"], 2)
+    if uf == "PA":
+        preco_md = (f"    * **Preço recebido pelo produtor (CONAB):** {preco}/sc no levantamento de {praca}, de {data}. "
+                    f"É a referência CONAB de porteira usada quando não há cotação diária válida; o campo é editável. {nota_preco} "
+                    "A série histórica usada na referência está em pesquisa/dados/conab/serie_pedro_afonso_to.csv.\n")
+        custo_md = (f"    * **Custo operacional (CONAB):** {praca}, {data}. O Pará não tem praça própria de custo de soja "
+                    f"na extração histórica da CONAB; usa-se o cerrado vizinho como referência regional. {nota_custo} "
+                    "O valor é editável e não substitui o orçamento da propriedade.\n")
+    elif uf == "RO":
+        preco_md = (f"    * **Preço recebido pelo produtor (CONAB):** {preco}/sc na praça de referência {praca}, no levantamento de {data}. "
+                    "Rondônia não tem praça de custo na extração usada; Sorriso (MT) é a referência regional disponível, usada como fallback, não uma cotação local. "
+                    f"{nota_preco} O campo é editável.\n")
+        custo_md = (f"    * **Custo operacional (CONAB):** referência regional de {praca}, no levantamento de {data}. "
+                    "A CONAB não oferece praça de custo em Rondônia nesta extração; não interprete o valor como orçamento específico da sua fazenda. "
+                    f"{nota_custo} O campo é editável.\n")
+    else:
+        preco_md = (f"    * **Preço recebido pelo produtor (CONAB):** {preco}/sc na praça {praca}, referência de {nome_estado}, no levantamento de {data}. "
+                    f"É a referência CONAB usada quando não há cotação diária válida. {nota_preco} O campo é editável.\n")
+        custo_md = (f"    * **Custo operacional (CONAB):** referência da praça {praca}, em {nome_estado}, no levantamento de {data}. "
+                    f"O valor é regional e pode não representar os custos de cada município ou propriedade. {nota_custo} O campo é editável.\n")
+    return preco_md, custo_md
+
+
+def aviso_custo_defasado(hoje: date | None = None, levantamento: dict | None = None) -> str | None:
+    """Avisa sobre o custo antigo mesmo quando o preço diário está atualizado."""
+    lev = levantamento or LEVANTAMENTO_CONAB
+    meses = meses_desde_o_levantamento(hoje, lev)
+    if meses is None or meses < MESES_PARA_AVISAR_CONAB:
+        return None
+    quando = lev.get("levantamento_extenso", "data desconhecida")
+    return (f"O custo continua vindo do levantamento de {quando}, há {meses} meses. "
+            "Se o seu custeio mudou desde então, edite também o campo de custo.")
 
 # ── FONTES DA JANELA DE PLANTIO ──────────────────────────────────────────────
 # O "Sobre" citava a portaria do calendário de semeadura e a safra por extenso.
@@ -309,7 +350,7 @@ def injetar_meta_nativas():
 
 injetar_meta_nativas()
 st.set_page_config(
-    page_title="AgroInteligência — Previsão e Viabilidade de Soja no Pará",
+    page_title="AgroInteligência — Previsão e Viabilidade de Soja",
     page_icon="🌿",
     layout="wide")
 
@@ -909,8 +950,8 @@ _COORD_PRACAS_EXTRA = {"barcarena": (-1.5058, -48.6258), "belem": (-1.4558, -48.
 
 
 def praca_para_usar(municipio: str, hoje: date | None = None) -> dict | None:
-    """A cotação que o aplicativo oferece como preço padrão: entre as praças
-    do Pará atualizadas na última semana, a mais perto da sede do município."""
+    """A cotação diária que o painel oferece como preço padrão: entre as praças
+    do estado selecionado atualizadas na última semana, a mais perto da sede do município."""
     import math
     hoje = hoje or date.today()
     em_dia = []
@@ -1081,6 +1122,7 @@ html_atualizacao = f'· <span style="color:var(--text-pure); font-weight:600;"> 
 st.markdown(f"""
 <div class="header-container">
     <div class="premium-title">AgroInteligência — Previsão e Viabilidade de Safra</div>
+    <div style="font-size:0.9rem; color:var(--text-muted); margin-top:4px;">Estado selecionado: <b>{NOME_ESTADO}</b></div>
     <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">
         <span style="color:var(--text-pure); font-weight:600;">{len(df)}</span> registros ·
         <span style="color:var(--text-pure); font-weight:600;">{df.municipio.nunique()}</span> municípios ·
@@ -1680,7 +1722,7 @@ if tela_atual == "💰 Viabilidade Financeira":
     # por esse único parâmetro. Série em
     # pesquisa/dados/conab/serie_pedro_afonso_to.csv.
     fonte_preco = (f"**Cotação:** CONAB, preço recebido pelo produtor em "
-                   f"{PRACA_CONAB}, levantamento de {LEVANTAMENTO_CONAB_EXTENSO} "
+                   f"{PRACA_CONAB}, levantamento de {LEV_ESTADO['levantamento_extenso']} "
                    f"— preço de porteira, e da mesma praça de onde vem o custo "
                    f"abaixo. {esc_md(LEV_ESTADO['textos']['nota_preco'])}")
     if praca_hoje:
@@ -1690,7 +1732,7 @@ if tela_atual == "💰 Viabilidade Financeira":
                        f"aplicativo usa; na fazenda o preço pode ser menor, pelo frete. "
                        f"Sem cotação em dia, o padrão é o preço recebido da CONAB em "
                        f"{PRACA_CONAB} ({brl_md(PRECO_RECEBIDO_CONAB_PADRAO_SACA, 2)}), "
-                       f"levantamento de {LEVANTAMENTO_CONAB_EXTENSO}.")
+                       f"levantamento de {LEV_ESTADO['levantamento_extenso']}.")
     if comparacoes:
         fonte_preco += (" Para comparação: " + "; ".join(comparacoes) +
                         ". São preços de porto e de bolsa, acima do que se "
@@ -1701,9 +1743,13 @@ if tela_atual == "💰 Viabilidade Financeira":
 
     # O aviso vem antes dos campos, e não como nota de rodapé: se o preço está
     # velho, quem vai ler a margem precisa saber disso antes de lê-la.
-    _aviso_conab = aviso_de_defasagem()
+    _aviso_conab = (aviso_de_defasagem(levantamento=LEV_ESTADO)
+                     if praca_hoje is None else None)
+    _aviso_custo = aviso_custo_defasado(levantamento=LEV_ESTADO)
     if _aviso_conab:
-        st.warning(f"**Preço possivelmente desatualizado.** {_aviso_conab}")
+        st.warning(f"**Preço de referência possivelmente desatualizado.** {_aviso_conab}")
+    if _aviso_custo:
+        st.warning(f"**Custo de referência possivelmente desatualizado.** {_aviso_custo}")
 
     with col_eco1:
         preco = st.number_input(
@@ -1720,7 +1766,7 @@ if tela_atual == "💰 Viabilidade Financeira":
             step=100)
         st.caption(
             f"**Custo:** CONAB, custo operacional da soja em {PRACA_CONAB}, "
-            f"levantamento de {LEVANTAMENTO_CONAB_EXTENSO}. "
+            f"levantamento de {LEV_ESTADO['levantamento_extenso']}. "
             f"{esc_md(LEV_ESTADO['textos']['nota_custo'])} "
             f"{'O Pará não tem levantamento próprio. ' if UF == 'PA' else ''}"
             f"**Atenção:** este é um custo por hectare "
@@ -2279,8 +2325,8 @@ if tela_atual == "🌱 Janela de plantio":
 
 
 with st.expander("Sobre a tecnologia e as fontes de dados", expanded=False):
-    st.markdown('''
-    **Plataforma de AgroInteligência Preditiva** — Solução metodológica baseada em inteligência artificial para previsão de produtividade de soja e monitoramento do agronegócio no Estado do Pará.
+    st.markdown(f'''
+    **Plataforma de AgroInteligência Preditiva** — Solução metodológica baseada em inteligência artificial para previsão de produtividade de soja e monitoramento do agronegócio em {NOME_ESTADO}.
 
     ### Tratamento e Origem dos Dados:
     * **IBGE (PAM):** Base estrutural de dados oficiais de safra e área plantada histórica para a modelagem alvo.
@@ -2288,24 +2334,10 @@ with st.expander("Sobre a tecnologia e as fontes de dados", expanded=False):
       * *MODIS (MOD13Q1 / Terra)*: Séries temporais de Índices de Vegetação (NDVI, EVI).
       * *CHIRPS*: Malha meteorológica para mensuração de Precipitação e Volume de Chuva.
       * *ERA5-Land*: Banco climático de temperatura global para extração de Evapotranspiração Potencial e Balanço Hídrico.
-    * **Projeto MapBiomas:** Extração das coberturas de Uso e Ocupação do Solo com foco em áreas exclusivas de soja no Pará (mascaramento de satélite).
+    * **Projeto MapBiomas:** Extração de uso e cobertura do solo para os recortes estaduais disponíveis; a cobertura varia conforme a base de cada UF.
 
     ### Dados econômicos do simulador
-''' + f'''    * **Preço recebido pelo produtor (CONAB):** {brl_md(LEVANTAMENTO_CONAB['preco_recebido_saca'], 2)} por saca no
-      levantamento de {PRACA_CONAB}, de {LEVANTAMENTO_CONAB_EXTENSO}. É a cotação que o
-      simulador usa por padrão, por ser preço de porteira e por vir da mesma
-      praça de onde sai o custo — receita e custo passam a nascer do mesmo
-      levantamento. O campo é editável.
-      {esc_md(LEVANTAMENTO_CONAB['textos']['nota_preco'])} Na série completa da praça
-      ({LEVANTAMENTO_CONAB['serie']['periodo']}), a média é
-      {brl_md(LEVANTAMENTO_CONAB['serie']['media_saca'], 2)} e o maior preço foi
-      {brl_md(LEVANTAMENTO_CONAB['serie']['maior_saca'], 2)}, em
-      {LEVANTAMENTO_CONAB['serie']['maior_levantamento_extenso']}. A série está em
-      `pesquisa/dados/conab/serie_pedro_afonso_to.csv`, e é atualizada pelo
-      workflow mensal. Preço e custo têm de vir do mesmo levantamento — usar a
-      mediana da série com o custo de {LEVANTAMENTO_CONAB_EXTENSO} misturaria
-      dois momentos e inflaria a margem.
-''' + '''    * **Yahoo Finance (CBOT `ZS=F` e `BRL=X`):** contrato futuro de Chicago
+''' + f'''{texto_conab_sobre(LEV_ESTADO, UF, NOME_ESTADO)[0]}''' + '''    * **Yahoo Finance (CBOT `ZS=F` e `BRL=X`):** contrato futuro de Chicago
       convertido para reais por saca de 60 kg, também exibido como comparação.
       É cotação de bolsa e fica acima do preço físico brasileiro.
     * **Open-Meteo e INMET (tela Tempo na lavoura):** previsão do tempo do
@@ -2315,28 +2347,11 @@ with st.expander("Sobre a tecnologia e as fontes de dados", expanded=False):
       estimativa de produtividade.
 ''' + f'''    * **Ministério da Agricultura (tela Janela de plantio):**
       {fontes_do_plantio_md()}
-    * **Custo operacional (CONAB):** levantamento de custos de produção da soja
-      no município de {PRACA_CONAB}, de {LEVANTAMENTO_CONAB_EXTENSO} — ponto de coleta da
-      CONAB no cerrado do Tocantins. O Pará não integra o MATOPIBA e não tem
-      custo de soja levantado, por isso adota-se o cerrado vizinho.
-      {esc_md(LEVANTAMENTO_CONAB['textos']['nota_custo'])} É um valor de referência
-      igual para todos os municípios, lido de
-      `pesquisa/dados/conab/levantamento_atual.json` e editável no campo acima.
-''' + '''    * **Valor da Terra Nua (Receita Federal):** Tabela de Valores de Terra Nua do
-      exercício 2026, publicada em 07/08/2026 e reenviada corrigida em
-      21/08/2026. A tabela traz seis valores por município, por classe de
-      aptidão agrícola; usa-se "Lavoura — Aptidão Boa", que é a classe da soja.
-      A Receita Federal publica VTN para 13 dos 38 municípios da base — nos
-      demais o painel informa que não há valor oficial, em vez de estimar. É
-      referência fiscal, base de cálculo do ITR, e não preço de mercado: por
-      isso aparece como nota de contexto, não é campo de simulação e não entra
-      no cálculo da margem. O PDF nacional e a extração dos municípios
-      paraenses estão em `pesquisa/dados/receita_federal/`.
-    
+{texto_conab_sobre(LEV_ESTADO, UF, NOME_ESTADO)[1]}\n''' + f'''    * **Valor da Terra Nua (Receita Federal):** {("A tabela do exercício 2026 cobre 13 dos 38 municípios paraenses; nos demais, o painel informa que não há valor oficial, em vez de estimar." if UF == "PA" else "O painel não dispõe de uma tabela municipal oficial de VTN para este estado e, por isso, não estima nem reutiliza valores do Pará.")} Quando disponível, é referência fiscal para o ITR, não preço de mercado; não entra no cálculo da margem.
     *Repositório Acadêmico:* [github.com/engsoft7/dissertacao-soja-ia](https://github.com/engsoft7/dissertacao-soja-ia)
 
     ---
-    **AgroInteligência** | Plataforma de Inteligência Preditiva para Safra de Soja — Estado do Pará
+    **AgroInteligência** | Plataforma de Inteligência Preditiva para Safra de Soja — {NOME_ESTADO}
     *Machine Learning · Sensoriamento Remoto · Análise de Viabilidade Comercial*
     
     Desenvolvido com Streamlit · Dados: IBGE · MODIS · CHIRPS · ERA5-Land · MapBiomas

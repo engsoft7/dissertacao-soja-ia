@@ -611,6 +611,22 @@ def _igual(arquivo: Path, texto: str) -> bool:
         return False
 
 
+def calendario_em_uso(saida: Path, atual: dict) -> dict:
+    """Reusa o último calendário validado quando o Diário Oficial está indisponível."""
+    arquivo = saida / f"calendario_soja_{atual['safra'].replace('/', '_')}.json"
+    try:
+        dados = json.loads(arquivo.read_text(encoding="utf-8"))
+        estados = dados["estados"]
+        if all(uf in estados for uf in ESTADOS):
+            print(f"::notice::Diário Oficial indisponível; mantendo calendário validado de {atual['safra']}.")
+            return estados
+    except (OSError, json.JSONDecodeError, KeyError, TypeError):
+        pass
+    # Sem cópia local íntegra (primeira execução ou arquivo danificado), a
+    # coleta falha em vez de inventar datas ou gravar um calendário parcial.
+    return calendario(atual["url"])
+
+
 def grava(saida: Path, aviso: Path | None = None) -> None:
     saida.mkdir(parents=True, exist_ok=True)
     plano = descobre(saida)
@@ -624,7 +640,9 @@ def grava(saida: Path, aviso: Path | None = None) -> None:
             if aviso:
                 aviso.write_text(texto_do_aviso(atual, alvo, problemas), encoding="utf-8")
             alvo = atual
-            cal = calendario(atual["url"])
+            cal = calendario_em_uso(saida, atual)
+    elif alvo is atual:
+        cal = calendario_em_uso(saida, atual)
     else:
         cal = calendario(alvo["url"])
     safra, portaria, url, tabua = alvo["safra"], alvo["fonte"], alvo["url"], plano["tabua"]

@@ -687,4 +687,16 @@
     <string name="conferir_fora_do_comum">the number gives %1$d pods per plant, which is unusual</string>
     <string name="conferir_primeiro">the first point of each field is checked by you</string>
     <string name="conferir_um_em_cada">one point in every %1$d is checked by you, to measure the counter\'s error</string>
+
+    <!-- Caderno da safra: backup and restore -->
+    <string name="caderno_backup_exportar">Save a JSON backup</string>
+    <string name="caderno_backup_importar">Restore a backup</string>
+    <string name="caderno_backup_titulo">Restore the crop log?</string>
+    <string name="caderno_backup_confirmar">The file contains %1$d entries. Restoring it will replace all current entries. Save a copy first if you want to keep them.</string>
+    <string name="caderno_backup_substituir">Replace and restore</string>
+    <string name="caderno_backup_cancelar">Cancel</string>
+    <string name="caderno_backup_salvo">Backup saved.</string>
+    <string name="caderno_backup_restaurado">Crop log restored successfully.</string>
+    <string name="caderno_backup_falhou">Could not save the backup.</string>
+    <string name="caderno_backup_invalido">Invalid or incompatible file. The current crop log was not changed.</string>
 </resources>

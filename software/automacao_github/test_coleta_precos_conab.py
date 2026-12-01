@@ -226,15 +226,16 @@ def test_main_grava_os_csvs_e_so_muda_quando_ha_novidade(tmp_path, monkeypatch, 
 
 
 def test_diagnostico_nao_grava(tmp_path, monkeypatch):
-    fontes = {cpc.URL_SEMANAL: linhas_semanais, cpc.URL_MENSAL: linhas_mensais}
+    fontes = {cpc.URL_SEMANAL: linhas_semanais, cpc.URL_MENSAL: linhas_mensais, cpc.URL_REGIONAL: linhas_regionais}
     monkeypatch.setattr(cpc, "baixa", lambda url: iter(fontes[url]()))
     assert cpc.main(["--diagnostico", "--saida", str(tmp_path)]) == 0
     assert list(tmp_path.iterdir()) == []
 
 
 def test_sem_nenhuma_soja_a_coleta_falha(monkeypatch):
-    monkeypatch.setattr(cpc, "baixa", lambda url: iter([
-        (CAB_SEMANAL if url == cpc.URL_SEMANAL else CAB_MENSAL).encode()]))
+    cabecalhos = {cpc.URL_SEMANAL: CAB_SEMANAL, cpc.URL_MENSAL: CAB_MENSAL,
+                  cpc.URL_REGIONAL: CAB_REGIONAL}
+    monkeypatch.setattr(cpc, "baixa", lambda url: iter([cabecalhos[url].encode()]))
     with pytest.raises(cpc.FormatoNovo, match="nenhuma linha"):
         cpc.main(["--diagnostico"])
 

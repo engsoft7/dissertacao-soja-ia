@@ -384,6 +384,33 @@ def ping():
     """Lightweight health/warm-up endpoint for mobile app cold-start."""
     return {"status": "ok", "model_loaded": AppState.df is not None}
 
+
+@app.get("/api/health")
+def health():
+    """Readiness operacional sem expor caminhos, credenciais ou dados pessoais."""
+    disponiveis = estados.disponiveis()
+    estado_status = []
+    for e in disponiveis:
+        ce = AppState.estados.get(e.uf)
+        estado_status.append({
+            "uf": e.uf,
+            "carregado": ce is not None,
+            "ano_referencia": int(ce.last_year) if ce is not None else None,
+            "origem": getattr(ce, "origem", None) if ce is not None else None,
+        })
+    total_prontos = sum(1 for item in estado_status if item["carregado"])
+    total = len(estado_status)
+    modelo_padrao_pronto = AppState.estados.get(estados.PADRAO) is not None
+    return {
+        "status": "ready" if modelo_padrao_pronto else "degraded",
+        "model_loaded": AppState.df is not None,
+        "estados_prontos": total_prontos,
+        "estados_disponiveis": total,
+        "estados": estado_status,
+        "timestamp": int(time.time()),
+    }
+
+
 class PrevisaoRequest(BaseModel):
     municipio: str
 

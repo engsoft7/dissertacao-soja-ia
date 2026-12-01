@@ -70,9 +70,9 @@ import java.time.format.DateTimeFormatter
 // O CADERNO DA SAFRA
 //
 // O produtor anota o que fez na safra: plantio, insumos, operações, colheita e
-// vendas. Os lançamentos ficam num arquivo na pasta privada do app (sem backup,
-// como o resto: AndroidManifest.xml) e só saem do celular se ele exportar a
-// planilha. As contas estão em CadernoCalculo.kt.
+// vendas. Os lançamentos ficam num arquivo na pasta privada do app e só saem
+// do celular se o produtor exportar a planilha ou salvar um backup JSON pelos
+// seletores de documentos do Android. As contas estão em CadernoCalculo.kt.
 
 private const val ARQUIVO_CADERNO = "caderno_safra.json"
 private val DATA_BR: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")

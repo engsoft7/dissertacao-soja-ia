@@ -37,11 +37,11 @@ Abre em `http://localhost:8501`.
   produto, e o painel diz isso ao usuário. No Maranhão a chuva passa.
 - Mostra a **evolução da área de soja** do município (máscara MapBiomas) e
   oferece **download em CSV** da série do município e da base completa.
-- Exibe um **mapa do Pará** com o contorno do estado (IBGE) e os **principais
-  rios** (Natural Earth): cada município produtor é um ponto **dimensionado pela
-  área plantada** e **colorido pela produtividade média** recente, com o
-  selecionado destacado. O mapa é responsivo (bom no celular), aceita arrastar
-  e aproximar dentro do estado, e a seleção do município é feita pelo menu.
+- Exibe o **mapa do estado selecionado**, com contorno do IBGE quando a malha
+  está disponível. No Pará, também mostra os principais rios (Natural Earth).
+  Cada município produtor é um ponto **dimensionado pela área plantada** e
+  **colorido pela produtividade média** recente, com o selecionado destacado.
+  O mapa é responsivo e a seleção pode ser feita pelo menu ou pelo ponto no mapa.
 - Usa a **grafia oficial acentuada** dos nomes de município (IBGE) — a base
   bruta vem do GAUL, sem acentos.
 - Na tela **Tempo na lavoura**, mostra o tempo agora, os avisos do INMET, a
@@ -50,41 +50,29 @@ Abre em `http://localhost:8501`.
   previsão de 7 dias e a chuva contra a evapotranspiração dos últimos 7 dias.
   A previsão vem do Open-Meteo e não entra na estimativa de produtividade.
 - Na tela **Janela de plantio**, mostra o calendário de semeadura e o vazio
-  sanitário da portaria da SDA/MAPA em uso (em novembro de 2026, a nº
-  1.579/2026) para a região do município e as janelas do ZARC para o grupo de
+  sanitário da portaria da SDA/MAPA em vigor para a região do município e as janelas do ZARC para o grupo de
   cultivar e o solo escolhidos, com as mesmas contas do aplicativo
   (`software/api_backend/plantio.py`). A coleta semanal troca de portaria e de
   tábua quando saem as novas, e o painel acompanha, inclusive no texto das fontes.
-- Traz um **panorama ordenável dos 38 municípios** (produtividade recente, área,
-  repetição na PAM) e um bloco **"Sobre este painel"** com metodologia, autoria,
-  DOI e instrução de citação.
-- Estima a **produção total** (toneladas e sacas = produtividade × área MapBiomas)
-  e faz uma **análise econômica** (receita, custo e **margem por hectare**). O
-  preço parte do preço recebido pelo produtor no levantamento da CONAB
-  (R$ 105,09/saca), que é preço de porteira e vem da mesma praça de onde sai o
-  custo. Esse valor é o **menor dos 13 levantamentos** da praça entre março de
-  2023 e março de 2026 (mediana R$ 116,91, máximo R$ 146,35), e a interface diz
-  isso: o padrão é um cenário conservador, não uma previsão de preço, e o campo
-  é editável. Preço, custo, praça, data e essa frase não são literais no
-  código — saem de `pesquisa/dados/conab/levantamento_atual.json`, que o
-  workflow mensal atualiza; quando a CONAB publica levantamento novo, as
-  legendas acompanham sozinhas. E o painel calcula a idade do levantamento a
-  cada carregamento: passada a cadência da CONAB, avisa em tela que o preço
-  pode estar desatualizado, em vez de exibi-lo calado. O futuro de Chicago é exibido apenas como comparação: é preço de
-  bolsa, acima do que se recebe no Pará, e não há série pública de preço ao produtor
-  paraense. O custo vem do levantamento da CONAB para Pedro Afonso (TO), de
-  março de 2026, porque o Pará não integra o MATOPIBA e não tem custo
-  publicado; é um custo por hectare fixo, preso à produtividade de referência
-  de 48 sc/ha, que não cresce junto com a produtividade projetada. Preço e
-  custo são editáveis, porque entram na margem. O Valor da
-  Terra Nua vem da tabela da Receita Federal de 2026, classe lavoura de aptidão
-  boa, disponível para 13 dos 38 municípios; é exibido como nota de contexto e
-  não como campo editável, por ser referência fiscal (base de cálculo do ITR) e
-  não preço de mercado — não entra na margem.
+- Traz um **panorama ordenável dos municípios da base do estado selecionado**
+  (produtividade recente, área e repetição na PAM) e um bloco **"Sobre este
+  painel"** com metodologia, autoria, DOI e instrução de citação.
+- Faz a **análise econômica** (receita, custo e margem por hectare). O preço e
+  o custo de referência são vinculados à praça CONAB definida para o estado:
+  Pedro Afonso (TO) como referência regional do Pará; Sorriso ou Primavera do
+  Leste para Mato Grosso, conforme proximidade; Balsas para Maranhão; Pedro
+  Afonso para Tocantins; e Sorriso (MT) como referência regional para Rondônia.
+  A praça, a data e a natureza regional do dado são identificadas na interface.
+  Os valores são referências de levantamento, não cotações em tempo real, e
+  os campos de preço e custo são editáveis. A margem operacional não desconta
+  terra, impostos ou financiamento. O painel avisa quando o levantamento está
+  envelhecido. Chicago aparece apenas como comparação de bolsa, nunca como
+  preço recebido pelo produtor. O Valor da Terra Nua só é exibido onde há dado
+  fiscal municipal oficial disponível; não é estimado nem entra na margem.
 - Mostra a série histórica oficial (PAM/IBGE), destacando em vermelho as safras
   cuja produtividade repete exatamente o valor do ano anterior.
-- Alerta quando a série de um município apresenta repetição acima da média
-  estadual (40,1%), sinalizando menor confiabilidade do dado de referência.
+- Compara a repetição da série municipal com a média do próprio estado
+  selecionado, sinalizando quando o dado oficial merece cautela.
 
 ## O que o painel deliberadamente NÃO faz
 

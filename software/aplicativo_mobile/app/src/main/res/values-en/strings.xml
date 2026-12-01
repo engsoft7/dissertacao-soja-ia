@@ -299,6 +299,9 @@
     <string name="mercado_outro_estado">, in another state</string>
     <string name="mercado_porteira">Farm gate, %1$s: R$ %2$s/bag, simulation default</string>
     <string name="mercado_conab_mensal">CONAB, price received by farmers in %2$s, %3$s average: R$ %4$s/bag</string>
+    <string name="mercado_conab_regional_titulo">CONAB weekly price by immediate region</string>
+    <string name="mercado_conab_regional_item">%1$s: R$ %2$s/bag · %3$s to %4$s</string>
+    <string name="mercado_conab_regional_nota">Regional reference, not a quote for an individual municipality.</string>
     <string name="mercado_aviso">Market information, not a buy or sell recommendation.</string>
     <string name="pracas_titulo">Soybean in %2$s, today\'s quote</string>
     <string name="pracas_fonte">Agrolink, by market. On the farm the price can be lower, due to freight.</string>

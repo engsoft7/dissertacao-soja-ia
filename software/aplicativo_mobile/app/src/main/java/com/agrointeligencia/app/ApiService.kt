@@ -250,6 +250,17 @@ data class PracaPara(val praca: String, val uf: String? = "PA", val valor: Doubl
  */
 data class PrecoConabMensal(val uf: String, val mes: String, val preco_saca: Double, val fonte: String? = null)
 
+/** Cotação semanal da CONAB por região geográfica imediata (código IBGE de seis dígitos). */
+data class PrecoConabRegional(
+    val uf: String,
+    val cod_ibge_regiao: String,
+    val regiao_imediata: String,
+    val inicio: String,
+    val fim: String,
+    val preco_saca: Double,
+    val fonte: String? = null
+)
+
 data class MercadoResponse(
     // Nulo quando a fonte não respondeu: a tela diz que a cotação está
     // indisponível em vez de exibir um número inventado.
@@ -260,6 +271,8 @@ data class MercadoResponse(
     // Nulo com a API antiga ou enquanto a coleta da CONAB não tem o estado: a
     // tela omite a linha.
     val conab_mensal: PrecoConabMensal? = null,
+    // Série regional é explicitamente geográfica; não representa preço municipal.
+    val conab_semanal_regional: List<PrecoConabRegional>? = null,
     // Nulo quando a API é mais antiga ou a fonte da base não respondeu: a tela
     // omite a estimativa do Pará em vez de inventar uma base.
     val para: EstimativaPara? = null,

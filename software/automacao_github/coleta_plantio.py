@@ -126,8 +126,9 @@ GRAFIAS = {
     # parecido.
     ("MA", "lagoadapedra"): "Lago da Pedra",
 }
-# Municípios conferidos na tabela oficial do IBGE. Este fallback cobre listas
-# espelhadas antigas/incompletas sem substituir uma resposta atual da API.
+# Município e código conferidos na página oficial do IBGE:
+# https://www.ibge.gov.br/cidades-e-estados/ma/governador-edison-lobao.html
+# Este fallback cobre listas espelhadas antigas/incompletas sem substituir a API.
 CODIGOS_CONFERIDOS = {
     ("MA", "governadoredisonlobao"): (2104552, "Governador Edison Lobão"),
 }

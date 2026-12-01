@@ -90,7 +90,10 @@ private fun validarEstruturaLancamento(item: JsonElement, indice: Int) {
         runCatching { LocalDate.parse(data.asString) }.isSuccess) {
         "Data inválida no lançamento $indice"
     }
-    validarTextoOpcional(obj.get("descricao"), 2_000, "descrição", indice)
+    val descricao = obj.get("descricao")
+    require(descricao != null && descricao.isJsonPrimitive && descricao.asJsonPrimitive.isString && descricao.asString.length <= 2_000) {
+        "Descrição ausente ou inválida no lançamento $indice"
+    }
     validarTextoOpcional(obj.get("unidade"), 100, "unidade", indice)
     listOf("area", "quantidade", "valor").forEach { campo ->
         val valor = obj.get(campo) ?: return@forEach

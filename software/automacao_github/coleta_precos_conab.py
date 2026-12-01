@@ -288,8 +288,8 @@ def semanal_por_regiao_imediata(linhas: Iterable[bytes]) -> tuple[list[dict], co
         if "RECEBIDO" not in normaliza(r["nivel_comercializacao"]):
             continue
         unidade = normaliza(r["unidade_medida"])
-        if unidade != "KG":
-            descartes["unidade diferente de kg"] += 1
+        if unidade not in {"KG", "60 KG"}:
+            descartes["unidade diferente de kg ou saca de 60 kg"] += 1
             continue
         preco = _preco(r["vlr_produto_kg"], descartes)
         if preco is None:

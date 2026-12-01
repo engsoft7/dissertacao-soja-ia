@@ -3,6 +3,9 @@ package com.agrointeligencia.app
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -24,6 +27,8 @@ import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -55,15 +60,19 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.google.gson.Gson
 import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 // O CADERNO DA SAFRA
 //
 // O produtor anota o que fez na safra: plantio, insumos, operações, colheita e
-// vendas. Os lançamentos ficam num arquivo na pasta privada do app (sem backup,
-// como o resto: AndroidManifest.xml) e só saem do celular se ele exportar a
-// planilha. As contas estão em CadernoCalculo.kt.
+// vendas. Os lançamentos ficam num arquivo na pasta privada do app e só saem
+// do celular se o produtor exportar a planilha ou salvar um backup JSON pelos
+// seletores de documentos do Android. As contas estão em CadernoCalculo.kt.
 
 private const val ARQUIVO_CADERNO = "caderno_safra.json"
 private val DATA_BR: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
@@ -75,11 +84,23 @@ fun leCaderno(context: Context): List<RegistroCaderno> = runCatching {
     else Gson().fromJson(f.readText(), Array<RegistroCaderno>::class.java).filterNotNull()
 }.getOrDefault(emptyList())
 
-/** Grava num arquivo temporário e troca de uma vez: uma queda no meio não corrompe o caderno. */
+/** Grava e sincroniza um temporário antes da troca; nunca ignora falha ao substituir o caderno. */
 fun gravaCaderno(context: Context, registros: List<RegistroCaderno>) {
+    val destino = File(context.filesDir, ARQUIVO_CADERNO)
     val tmp = File(context.filesDir, "$ARQUIVO_CADERNO.tmp")
-    tmp.writeText(Gson().toJson(registros))
-    tmp.renameTo(File(context.filesDir, ARQUIVO_CADERNO))
+    try {
+        FileOutputStream(tmp).use { saida ->
+            saida.write(Gson().toJson(registros).toByteArray(Charsets.UTF_8))
+            saida.fd.sync()
+        }
+        try {
+            Files.move(tmp.toPath(), destino.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(tmp.toPath(), destino.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+    } finally {
+        if (tmp.exists()) tmp.delete()
+    }
 }
 
 class EstadoCaderno(private val context: Context) {
@@ -94,6 +115,12 @@ class EstadoCaderno(private val context: Context) {
     fun remove(id: Long) {
         registros = registros.filterNot { it.id == id }
         gravaCaderno(context, registros)
+    }
+
+    /** Substitui o caderno inteiro somente após validar o arquivo importado. */
+    fun substitui(novos: List<RegistroCaderno>) {
+        gravaCaderno(context, novos)
+        registros = novos
     }
 }
 
@@ -180,7 +207,60 @@ fun CadernoTela(
     var safra by rememberSaveable { mutableIntStateOf(anoDaSafraEmCurso(hoje)) }
     var aviso by remember { mutableStateOf<String?>(null) }
     val semExportar = stringResource(R.string.caderno_exportar_sem_app)
+    var backupPendente by remember { mutableStateOf<List<RegistroCaderno>?>(null) }
+    val criarBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            val ok = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { it.write(backupCaderno(estado.registros).toByteArray(Charsets.UTF_8)) }
+                    ?: error("Não foi possível gravar o arquivo")
+            }.isSuccess
+            aviso = context.getString(if (ok) R.string.caderno_backup_salvo else R.string.caderno_backup_falhou)
+        }
+    }
+    val abrirBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val resultado = runCatching {
+                val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    var total = 0
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        total += n
+                        require(total <= 5 * 1024 * 1024) { "Arquivo maior que 5 MB" }
+                        out.write(buffer, 0, n)
+                    }
+                    out.toByteArray()
+                } ?: error("Não foi possível ler o arquivo")
+                restauraBackupCaderno(String(bytes, Charsets.UTF_8))
+            }
+            backupPendente = resultado.getOrNull()
+            aviso = if (backupPendente == null) context.getString(R.string.caderno_backup_invalido)
+                    else context.getString(R.string.caderno_backup_confirmar, backupPendente!!.size)
+        }
+    }
     val daSafra = estado.registros.filter { it.safra == safra }.sortedWith(compareBy({ it.data }, { it.id }))
+
+    backupPendente?.let { importados ->
+        AlertDialog(
+            onDismissRequest = { backupPendente = null },
+            title = { Text(stringResource(R.string.caderno_backup_titulo)) },
+            text = { Text(stringResource(R.string.caderno_backup_confirmar, importados.size)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    estado.substitui(importados)
+                    backupPendente = null
+                    aviso = context.getString(R.string.caderno_backup_restaurado)
+                }) { Text(stringResource(R.string.caderno_backup_substituir)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { backupPendente = null }) {
+                    Text(stringResource(R.string.caderno_backup_cancelar))
+                }
+            }
+        )
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -192,6 +272,12 @@ fun CadernoTela(
             IconButton(onClick = { if (!exportaCaderno(context, estado.registros)) aviso = semExportar },
                        enabled = estado.registros.isNotEmpty()) {
                 Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.caderno_exportar))
+            }
+            IconButton(onClick = { criarBackup.launch("agrointeligencia_caderno_backup.json") }) {
+                Icon(Icons.Filled.Save, contentDescription = stringResource(R.string.caderno_backup_exportar))
+            }
+            IconButton(onClick = { abrirBackup.launch(arrayOf("application/json", "text/json", "application/octet-stream")) }) {
+                Icon(Icons.Filled.Restore, contentDescription = stringResource(R.string.caderno_backup_importar))
             }
         }
         Text(stringResource(R.string.caderno_privacidade), fontSize = 12.sp, color = secundaria, lineHeight = 16.sp)

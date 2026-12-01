@@ -98,7 +98,7 @@ jobs:
           ULTIMA: ${{ steps.atualidade.outputs.ultima_semana }}
           IDADE: ${{ steps.atualidade.outputs.idade_dias }}
         run: |
-          titulo="Coleta dos preços da CONAB falhou"
+          titulo="Integrar a nova série semanal regional da CONAB"
           n=$(gh issue list --state open --search "in:title $titulo" --json number -q '.[0].number')
           corpo="Série semanal desatualizada: último período disponível no arquivo municipal: **$ULTIMA** (há **$IDADE dias**). O download respondeu, mas isso não significa que a série tenha sido atualizada. A coleta preservou os dados anteriores e não publicou valores estimados. Verifique a migração da CONAB para preços por região geográfica imediata."
           if [ -n "$n" ]; then

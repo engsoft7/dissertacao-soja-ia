@@ -10,7 +10,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36]) // compileSdk 37 ainda não é um SDK executável pelo Robolectric desta versão.
+@Config(sdk = [35]) // Usa Android 15, suportado pelo Robolectric; compileSdk 37 não é runtime de teste.
 class CadernoArmazenamentoTest {
     private val context: Application
         get() = RuntimeEnvironment.getApplication()

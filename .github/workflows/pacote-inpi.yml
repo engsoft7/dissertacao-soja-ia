@@ -110,6 +110,7 @@ jobs:
           PY
           source PACOTE_INPI.env
           sha256sum "$ZIP" | tee "$ZIP.sha256"
+          echo "::notice title=SHA-256 do pacote::$(cut -d ' ' -f1 "$ZIP.sha256")"
           echo "ZIP=$ZIP" >> "$GITHUB_ENV"
 
       - name: Conferir estrutura do ZIP e manifesto

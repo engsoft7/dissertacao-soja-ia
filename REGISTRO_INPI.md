@@ -1073,7 +1073,7 @@ do repositório no commit:
 | **Commit SHA-1 (Git)** | `7b8375df14ca031355c4b9c87fd42942bffec6ae` |
 | **Data do commit** | 19/08/2026 — 15:41:31 (UTC-3) |
 | **Mensagem** | docs: corrige menções a XGBoost para Random Forest (modelo real de produção) |
-| **Repositório** | https://github.com/engsoft7/dissertacao-soja-ia |
+| **Repositório** | https://github.com/engsoft7/agrointeligencia |
 | **Branch** | `main` |
 | **DOI (Zenodo)** | [10.5281/zenodo.21286115](https://doi.org/10.5281/zenodo.21286115) |
 
@@ -1151,8 +1151,8 @@ estes passos:
 
 1. **Clonar o repositório no commit exato:**
    ```bash
-   git clone https://github.com/engsoft7/dissertacao-soja-ia.git
-   cd dissertacao-soja-ia
+   git clone https://github.com/engsoft7/agrointeligencia.git
+   cd agrointeligencia
    git checkout 7b8375df14ca031355c4b9c87fd42942bffec6ae
    ```
 
@@ -1213,7 +1213,7 @@ O software está atualmente publicado sob **Licença MIT** (permissiva).
 
 - **Dissertação:** SANTOS, M. L. dos. *Aplicação da Inteligência Artificial na
   previsão da produtividade da soja*. 2026. Dissertação (Em andamento) (PPCA/UFPA), Tucuruí.
-- **Repositório:** https://github.com/engsoft7/dissertacao-soja-ia
+- **Repositório:** https://github.com/engsoft7/agrointeligencia
 - **DOI (conceito, resolve para a versão mais recente):** 10.5281/zenodo.21285918
 - **DOI da versão da defesa (`v2.3.7`), citada como referência de dados do
   artigo submetido:** 10.5281/zenodo.22343315

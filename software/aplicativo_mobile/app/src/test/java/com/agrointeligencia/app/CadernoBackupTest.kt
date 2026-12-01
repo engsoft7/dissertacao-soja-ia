@@ -52,7 +52,12 @@ class CadernoBackupTest {
     }
 
     @Test fun rejeitaTipoDesconhecido() {
-        val json = jsonLancamento("""{"id":1,"safra":2027,"tipo":"COLHEITA_FUTURA","data":"2026-11-20"}""")
+        val json = jsonLancamento("""{"id":1,"safra":2027,"tipo":"COLHEITA_FUTURA","data":"2026-11-20","descricao":""}""")
+        assertThrows(IllegalArgumentException::class.java) { restauraBackupCaderno(json) }
+    }
+
+    @Test fun rejeitaDescricaoObrigatoriaAusente() {
+        val json = jsonLancamento("""{"id":1,"safra":2027,"tipo":"PLANTIO","data":"2026-11-20"}""")
         assertThrows(IllegalArgumentException::class.java) { restauraBackupCaderno(json) }
     }
 }

@@ -456,3 +456,15 @@ def test_metricas_publicadas_pertencem_ao_modelo_que_o_painel_roda():
     assert gravado == declarado, (
         f"as métricas publicadas são de {gravado}, mas o painel roda "
         f"{declarado}. Regere as métricas ou volte o modelo.")
+
+def test_anyio_permanece_na_versao_que_nao_derrubou_o_streamlit():
+    """Evita reintroduzir o crash do Streamlit Cloud observado no bump 4.14.1 -> 4.14.2."""
+    linhas = [
+        linha.strip() for linha in REQUISITOS.read_text(encoding="utf-8").splitlines()
+        if linha.strip() and not linha.lstrip().startswith("#")
+    ]
+    pins = [linha for linha in linhas if linha.lower().startswith("anyio")]
+    assert pins == ["anyio==4.14.1"], (
+        "O painel depende do pin anyio==4.14.1: a atualização para 4.14.2 "
+        "foi associada ao Segmentation fault no Streamlit Cloud."
+    )

@@ -40,4 +40,17 @@ class RespostasTest {
         // A API antiga não manda o campo: a tela omite a linha.
         assertNull(gson.fromJson("""{"cotacao":null}""", MercadoResponse::class.java).conab_mensal)
     }
+    
+    @Test
+    fun mercadoComSerieRegionalSemConfundirMunicipio() {
+        val m = gson.fromJson(
+            """{"conab_semanal_regional":[{"uf":"PA","cod_ibge_regiao":"150007",
+            "regiao_imediata":"Paragominas","inicio":"2026-11-23","fim":"2026-11-27",
+            "preco_saca":145.8,"fonte":"CONAB regional"}]}""",
+            MercadoResponse::class.java
+        )
+        assertEquals("150007", m.conab_semanal_regional?.first()?.cod_ibge_regiao)
+        assertEquals("Paragominas", m.conab_semanal_regional?.first()?.regiao_imediata)
+        assertEquals(145.8, m.conab_semanal_regional?.first()?.preco_saca ?: 0.0, 1e-9)
+    }
 }

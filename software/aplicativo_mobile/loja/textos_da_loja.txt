@@ -66,4 +66,4 @@ OUTRAS FONTES
 As estimativas apoiam a decisão e não substituem um profissional nem a verificação no local. Confira sempre a bula antes de aplicar.
 
 Código aberto: https://github.com/engsoft7/agrointeligencia
-Política de privacidade: https://engsoft7.github.io/agrointeligencia/politica-de-privacidade/
+Política de privacidade: https://engsoft7.com.br/agrointeligencia/politica-de-privacidade/

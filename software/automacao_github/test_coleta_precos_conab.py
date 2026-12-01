@@ -250,3 +250,23 @@ def test_get_nao_repete_erro_de_certificado(monkeypatch):
     with pytest.raises(cpc.requests.exceptions.SSLError):
         cpc._get("https://fonte-oficial.example/dados")
     assert len(chamadas) == 1
+
+def test_get_respeita_retry_after_em_429(monkeypatch):
+    class Resposta:
+        def __init__(self, status, headers=None):
+            self.status_code = status
+            self.headers = headers or {}
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                erro = cpc.requests.exceptions.HTTPError(f"HTTP {self.status_code}")
+                erro.response = self
+                raise erro
+
+    respostas = iter([Resposta(429, {"Retry-After": "0"}), Resposta(200)])
+    esperas = []
+    monkeypatch.setattr(cpc.requests, "get", lambda *a, **k: next(respostas))
+    monkeypatch.setattr("time.sleep", esperas.append)
+
+    assert cpc._get("https://fonte-oficial.example/dados").status_code == 200
+    assert esperas == [0.0]

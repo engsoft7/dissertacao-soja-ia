@@ -61,6 +61,53 @@ jobs:
           printf '\n---\nAberto pelo workflow precos-conab.yml e mergeado por ele quando os testes passam.\n' \
             >> "$RUNNER_TEMP/resumo_precos.md"
 
+      # O download pode responder 200 e ainda assim entregar uma série
+      # congelada. Não confundir coleta tecnicamente bem-sucedida com dado
+      # recente: a série municipal antiga ficou parada em jan/2026.
+      - name: Verifica a atualidade da série semanal
+        id: atualidade
+        run: |
+          python - <<'PY'
+          import csv, os
+          from datetime import date
+          from pathlib import Path
+          arquivo = Path("pesquisa/dados/conab/precos_soja_semanal_municipio.csv")
+          try:
+              with arquivo.open(encoding="utf-8", newline="") as f:
+                  linhas = list(csv.DictReader(f))
+              ultima = max((date.fromisoformat(l["fim"]) for l in linhas), default=None)
+          except (OSError, ValueError, KeyError) as e:
+              print(f"::warning::Não foi possível avaliar a data da série semanal: {e}")
+              ultima = None
+          idade = (date.today() - ultima).days if ultima else 9999
+          defasado = ultima is None or idade > 45
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"semanal_defasado={'true' if defasado else 'false'}\\n")
+              out.write(f"ultima_semana={ultima.isoformat() if ultima else 'desconhecida'}\\n")
+              out.write(f"idade_dias={idade}\\n")
+          if defasado:
+              print(f"::warning::A série municipal semanal da CONAB está desatualizada: {ultima} ({idade} dias).")
+          else:
+              print(f"Série semanal atualizada até {ultima} ({idade} dias).")
+          PY
+
+      - name: Registra série semanal desatualizada
+        if: steps.atualidade.outputs.semanal_defasado == 'true' && env.NA_MAIN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ULTIMA: ${{ steps.atualidade.outputs.ultima_semana }}
+          IDADE: ${{ steps.atualidade.outputs.idade_dias }}
+        run: |
+          titulo="Coleta dos preços da CONAB falhou"
+          n=$(gh issue list --state open --search "in:title \\"$titulo\\"" --json number -q '.[0].number')
+          corpo="Série semanal desatualizada: último período disponível no arquivo municipal: **$ULTIMA** (há **$IDADE dias**). O download respondeu, mas isso não significa que a série tenha sido atualizada. A coleta preservou os dados anteriores e não publicou valores estimados. Verifique a migração da CONAB para preços por região geográfica imediata."
+          if [ -n "$n" ]; then
+            ja=$(gh issue view "$n" --json comments --jq '[.comments[].body] | any(contains("Série semanal desatualizada:"))')
+            if [ "$ja" != "true" ]; then gh issue comment "$n" --body "$corpo"; fi
+          else
+            gh issue create --title "$titulo" --body "$corpo"
+          fi
+
       # Numa branch, os CSVs coletados vão para o log, para conferência.
       - name: Mostra os CSVs coletados (só numa branch)
         if: env.NA_MAIN != 'true'

@@ -45,7 +45,7 @@ Em `app/src/main/java/com/agrointeligencia/app/`, um arquivo por tela ou assunto
 ## Requisitos
 - Android 8.0 (API 26) ou superior.
 - Conexão de Internet (a Estimativa no campo funciona sem ela).
-- Localização só para medir a área com o GPS e, se o produtor pedir, para a previsão do tempo no lugar dele, com a tela aberta; a câmera é a do próprio celular, sem permissão de câmera. Para a previsão, a posição sai do celular arredondada a cerca de 1 km, para o Open-Meteo e para a API do produto (avisos do INMET); o rascunho da política de privacidade está em [`loja/politica_de_privacidade.md`](loja/politica_de_privacidade.md), para o autor revisar e hospedar.
+- Localização só para medir a área com o GPS e, se o produtor pedir, para a previsão do tempo no lugar dele, com a tela aberta; a câmera é a do próprio celular, sem permissão de câmera. Para a previsão, a posição sai do celular arredondada a cerca de 1 km, para o Open-Meteo e para a API do produto (avisos do INMET); o rascunho da política de privacidade está publicada em [agrointeligencia/politica-de-privacidade](https://engsoft7.github.io/agrointeligencia/politica-de-privacidade/), e seu texto-fonte é [`loja/politica_de_privacidade.md`](loja/politica_de_privacidade.md).
 
 ## Publicação na Play Store
 1. No Android Studio, vá em **Build > Generate Signed Bundle / APK**.

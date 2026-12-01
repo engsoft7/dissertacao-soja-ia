@@ -505,3 +505,39 @@ def test_custo_antigo_e_avisado_mesmo_com_preco_diario():
     assert aviso and "custo continua vindo" in aviso
     assert "outubro de 2026" in aviso and "6 meses" in aviso
     assert "preço" not in aviso.lower()
+
+
+def test_cache_do_modelo_muda_quando_a_base_muda(tmp_path):
+    """O modelo em cache precisa ser reconstruído quando o CSV muda.
+
+    O Streamlit cache_resource usa os argumentos da função como chave. Passar
+    só o caminho do CSV mantém a mesma chave mesmo depois de um novo commit de
+    dados; a assinatura SHA-256 do conteúdo torna a invalidação determinística.
+    """
+    import hashlib
+
+    arvore = ast.parse(APP.read_text(encoding="utf-8"), filename=str(APP))
+    funcao = next((n for n in arvore.body
+                   if isinstance(n, ast.FunctionDef) and n.name == "_assinatura_arquivos"), None)
+    assert funcao is not None, "app.py precisa calcular a assinatura dos arquivos de dados"
+    espaco = {"hashlib": hashlib, "Path": Path}
+    exec(compile(ast.Module(body=[funcao], type_ignores=[]), str(APP), "exec"), espaco)
+
+    base = tmp_path / "soja.csv"
+    metricas = tmp_path / "metricas.json"
+    base.write_text("municipio,ano\\nA,2025\\n", encoding="utf-8")
+    metricas.write_text('{"rmse": 10}', encoding="utf-8")
+    antes = espaco["_assinatura_arquivos"](base, metricas)
+    base.write_text("municipio,ano\\nA,2026\\n", encoding="utf-8")
+    depois = espaco["_assinatura_arquivos"](base, metricas)
+    assert antes != depois
+
+    preparar = next((n for n in arvore.body
+                     if isinstance(n, ast.FunctionDef) and n.name == "preparar"), None)
+    assert preparar is not None
+    assert "assinatura_dados" in {a.arg for a in preparar.args.args}
+    chamada = next((n for n in ast.walk(arvore)
+                    if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                    and n.func.id == "preparar"), None)
+    assert chamada is not None
+    assert any(k.arg == "assinatura_dados" for k in chamada.keywords)

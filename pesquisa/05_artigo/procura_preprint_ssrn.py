@@ -37,8 +37,8 @@ def busca(**params):
     # query.bibliographic — então chegam aqui por dicionário desempacotado:
     # com ponto o Python não aceita palavra-chave, e trocar o ponto por
     # sublinhado faz a API devolver 400.
-    cab = {'User-Agent': f'dissertacao-soja-ia/1.0 (mailto:{MAILTO})' if MAILTO
-           else 'dissertacao-soja-ia/1.0'}
+    cab = {'User-Agent': f'agrointeligencia/1.0 (mailto:{MAILTO})' if MAILTO
+           else 'agrointeligencia/1.0'}
     r = requests.get(API, params={'rows': 20, **params}, headers=cab, timeout=40)
     r.raise_for_status()
     return r.json()['message']['items']

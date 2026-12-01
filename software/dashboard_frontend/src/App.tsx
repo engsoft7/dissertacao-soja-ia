@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useState} from "react";
 import {Activity,AlertTriangle,ArrowUpRight,BarChart3,Bell,CloudSun,Download,ExternalLink,Factory,Leaf,Map,Menu,Moon,RefreshCw,Search,ShieldCheck,Sun,Sprout,TrendingUp,Wheat,X} from "lucide-react";
 import {CartesianGrid,Line,LineChart,ResponsiveContainer,Tooltip,XAxis,YAxis} from "recharts";
-const API=(import.meta.env.VITE_API_URL||"https://agrointeligencia-api.onrender.com").replace(/\\/$/,"");type D=Record<string,any>;
+const API=(import.meta.env.VITE_API_URL||"https://agrointeligencia-api.onrender.com").replace(/\/$/,"");type D=Record<string,any>;
 const fmt=(n:any,d=0)=>typeof n==="number"?n.toLocaleString("pt-BR",{maximumFractionDigits:d}):"—";const brl=(n:any)=>typeof n==="number"?n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}):"—";
 async function api(path:string){const r=await fetch(API+path);if(!r.ok)throw Error(`API ${r.status}: ${r.status===503?"serviço preparando os dados":r.statusText}`);return r.json();}
 const menu=[["overview","Visão geral",Activity,"PLATAFORMA"],["forecast","Previsão de safra",TrendingUp,"PLATAFORMA"],["map","Inteligência geográfica",Map,"PLATAFORMA"],["market","Mercado e economia",BarChart3,"ANÁLISES"],["planting","Janela de plantio",Sprout,"ANÁLISES"],["weather","Clima e alertas",CloudSun,"ANÁLISES"]] as const;

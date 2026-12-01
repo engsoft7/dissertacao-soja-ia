@@ -962,7 +962,7 @@ def referencia_conab_regional_md(regioes: list[dict]) -> str:
         return ""
     itens = [
         f"{r['regiao_imediata']} {brl_md(float(r['preco_saca']), 2)}/sc "
-        f"({data_br(r['fim'])})"
+        f"({datetime.strptime(r['fim'], '%Y-%m-%d').strftime('%d/%m/%Y')})"
         for r in regioes[:5]
     ]
     return " **CONAB semanal por região imediata (não municipal):** " + "; ".join(itens) + "."

@@ -31,7 +31,7 @@ from urllib.parse import quote
 
 import requests
 
-API = (os.environ.get("AUDITORIA_API") or "https://agrointeligencia-api.onrender.com").rstrip("/")
+API = (os.environ.get("AUDITORIA_API") or "https://api.engsoft7.com.br").rstrip("/")
 SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("teste_api")
 SAIDA.mkdir(parents=True, exist_ok=True)
 S = requests.Session()

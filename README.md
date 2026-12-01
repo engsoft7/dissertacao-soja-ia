@@ -1,29 +1,25 @@
-# AgroInteligência — Plataforma Integrada de Gestão e Inteligência Agrícola
+# AgroInteligência — Plataforma de Inteligência Agrícola
 
-> Repositório do software AgroInteligência e dos materiais de pesquisa que fundamentam seus componentes de inteligência agrícola. A pesquisa original tem foco na previsão da produtividade da soja; o produto foi ampliado para gestão e análise agrícola em diferentes estados.
-
+> Código-fonte, dados, documentação e materiais de pesquisa do AgroInteligência, produto técnico desenvolvido no contexto de uma pesquisa de Mestrado Profissional em Computação Aplicada (PPCA/UFPA).
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21285918-1682D4?logo=doi&logoColor=white)](https://doi.org/10.5281/zenodo.21285918)
 [![Site Engsoft7](https://img.shields.io/badge/Site_Engsoft7-engsoft7.com.br-111827?logo=googlechrome&logoColor=white)](https://engsoft7.com.br/)
-[![Plataforma online](https://img.shields.io/badge/Plataforma-AgroIntelig%C3%AAncia-238B57?logo=react&logoColor=white)](https://agro.engsoft7.com.br)
-[![Google Play](https://img.shields.io/badge/Google_Play-Baixar_Android-34A853?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.agrointeligencia.app&hl=pt)
+[![Plataforma](https://img.shields.io/badge/Plataforma-AgroIntelig%C3%AAncia-238B57?logo=react&logoColor=white)](https://agro.engsoft7.com.br)
+[![Google Play](https://img.shields.io/badge/Google_Play-Android-34A853?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.agrointeligencia.app&hl=pt)
 [![API](https://img.shields.io/badge/API-api.engsoft7.com.br-2563EB?logo=fastapi&logoColor=white)](https://api.engsoft7.com.br)
-[![APK e versões](https://img.shields.io/badge/APK-e_vers%C3%B5es-3DDC84?logo=android&logoColor=white)](https://github.com/engsoft7/agrointeligencia/releases/latest)
+[![Versões](https://img.shields.io/badge/C%C3%B3digo-e_releases-3DDC84?logo=github&logoColor=white)](https://github.com/engsoft7/agrointeligencia/releases)
 
-<!--Códigos e dados da dissertação de Mestrado Profissional em Computação Aplicada
-(PPCA/UFPA — Campus de Tucuruí).-->
+**Componentes em produção:** painel web em React, TypeScript e Vite; API REST em FastAPI; aplicativo Android nativo em Kotlin e Jetpack Compose. O repositório também mantém o painel Streamlit e os scripts de pesquisa para reprodução e auditoria dos resultados.
 
-> ### 🚀 Produtos Técnicos (Acesso Direto)
-> 
-> 📱 **Aplicativo Mobile Oficial:** [Instalar pela Google Play](https://play.google.com/store/apps/details?id=com.agrointeligencia.app&hl=pt) · [Baixar APK Android (última versão)](https://github.com/engsoft7/agrointeligencia/releases/latest)  
-> *Versão nativa construída em Kotlin+Jetpack Compose com simulação climática, feedback tátil (haptics) e alta performance offline.*
-> 
-> 🌐 **Plataforma oficial:** [Acessar AgroInteligência](https://agro.engsoft7.com.br) · [Site Engsoft7](https://engsoft7.com.br)  
-> *Plataforma via navegador projetada usando Streamlit.*
+## Navegação
 
-<!--**Autor:** Maycon Lima dos Santos
-**Orientador:** Prof. Dr. Caio Carvalho Moreira
-**Ano:** 2026-->
+- [Pesquisa e resultados](#sobre)
+- [Estrutura do repositório](#estrutura)
+- [Executar o painel web](#executar-o-painel-web-oficial)
+- [Reproduzir as análises](#como-reproduzir)
+- [Atualização dos dados](#atualização-automática-dos-dados)
+- [Testes](#testes-automáticos)
+- [Fontes, segurança e licença](#fontes-de-dados)
 
 ---
 
@@ -252,6 +248,25 @@ software/automacao_github/
 ```
 
 ---
+
+## Executar o painel web oficial
+
+Requisitos: Node.js 22 ou superior.
+
+```bash
+cd software/dashboard_frontend
+npm install
+npm run dev
+```
+
+Para validar a versão de produção:
+
+```bash
+npm run build
+npm run preview
+```
+
+O painel usa `https://api.engsoft7.com.br` como API padrão. Em desenvolvimento ou homologação, defina `VITE_API_URL` para apontar para outra instância.
 
 ## Como reproduzir
 
@@ -802,12 +817,6 @@ Código sob licença MIT. Os dados derivados de fontes públicas mantêm as
 licenças de origem; cite as fontes originais ao reutilizá-los.
 
 ---
-
-<!--## Como citar a dissertação
-
-> SANTOS, M. L. dos. *Aplicação da Inteligência Artificial na previsão da
-> produtividade da soja*. 2026. Dissertação (Mestrado Profissional em Computação
-> Aplicada) — Universidade Federal do Pará, Tucuruí, 2026. -->
 
 ## Como citar o código e os dados
 

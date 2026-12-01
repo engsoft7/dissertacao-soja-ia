@@ -1350,6 +1350,16 @@ fator_tecnologico = st.sidebar.number_input(
 )
 st.sidebar.caption("Baseline: Quantas sacas/ha a fazenda colhe em um ano normal?")
 
+def titulo_com_info(titulo: str, explicacao: str, nivel: str = "subheader") -> None:
+    """Título enxuto com explicação opcional em um ícone de informação."""
+    col_titulo, col_info = st.columns([0.94, 0.06])
+    with col_titulo:
+        getattr(st, nivel)(titulo)
+    with col_info:
+        with st.popover("ⓘ"):
+            st.markdown(explicacao)
+
+
 def ajustar_r(r_dict):
     """Troca a média do IBGE pela expectativa que o produtor informou.
 
@@ -1401,10 +1411,13 @@ if tela_atual == "📍 Inteligência Territorial":
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("### Qualidade do modelo de previsão")
-    st.caption(
-        f"Validação temporal deixando um ano de fora por vez, sobre "
-        f"{metricas['n']} safras de {df.municipio.nunique()} municípios.")
+    titulo_com_info(
+        "Qualidade do modelo de previsão",
+        f"Validação temporal: cada safra é prevista por um modelo treinado sem "
+        f"aquele ano. Avaliação feita sobre {metricas['n']} safras e "
+        f"{df.municipio.nunique()} municípios. O erro típico é apresentado "
+        "nos cartões abaixo; R² mede quanto da variação entre safras o modelo explica.",
+        nivel="markdown")
     st.markdown(f"""
     <div class="kpi-grid">
         <div class="kpi-card" title="Erro típico da previsão, na mesma unidade da produtividade. Quanto menor, melhor.">
@@ -1668,12 +1681,13 @@ if tela_atual == "📈 Análise Histórica":
 # ABA 3: ANÁLISE ECONÔMICA & MERCADO
 # ==============================================================================
 if tela_atual == "💰 Viabilidade Financeira":
-    st.markdown("### Simulador de viabilidade financeira")
-    st.caption(
-        "Os dois campos abaixo partem de referências regionais e podem ser "
-        "editados. Para um cenário realista, ajuste também a "
-        "**Expectativa Produtiva da Fazenda**, na barra lateral, com a "
-        "produtividade que a sua propriedade colhe em um ano normal.")
+    titulo_com_info(
+        "Simulador de viabilidade financeira",
+        "Preço e custo começam com referências regionais e podem ser editados. "
+        "Informe os valores praticados na sua propriedade e ajuste a expectativa "
+        "produtiva na barra lateral para aproximar a simulação da realidade da fazenda.",
+        nivel="markdown")
+    st.caption("Ajuste preço, custo e produtividade para simular o resultado da sua fazenda.")
 
     with st.spinner("Processando margem de lucro com IA Georreferenciada..."):
         r_eco = ajustar_r(estimador.estimar(municipio, int(ano_alvo)))
@@ -1756,25 +1770,24 @@ if tela_atual == "💰 Viabilidade Financeira":
             "Preço de referência da saca (R$ / 60 kg)",
             min_value=0.0,
             value=default_preco,
-            step=5.0)
-        st.caption(fonte_preco)
+            step=5.0,
+            help=fonte_preco)
+        # A explicação completa e a origem da cotação ficam no ícone de ajuda
+        # do próprio campo, sem ocupar espaço permanente na tela.
     with col_eco2:
         custo_ha = st.number_input(
             f"Custo operacional de referência — {PRACA_CONAB} (R$/ha)",
             min_value=0,
             value=int(custos_locais["custo_ha"]),
             step=100)
-        st.caption(
-            f"**Custo:** CONAB, custo operacional da soja em {PRACA_CONAB}, "
-            f"levantamento de {LEV_ESTADO['levantamento_extenso']}. "
-            f"{esc_md(LEV_ESTADO['textos']['nota_custo'])} "
-            f"{'O Pará não tem levantamento próprio. ' if UF == 'PA' else ''}"
-            f"**Atenção:** este é um custo por hectare "
-            f"fixo, preso à produtividade de referência — ele não cresce junto "
-            f"com a produtividade projetada, então parte da colheita, secagem e "
-            f"frete das sacas acima de "
-            f"{PRODUTIVIDADE_REFERENCIA_CONAB_SC:.0f} sc/ha não está sendo "
-            f"cobrada.")
+            help=(f"CONAB: custo operacional da soja em {PRACA_CONAB}, "
+                  f"levantamento de {LEV_ESTADO['levantamento_extenso']}. "
+                  f"{esc_md(LEV_ESTADO['textos']['nota_custo'])} "
+                  f"{'O Pará não tem levantamento próprio. ' if UF == 'PA' else ''}"
+                  f"Atenção: custo por hectare fixo, baseado em "
+                  f"{PRODUTIVIDADE_REFERENCIA_CONAB_SC:.0f} sc/ha. "
+                  "Custos adicionais de colheita, secagem e frete das sacas "
+                  "acima dessa produtividade não estão incluídos."))
     # O Valor da Terra Nua sai dos campos editáveis e do grid de resultados.
     # Era um campo que o usuário podia alterar sem que nada na tela mudasse,
     # porque o VTN não entra em cálculo nenhum, e um cartão de patrimônio no
@@ -2033,14 +2046,12 @@ if tela_atual == "💰 Viabilidade Financeira":
     st.divider()
 
     # ------------------------------------------------------ PANORAMA GERAL DO ESTADO
-    st.subheader("Ranking dos polos produtivos")
-    st.caption(
-        f"Calculado com base na produtividade média recente e na cotação de "
-        f"**{brl_md(preco)} por saca**. A ordenação é por faturamento, então "
-        f"compare sempre com a coluna **Total de Safras**: parte dos municípios "
-        f"do topo tem uma ou duas safras no histórico oficial, e ali a \"média "
-        f"recente\" é um único registro do IBGE, não uma média. Nesses casos a "
-        f"repetição aparece como traço, porque não há série para medir.")
+    titulo_com_info(
+        "Ranking dos polos produtivos",
+        f"Ordenado pelo faturamento bruto estimado, usando {brl_md(preco)} por saca. "
+        "Confira também a coluna Total de Safras: municípios com apenas uma safra "
+        "podem aparecer no topo com uma média baseada em um único registro. "
+        "O traço em Repetição Oficial indica que não há duas safras para comparar.")
 
     ult_ano = int(df.ano.max())
     linhas_pan = []

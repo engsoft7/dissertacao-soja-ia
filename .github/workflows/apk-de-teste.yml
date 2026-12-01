@@ -1,14 +1,14 @@
 # APK de teste do aplicativo, sem Release: compila o build de depuração desta
 # branch, assinado com a chave de depuração, e o publica na branch
-# apk-de-teste (sobrescrita a cada execução, como a capturas-de-tela), para
-# quem quiser instalar o que ainda não foi publicado.
+# apk-de-teste (sobrescrita a cada execução), para quem quiser instalar o que
+# ainda não foi publicado.
 #
 # Não é o APK da loja: a chave é a de depuração, e por isso ele não instala por
 # cima da versão publicada (desinstale antes). A API é a publicada, a menos que
 # a execução manual informe outra.
 #
-# Disparo: aba Actions > "APK de teste" > Run workflow, ou um push a uma branch
-# de trabalho com "[apk]" na mensagem do commit.
+# Disparo: execução manual em Actions > "APK de teste" > Run workflow, ou push
+# em branch de trabalho que altere o app Android ou este workflow.
 name: APK de teste
 
 on:
@@ -34,7 +34,6 @@ concurrency:
 
 jobs:
   apk:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[apk]')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -56,7 +55,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           API: ${{ inputs.api }}
         run: |
-          v=$(grep -oP 'versionName = "\K[^"]+' software/aplicativo_mobile/app/build.gradle.kts)
+          v=$(grep -oP 'versionName = "\\K[^"]+' software/aplicativo_mobile/app/build.gradle.kts)
           d="$RUNNER_TEMP/apk"; mkdir -p "$d"
           cp software/aplicativo_mobile/app/build/outputs/apk/debug/app-debug.apk "$d/AgroInteligencia-$v-debug.apk"
           ls -la "$d"

@@ -6,3 +6,32 @@
 .positive{color:var(--green)!important}.negative{color:#df8a78!important}.scenario-panel{margin-bottom:15px}.scenario-tag{font-size:8px;letter-spacing:1px;color:var(--green);border:1px solid var(--border);border-radius:20px;padding:6px 9px;white-space:nowrap}.scenario-controls{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:18px;padding:9px 0 15px}.scenario-controls label{display:flex;flex-direction:column;gap:8px}.scenario-controls label>span{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.8px;color:var(--muted);font-weight:700}.scenario-controls label b{font-size:11px;color:var(--text);letter-spacing:0}.scenario-controls input[type=range]{width:100%;accent-color:var(--green)}.scenario-controls small{font-size:8px;color:var(--muted)}.scenario-controls .primary{height:37px;white-space:nowrap}.scenario-controls .primary:disabled{opacity:.55;cursor:wait}.scenario-result{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border:1px solid var(--border);background:var(--soft);border-radius:11px;padding:14px;margin:7px 0}.scenario-result>div{display:flex;flex-direction:column;gap:7px}.scenario-result small{font-size:8px;letter-spacing:.8px;color:var(--muted)}.scenario-result b{font:700 15px Manrope}.scenario-warning{display:flex;align-items:center;gap:7px;color:#d9a34b;font-size:9px}.positive{color:var(--green)}.negative{color:#df8a78}
 @media(max-width:850px){.scenario-controls{grid-template-columns:1fr 1fr}.scenario-controls .primary{grid-column:1/-1;justify-self:start}}
 @media(max-width:560px){.scenario-controls{grid-template-columns:1fr}.scenario-controls .primary{grid-column:auto}.scenario-result{grid-template-columns:1fr}.scenario-result b{font-size:13px}}
+
+/* Calendário de plantio e ZARC: dados estruturados, legíveis e responsivos */
+.planting-view{display:flex;flex-direction:column;gap:16px}
+.planting-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.planting-season,.planting-date{display:flex;flex-direction:column;gap:7px;padding:15px;border:1px solid var(--border);background:var(--soft);border-radius:12px;min-width:0}
+.planting-season{background:linear-gradient(135deg,#276b48,#163a2a);border-color:#3b8159;color:#effaf1}
+.planting-season small,.planting-date small{font-size:8px;letter-spacing:.9px;color:var(--muted);font-weight:700}
+.planting-season small{color:#b5ddc2}
+.planting-season b{font:800 22px Manrope}.planting-date b{font-size:12px;line-height:1.5;color:var(--text)}
+.planting-season span,.planting-date span{font-size:9px;color:var(--muted)}
+.planting-season span{color:#c2dfca}
+.planting-notice{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #d7a34a55;background:#d7a34a12;border-radius:10px;color:#d9a34b;font-size:10px;line-height:1.6}
+.planting-source{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border);font-size:9px;color:var(--muted)}
+.planting-source a{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-weight:700;text-decoration:none}
+.zarc-section{border:1px solid var(--border);border-radius:13px;padding:16px;background:var(--soft)}
+.zarc-heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.zarc-heading h4{font:700 13px Manrope;margin:0 0 5px}.zarc-heading p{font-size:9px;color:var(--muted);margin:0;line-height:1.5}
+.zarc-heading>span{font-size:8px;border:1px solid var(--border);padding:6px 8px;border-radius:20px;color:var(--muted);white-space:nowrap}
+.zarc-filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.zarc-filters label{display:flex;flex-direction:column;gap:6px;font-size:8px;letter-spacing:.8px;color:var(--muted);font-weight:700}
+.zarc-filters select{background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px;font:500 10px "DM Sans";min-width:0}
+.risk-legend{display:flex;gap:13px;flex-wrap:wrap;margin:12px 0;font-size:8px;color:var(--muted)}
+.risk-legend span{display:flex;align-items:center;gap:6px}.risk-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.risk-20{background:#319b68!important;color:white!important}.risk-30{background:#d5a33f!important;color:#172016!important}.risk-40{background:#c66b55!important;color:white!important}.risk-none{background:#65736a!important;color:white!important}
+.decendio-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.decendio{display:flex;flex-direction:column;gap:5px;padding:7px 6px;border:1px solid var(--border);border-radius:8px;min-width:0}
+.decendio small{font-size:8px;color:var(--muted);text-align:center}.decendio b{font-size:9px;text-align:center;padding:6px 3px;border-radius:5px}
+.planting-disclaimer{font-size:9px;line-height:1.7;color:var(--muted);margin:0}.planting-updated{font-size:8px;color:var(--muted)}
+@media(max-width:700px){.planting-summary{grid-template-columns:1fr}.decendio-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.zarc-heading{flex-direction:column}.planting-source{align-items:flex-start;flex-direction:column}}

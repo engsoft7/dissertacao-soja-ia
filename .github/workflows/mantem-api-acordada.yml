@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:
-      API: https://agrointeligencia-api.onrender.com/api/ping
+      API: https://api.engsoft7.com.br/api/ping
       ESPERA: ${{ inputs.espera || '0' }}
       # A partir deste tempo de resposta, em segundos, a API estava dormindo.
       LIMITE: "10"

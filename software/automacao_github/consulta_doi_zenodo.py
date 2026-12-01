@@ -29,7 +29,7 @@ API = 'https://zenodo.org/api/records'
 
 def main():
     try:
-        r = requests.get(API, timeout=40, headers={'User-Agent': 'dissertacao-soja-ia/1.0'},
+        r = requests.get(API, timeout=40, headers={'User-Agent': 'agrointeligencia/1.0'},
                          params={'q': f'conceptrecid:{CONCEITO}',
                                  'all_versions': 'true',
                                  'size': 15,

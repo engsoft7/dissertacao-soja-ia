@@ -1721,7 +1721,7 @@ if tela_atual == "💰 Viabilidade Financeira":
                        f"aplicativo usa; na fazenda o preço pode ser menor, pelo frete. "
                        f"Sem cotação em dia, o padrão é o preço recebido da CONAB em "
                        f"{PRACA_CONAB} ({brl_md(PRECO_RECEBIDO_CONAB_PADRAO_SACA, 2)}), "
-                       f"levantamento de {LEVANTAMENTO_CONAB_EXTENSO}.")
+                       f"levantamento de {LEV_ESTADO['levantamento_extenso']}.")
     if comparacoes:
         fonte_preco += (" Para comparação: " + "; ".join(comparacoes) +
                         ". São preços de porto e de bolsa, acima do que se "
@@ -1751,7 +1751,7 @@ if tela_atual == "💰 Viabilidade Financeira":
             step=100)
         st.caption(
             f"**Custo:** CONAB, custo operacional da soja em {PRACA_CONAB}, "
-            f"levantamento de {LEVANTAMENTO_CONAB_EXTENSO}. "
+            f"levantamento de {LEV_ESTADO['levantamento_extenso']}. "
             f"{esc_md(LEV_ESTADO['textos']['nota_custo'])} "
             f"{'O Pará não tem levantamento próprio. ' if UF == 'PA' else ''}"
             f"**Atenção:** este é um custo por hectare "

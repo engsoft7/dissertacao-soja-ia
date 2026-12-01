@@ -16,8 +16,8 @@ aplicativo e da API.
 ## O que vale
 
 Vale sempre a versão mais recente: a do aplicativo na Google Play e no último
-Release, a da API em `api.engsoft7.com.br` e a do painel no
-Streamlit. Versões antigas não recebem correção à parte.
+Release, a da API em [`api.engsoft7.com.br`](https://api.engsoft7.com.br) e a do painel principal em
+[`agro.engsoft7.com.br`](https://agro.engsoft7.com.br). O painel Streamlit é mantido como alternativa de contingência. Versões antigas não recebem correção à parte.
 
 ## Como o projeto se protege
 
@@ -37,8 +37,8 @@ Streamlit. Versões antigas não recebem correção à parte.
   componentes abertos a outros aplicativos além da tela inicial, e a posição
   sai arredondada a cerca de 1 km. Fotos, marcações e o caderno da safra
   ficam só no celular. Detalhes na
-  [política de privacidade](https://engsoft7.github.io/dissertacao-soja-ia/politica-de-privacidade/).
-- **API.** Só leitura, sem cadastro, sem cookie e sem dado pessoal guardado.
+  [política de privacidade](https://engsoft7.github.io/agrointeligencia/politica-de-privacidade/).
+- **API.** Não mantém cadastro nem persiste dados enviados pelo usuário. As rotas consultam dados e a rota `POST /api/simulacao` calcula cenários em memória, sem gravar alterações.
 - **Análise automática.** O CodeQL (`codeql.yml`) analisa o Python e os
   workflows em cada pull request, num push na `main` e toda semana. Os
   alertas ficam em **Security → Code scanning**.

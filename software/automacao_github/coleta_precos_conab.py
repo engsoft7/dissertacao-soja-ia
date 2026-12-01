@@ -74,11 +74,10 @@ def _get(url: str, **kwargs):
         except requests.exceptions.SSLError:
             raise  # Não desativar verify nem aceitar certificado incompatível.
         except requests.exceptions.HTTPError as erro:
-            resposta = erro.response
-            status = getattr(resposta, "status_code", None)
+            status = getattr(erro.response, "status_code", None)
             if status not in _REPETIR_HTTP or tentativa == 2:
                 raise
-            cabecalho = getattr(resposta, "headers", {}).get("Retry-After")
+            cabecalho = getattr(erro.response, "headers", {}).get("Retry-After")
             espera = None
             if cabecalho:
                 try:

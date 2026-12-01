@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.platform.LocalContext
 
 
@@ -25,15 +26,11 @@ import androidx.compose.ui.graphics.nativeCanvas
 import android.graphics.Paint
 import kotlin.math.max
 import kotlin.math.roundToInt
-import androidx.core.view.WindowCompat
-import android.app.Activity
-import androidx.compose.ui.graphics.toArgb
 
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
-import androidx.compose.ui.platform.LocalView
 
 import com.google.gson.Gson
 import androidx.activity.compose.setContent
@@ -111,6 +108,8 @@ fun esquemaAgro(isDark: Boolean): ColorScheme = if (isDark) {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Usa barras transparentes e compatibilidade edge-to-edge do AndroidX.
+        enableEdgeToEdge()
         // Números no formato do idioma do app (Comum.kt).
         Formatos.doIdioma(this)
         setContent {
@@ -119,20 +118,8 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(
                 colorScheme = colors
             ) {
-                val view = LocalView.current
-                if (!view.isInEditMode) {
-                    SideEffect {
-                        val window = (view.context as Activity).window
-                        @Suppress("DEPRECATION")
-                        window.statusBarColor = colors.background.toArgb()
-                        @Suppress("DEPRECATION")
-                        window.navigationBarColor = colors.surface.toArgb()
-                        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !isDark
-                        WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !isDark
-                    }
-                }
                 Surface(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
                     color = MaterialTheme.colorScheme.background
                 ) {
                     // A notificação de um alerta abre a aba do assunto (Alertas.kt).

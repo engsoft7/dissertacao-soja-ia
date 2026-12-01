@@ -357,3 +357,12 @@ def test_get_nao_contorna_certificado_tls(monkeypatch):
         cp._get("https://fonte-oficial.example/dados", timeout=20)
     assert len(chamadas) == 1
     assert "verify" not in chamadas[0][1] or chamadas[0][1]["verify"] is not False
+
+
+def test_municipio_conferido_cobre_espelho_ibge_incompleto():
+    # Código confirmado na tabela oficial do IBGE; o fallback CSV antigo pode
+    # não trazer o município mesmo quando a portaria o lista.
+    assert cp.codigo_ibge("MA", "Governador Edison Lobão", {}) == (2104552, "Governador Edison Lobão")
+    # Uma resposta atual da API tem precedência sobre o fallback conferido.
+    atual = {cp.normaliza("Governador Edison Lobão"): (2104552, "Governador Edison Lobão")}
+    assert cp.codigo_ibge("MA", "Governador Edison Lobão", atual) == atual[cp.normaliza("Governador Edison Lobão")]

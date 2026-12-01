@@ -177,3 +177,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 @media(max-width:1100px){.sidebar{width:245px}.content{padding:30px 26px}.topbar{padding:0 26px}.hero{padding:32px}.hero-graphic{right:10%}}
 @media(max-width:850px){.sidebar{width:270px}.content{padding:26px 20px}.topbar{padding:0 20px}.hero{min-height:260px}.hero-graphic{right:4%;opacity:.42}}
 @media(max-width:560px){.content{padding:20px 13px}.topbar{height:62px;padding:0 13px}.heading h1{font-size:25px;letter-spacing:-.7px}.heading{gap:15px;margin-bottom:20px}.filters{gap:8px}.hero{min-height:255px;padding:25px 20px;border-radius:16px}.hero-copy{max-width:100%}.hero h2{font-size:29px}.hero p{font-size:11px;max-width:255px}.hero-graphic{right:-75px;opacity:.18}.kpis{gap:9px}.kpi{min-height:112px;padding:12px}.kpi>b{font-size:15px}.panel{padding:15px 13px;border-radius:14px}.chart{height:210px}.chart.tall{height:285px}.map-frame{height:470px}.live{display:none}}
+
+
+/* Instalação PWA: ação discreta, acessível e adaptável ao topo */
+.install-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 12px;border:1px solid color-mix(in srgb,var(--green) 48%,var(--border));border-radius:10px;background:color-mix(in srgb,var(--green) 12%,var(--panel));color:var(--green);font:700 10px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.install-btn:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--green) 19%,var(--panel));border-color:var(--green)}
+.install-btn:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:560px){.install-btn{min-height:32px;padding:0 8px;font-size:9px}.install-btn svg{width:13px;height:13px}.top-actions{gap:6px}}

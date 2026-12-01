@@ -67,7 +67,7 @@ jobs:
           API: ${{ inputs.api }}
         run: |
           set -euo pipefail
-          v=$(grep -oP 'versionName = "\\K[^"]+' software/aplicativo_mobile/app/build.gradle.kts)
+          v=$(grep -oP 'versionName = "\K[^"]+' software/aplicativo_mobile/app/build.gradle.kts)
           d="$RUNNER_TEMP/apk"
           mkdir -p "$d"
           cp software/aplicativo_mobile/app/build/outputs/apk/debug/app-debug.apk "$d/AgroInteligencia-$v-debug.apk"

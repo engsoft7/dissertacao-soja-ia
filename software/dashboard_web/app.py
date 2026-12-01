@@ -1111,7 +1111,8 @@ html_atualizacao = f'· <span style="color:var(--text-pure); font-weight:600;"> 
 
 st.markdown(f"""
 <div class="header-container">
-    <div class="premium-title">AgroInteligência — Previsão e Viabilidade de Safra</div>\n    <div style="font-size:0.9rem; color:var(--text-muted); margin-top:4px;">Estado selecionado: <b>{NOME_ESTADO}</b></div>
+    <div class="premium-title">AgroInteligência — Previsão e Viabilidade de Safra</div>
+    <div style="font-size:0.9rem; color:var(--text-muted); margin-top:4px;">Estado selecionado: <b>{NOME_ESTADO}</b></div>
     <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">
         <span style="color:var(--text-pure); font-weight:600;">{len(df)}</span> registros ·
         <span style="color:var(--text-pure); font-weight:600;">{df.municipio.nunique()}</span> municípios ·

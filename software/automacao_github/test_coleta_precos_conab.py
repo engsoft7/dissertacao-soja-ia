@@ -42,11 +42,11 @@ def linhas_regionais():
     return [
         CAB_REGIONAL.encode(),
         ("SOJA;EM GRÃOS;4744;Marabá;150009;PA;NORTE;2026;11;48;"
-         "23-11-2026 - 27-11-2026;PREÇO RECEBIDO P/ PRODUTOR;2.25;kg;2,25").encode("utf-8"),
+         "23-11-2026 - 27-11-2026;PREÇO RECEBIDO P/ PRODUTOR;135;60 kg;2,25").encode("utf-8"),
         ("SOJA;EM GRÃOS;4744;Marabá;150009;PA;NORTE;2026;11;47;"
-         "16-11-2026 - 20-11-2026;PREÇO RECEBIDO P/ PRODUTOR;2.2;kg;2,2").encode("utf-8"),
+         "16-11-2026 - 20-11-2026;PREÇO RECEBIDO P/ PRODUTOR;132;60 kg;2,2").encode("utf-8"),
         ("SOJA;EM GRÃOS;4744;Marabá;150009;PA;NORTE;2026;11;48;"
-         "23-11-2026 - 27-11-2026;PREÇO PAGO PELO PRODUTOR;2.3;kg;2,3").encode("utf-8"),
+         "23-11-2026 - 27-11-2026;PREÇO PAGO PELO PRODUTOR;138;60 kg;2,3").encode("utf-8"),
         ("SOJA;EM GRÃOS;4744;Marabá;150009;PA;NORTE;2026;11;48;"
          "23-11-2026 - 27-11-2026;PREÇO RECEBIDO P/ PRODUTOR;135;sc;2,25").encode("utf-8"),
     ]
@@ -155,7 +155,7 @@ def test_semanal_por_regiao_imediata_preserva_geografia_e_converte_preco():
         ("150009", "Marabá", "2026-11-23", 135.0),
     ]
     assert all(len(x["cod_ibge_regiao"]) == 6 for x in regional)
-    assert descartes == {"unidade diferente de kg": 1}
+    assert descartes == {"unidade diferente de kg ou saca de 60 kg": 1}
 
 def test_cabecalho_diferente_interrompe_a_coleta():
     linhas = linhas_semanais()
@@ -208,8 +208,8 @@ def test_main_grava_os_csvs_e_so_muda_quando_ha_novidade(tmp_path, monkeypatch, 
         "uf,ano,mes,preco_kg,preco_saca", "PA,2026,9,2,120", "PA,2026,10,2.09,125.4", "TO,2026,10,1.92,115.2"]
     assert (tmp_path / cpc.ARQ_REGIONAL).read_text(encoding="utf-8").splitlines() == [
         "uf,cod_ibge_regiao,regiao_imediata,inicio,fim,preco_kg,preco_saca,unidade_medida,valor_original",
-        "PA,150009,Marabá,2026-11-16,2026-11-20,2.2,132,KG,2.2",
-        "PA,150009,Marabá,2026-11-23,2026-11-27,2.25,135,KG,2.25",
+        "PA,150009,Marabá,2026-11-16,2026-11-20,2.2,132,60 KG,2.2",
+        "PA,150009,Marabá,2026-11-23,2026-11-27,2.25,135,60 KG,2.25",
     ]
     texto = resumo.read_text(encoding="utf-8")
     assert "Preço semanal por região geográfica imediata" in texto

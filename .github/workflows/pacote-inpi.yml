@@ -34,16 +34,12 @@ jobs:
           repo = "engsoft7/dissertacao-soja-ia"
           prefix = "AgroInteligencia/"
           zip_name = f"AgroInteligencia-INPI-{commit[:12]}.zip"
-
           roots = (
               "LICENSE", "README.md", "CITATION.cff", "SECURITY.md",
               "requirements.txt", "render.yaml", "run.sh", "pytest.ini",
-              "software/api_backend/",
-              "software/dashboard_web/",
-              "software/aplicativo_mobile/",
-              "software/automacao_github/",
-              "pesquisa/dados/",
-              "pesquisa/09_contagem_por_imagem/",
+              "software/api_backend/", "software/dashboard_web/",
+              "software/aplicativo_mobile/", "software/automacao_github/",
+              "pesquisa/dados/", "pesquisa/09_contagem_por_imagem/",
           )
           excluded_prefixes = (
               "software/aplicativo_mobile/teste_premium/",
@@ -55,10 +51,10 @@ jobs:
           subprocess.run(["git", "cat-file", "-e", f"{commit}^{{commit}}"], check=True)
           raw = subprocess.check_output(["git", "ls-tree", "-r", "-z", "--full-tree", commit])
           entries = []
-          for record in raw.split(b"\\0"):
+          for record in raw.split(b"\0"):
               if not record:
                   continue
-              meta, path_bytes = record.split(b"\\t", 1)
+              meta, path_bytes = record.split(b"\t", 1)
               mode, obj_type, blob = meta.decode().split()
               path = path_bytes.decode("utf-8", "surrogateescape")
               if obj_type != "blob" or path in excluded_exact:
@@ -110,7 +106,7 @@ jobs:
           with open("MANIFESTO-INPI.txt", "w", encoding="utf-8") as f:
               f.write(manifest)
           with open("PACOTE_INPI.env", "w", encoding="utf-8") as f:
-              f.write(f"ZIP={zip_name}\\n")
+              f.write(f"ZIP={zip_name}\n")
           PY
           source PACOTE_INPI.env
           sha256sum "$ZIP" | tee "$ZIP.sha256"

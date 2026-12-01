@@ -4,7 +4,7 @@
 
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21285918-1682D4?logo=doi&logoColor=white)](https://doi.org/10.5281/zenodo.21285918)
-[![Painel online](https://img.shields.io/badge/painel_online-soja--para.streamlit.app-FF4B4B?logo=streamlit&logoColor=white)](https://soja-para.streamlit.app)
+[![Painel online](https://img.shields.io/badge/painel_online-React-238B57?logo=react&logoColor=white)](https://agrointeligencia-dashboard.onrender.com)
 [![Download App (Android)](https://img.shields.io/badge/Download_APK-Android_Nativo-3DDC84?logo=android&logoColor=white)](https://github.com/engsoft7/agrointeligencia/releases/latest)
 
 <!--Códigos e dados da dissertação de Mestrado Profissional em Computação Aplicada

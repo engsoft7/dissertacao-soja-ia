@@ -23,7 +23,8 @@ from __future__ import annotations
 import math
 import threading
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 
 import requests
 
@@ -36,12 +37,17 @@ DIARIO = ("weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,
           "precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,et0_fao_evapotranspiration,"
           "uv_index_max,sunrise,sunset")
 VALIDADE_S = 30 * 60
+TENTATIVAS_REDE = 4
+STATUS_REPETIVEIS = {429, 500, 502, 503, 504}
 
 TEMPERATURA_MAXIMA, TEMPERATURA_MINIMA, UMIDADE_MINIMA = 30.0, 10.0, 60.0
 VENTO_MINIMO, VENTO_IDEAL_MAXIMO, VENTO_MAXIMO_ANTIDERIVA = 3.0, 8.0, 10.0
 CHUVA_MINIMA_MM, CHANCE_DE_CHUVA, HORAS_SEM_CHUVA = 0.1, 50.0, 2
 BOA, ATENCAO, EVITAR = "boa", "atenção", "evitar"
 _cache, _trava = {}, threading.Lock()
+# O Open-Meteo limita requisições simultâneas por IP. Uma trava global evita
+# que várias telas/municípios disparem downloads concorrentes no mesmo worker.
+_rede_trava = threading.Lock()
 
 
 def vento_a_2m(vento_10m: float) -> float:
@@ -151,6 +157,38 @@ def categoria_uv(uv):
     return "baixo" if u <= 2 else "moderado" if u <= 5 else "alto" if u <= 7 else "muito alto" if u <= 10 else "extremo"
 
 
+def _baixa_openmeteo(params: dict) -> dict:
+    """GET resiliente: repete 429/5xx e falhas transitórias sem relaxar TLS."""
+    for tentativa in range(TENTATIVAS_REDE):
+        try:
+            resposta = requests.get(URL, timeout=30, params=params)
+            resposta.raise_for_status()
+            return resposta.json()
+        except requests.exceptions.SSLError:
+            raise  # Nunca desativar a validação do certificado.
+        except requests.exceptions.HTTPError as erro:
+            status = getattr(getattr(erro, "response", None), "status_code", None)
+            if status not in STATUS_REPETIVEIS or tentativa == TENTATIVAS_REDE - 1:
+                raise
+            cabecalho = getattr(erro.response, "headers", {}).get("Retry-After")
+            espera = None
+            if cabecalho:
+                try:
+                    espera = float(cabecalho)
+                except (TypeError, ValueError):
+                    try:
+                        espera = (parsedate_to_datetime(cabecalho) - datetime.now(timezone.utc)).total_seconds()
+                    except (TypeError, ValueError, OverflowError):
+                        espera = None
+            espera = max(0.0, min(30.0, espera if espera is not None else 2 ** tentativa))
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+            if tentativa == TENTATIVAS_REDE - 1:
+                raise
+            espera = min(2 ** tentativa, 8)
+        time.sleep(espera)
+    raise RuntimeError("Open-Meteo não respondeu após as tentativas")
+
+
 def previsao(lat: float, lon: float) -> dict | None:
     """Resposta do Open-Meteo para o ponto (arredondado a 0,01°), com cache de meia hora."""
     chave = (round(lat, 2), round(lon, 2))
@@ -158,15 +196,22 @@ def previsao(lat: float, lon: float) -> dict | None:
         guardado = _cache.get(chave)
         if guardado and time.time() - guardado[0] < VALIDADE_S:
             return guardado[1]
-    try:
-        r = requests.get(URL, timeout=20, params={
-            "latitude": chave[0], "longitude": chave[1], "current": ATUAL, "hourly": HORARIO, "daily": DIARIO,
-            "past_days": 7, "forecast_days": 7, "timezone": "auto"})
-        r.raise_for_status()
-        dados = r.json()
-    except Exception as e:  # rede, limite de requisições
-        print(f"[tempo] previsão indisponível: {type(e).__name__}: {e}", flush=True)
-        return guardado[1] if guardado else None
-    with _trava:
-        _cache[chave] = (time.time(), dados)
-    return dados
+
+    # Só um download por worker de cada vez. A segunda consulta ao cache, já
+    # dentro da trava de rede, impede duplicar a mesma coordenada em rajadas.
+    with _rede_trava:
+        with _trava:
+            guardado = _cache.get(chave)
+            if guardado and time.time() - guardado[0] < VALIDADE_S:
+                return guardado[1]
+        try:
+            dados = _baixa_openmeteo({
+                "latitude": chave[0], "longitude": chave[1], "current": ATUAL,
+                "hourly": HORARIO, "daily": DIARIO, "past_days": 7,
+                "forecast_days": 7, "timezone": "auto"})
+        except Exception as e:  # rede, limite de requisições
+            print(f"[tempo] previsão indisponível: {type(e).__name__}: {e}", flush=True)
+            return guardado[1] if guardado else None
+        with _trava:
+            _cache[chave] = (time.time(), dados)
+        return dados

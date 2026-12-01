@@ -60,6 +60,10 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.google.gson.Gson
 import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -80,11 +84,23 @@ fun leCaderno(context: Context): List<RegistroCaderno> = runCatching {
     else Gson().fromJson(f.readText(), Array<RegistroCaderno>::class.java).filterNotNull()
 }.getOrDefault(emptyList())
 
-/** Grava num arquivo temporário e troca de uma vez: uma queda no meio não corrompe o caderno. */
+/** Grava e sincroniza um temporário antes da troca; nunca ignora falha ao substituir o caderno. */
 fun gravaCaderno(context: Context, registros: List<RegistroCaderno>) {
+    val destino = File(context.filesDir, ARQUIVO_CADERNO)
     val tmp = File(context.filesDir, "$ARQUIVO_CADERNO.tmp")
-    tmp.writeText(Gson().toJson(registros))
-    tmp.renameTo(File(context.filesDir, ARQUIVO_CADERNO))
+    try {
+        FileOutputStream(tmp).use { saida ->
+            saida.write(Gson().toJson(registros).toByteArray(Charsets.UTF_8))
+            saida.fd.sync()
+        }
+        try {
+            Files.move(tmp.toPath(), destino.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(tmp.toPath(), destino.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+    } finally {
+        if (tmp.exists()) tmp.delete()
+    }
 }
 
 class EstadoCaderno(private val context: Context) {

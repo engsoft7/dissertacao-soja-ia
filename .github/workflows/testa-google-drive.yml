@@ -88,13 +88,11 @@ jobs:
                       print(f"Atalho ignorado: {safe_name(name)}")
                       return
 
-                  export_types = {
-                      "application/vnd.google-apps.document": ("application/pdf", ".pdf"),
-                      "application/vnd.google-apps.presentation": ("application/pdf", ".pdf"),
-                      "application/vnd.google-apps.spreadsheet": ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx"),
-                  }
-                  if mime in export_types:
-                      export_mime, extension = export_types[mime]
+                  if mime.startswith("application/vnd.google-apps."):
+                      if mime == "application/vnd.google-apps.spreadsheet":
+                          export_mime, extension = ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx")
+                      else:
+                          export_mime, extension = ("application/pdf", ".pdf")
                       request = drive.files().export_media(fileId=file_id, mimeType=export_mime)
                       filename = safe_name(name) + extension
                   else:
@@ -104,12 +102,17 @@ jobs:
 
                   destination = target_dir / filename
                   buffer = io.BytesIO()
-                  downloader = MediaIoBaseDownload(buffer, request)
-                  done = False
-                  while not done:
-                      _, done = downloader.next_chunk()
-                  destination.write_bytes(buffer.getvalue())
-                  print(f"Arquivo baixado: {destination.relative_to(out)} ({destination.stat().st_size} bytes)")
+                  try:
+                      downloader = MediaIoBaseDownload(buffer, request)
+                      done = False
+                      while not done:
+                          _, done = downloader.next_chunk()
+                      destination.write_bytes(buffer.getvalue())
+                      print(f"Download concluído ({destination.stat().st_size} bytes).")
+                  except Exception as download_error:
+                      if destination.exists():
+                          destination.unlink()
+                      print(f"Arquivo não exportável ignorado ({type(download_error).__name__}).")
 
               files = list(list_children(folder_id))
               if not files:

@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/testa-google-drive.yml"
+      - "software/automacao_github/revisa_documentos_mestrado.py"
 
 permissions:
   contents: read

@@ -22,7 +22,7 @@ Plataforma de pesquisa e apoio à decisão para a cultura da soja, desenvolvida 
 
 O painel React é a interface principal publicada. O Streamlit permanece como ambiente complementar de pesquisa, conferência e contingência.
 
-## O que oferece
+## Funcionalidades
 
 - Consulta de produtividade observada e estimativas experimentais por município.
 - Histórico de safras e indicadores de validação dos modelos.
@@ -44,7 +44,7 @@ O projeto integra fontes públicas e produtos documentados no repositório, incl
 
 As bases têm calendários e níveis geográficos diferentes. Consulte os metadados, scripts e documentação antes de combinar ou interpretar séries. Preços regionais não devem ser tratados como cotações municipais.
 
-## Estrutura
+## Estrutura do repositório
 
 ```text
 .github/workflows/          automação, testes, auditorias e publicações
@@ -62,7 +62,7 @@ render.yaml                 configuração de implantação
 requirements.txt            dependências Python compartilhadas
 ```
 
-## Desenvolvimento local
+## Executar localmente
 
 ### Painel web
 
@@ -70,7 +70,7 @@ Requisitos: Node.js 22 ou superior e npm.
 
 ```bash
 cd software/dashboard_frontend
-npm ci
+npm install
 npm run dev
 ```
 

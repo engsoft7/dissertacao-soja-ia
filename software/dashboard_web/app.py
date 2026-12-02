@@ -12,7 +12,7 @@ import model as M
 # memória o model.py de antes: o painel caiu com KeyError em 07/11/2026,
 # quando o app.py novo pediu um campo que o model.py velho não devolvia.
 # Sem a marca da versão atual, o módulo é recarregado.
-if getattr(M, "VERSAO_DO_MODULO", 0) < 3:
+if getattr(M, "VERSAO_DO_MODULO", 0) < 4:
     M = importlib.reload(M)
 import json
 import math
@@ -1440,13 +1440,13 @@ if tela_atual == "📍 Inteligência Territorial":
     fase = fase_enso(int(ano_alvo))
     if fase == "El Niño":
         cor_faixa, texto_fase = "#d97706", (
-            "safra classificada como <b>El Niño</b> pelo Oceanic Niño Index (NOAA). " +
+            "safra classificada como **El Niño** pelo Oceanic Niño Index (NOAA). " +
             ("No histórico do Pará (2001-2024), safras de El Niño ficaram em média "
              "acima da tendência; as maiores quebras vieram em safras de La Niña." if UF == "PA" else
              "A projeção abaixo considera o clima observado, não a fase em si."))
     elif fase == "La Niña":
         cor_faixa, texto_fase = "#2563eb", (
-            "safra classificada como <b>La Niña</b> pelo Oceanic Niño Index (NOAA). " +
+            "safra classificada como **La Niña** pelo Oceanic Niño Index (NOAA). " +
             ("No histórico do Pará (2001-2024), quatro das cinco piores safras foram de "
              "La Niña. " if UF == "PA" else "") +
             "A projeção abaixo considera o clima observado, não a fase em si.")
@@ -1455,13 +1455,15 @@ if tela_atual == "📍 Inteligência Territorial":
             "safra sem El Niño ou La Niña registrado pelo Oceanic Niño Index (NOAA). "
             "A projeção assume condições próximas das médias da última década.")
     st.markdown(f"""
-    <div style="padding:15px 18px; background:var(--card-bg);
+    <div style="padding:11px 15px; background:var(--card-bg);
                 border:1px solid var(--card-border); border-left:3px solid {cor_faixa};
-                border-radius:var(--raio); margin-bottom:30px; font-size:0.88rem;
-                line-height:1.55; color:var(--text-muted);">
-        <b style="color:var(--text-pure);">{disp(municipio)}</b>, {ano_alvo} — {texto_fase}
+                border-radius:var(--raio); margin-bottom:18px; font-size:0.88rem;
+                line-height:1.45; color:var(--text-muted);">
+        <b style="color:var(--text-pure);">{disp(municipio)}</b> · Safra {ano_alvo} ·
+        Fase climática: <b style="color:var(--text-pure);">{fase}</b>
     </div>
     """, unsafe_allow_html=True)
+    info_popover(texto_fase, "Entenda a fase climática")
 
     titulo_com_info(
         "Qualidade do modelo de previsão",
@@ -1472,28 +1474,29 @@ if tela_atual == "📍 Inteligência Territorial":
         nivel="markdown")
     st.markdown(f"""
     <div class="kpi-grid">
-        <div class="kpi-card" title="Erro típico da previsão, na mesma unidade da produtividade. Quanto menor, melhor.">
+        <div class="kpi-card">
             <div class="kpi-label">Erro típico (RMSE)</div>
             <div class="kpi-value">± {qtd(metricas['rmse'])} {unidade}</div>
-            <div class="kpi-hint">margem de erro usual da previsão</div>
         </div>
-        <div class="kpi-card" title="O mesmo erro expresso como porcentagem da produtividade média (rRMSE).">
+        <div class="kpi-card">
             <div class="kpi-label">Erro relativo (rRMSE)</div>
             <div class="kpi-value">{dec(metricas['rrmse'])}%</div>
-            <div class="kpi-hint">o mesmo erro, em % da produtividade média</div>
         </div>
-        <div class="kpi-card" title="Quanto da variação entre safras o modelo consegue explicar. 1,000 seria uma previsão perfeita.">
+        <div class="kpi-card">
             <div class="kpi-label">R² do modelo</div>
             <div class="kpi-value">{dec(metricas['r2'], 3)}</div>
-            <div class="kpi-hint">quanto da variação entre safras ele explica</div>
         </div>
-        <div class="kpi-card" title="O mesmo cálculo para a tendência histórica sozinha, sem satélite nem clima. Se os dois R² empatam, o modelo não superou a tendência.">
+        <div class="kpi-card">
             <div class="kpi-label">R² da tendência (referência)</div>
             <div class="kpi-value">{dec(metricas['r2_baseline'], 3)}</div>
-            <div class="kpi-hint">o mesmo cálculo só com a tendência histórica</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
+    info_popover(
+        "RMSE: erro típico da previsão, na unidade da produtividade; quanto menor, melhor. "
+        "rRMSE: o mesmo erro como porcentagem da produtividade média. R²: quanto da variação "
+        "entre safras o modelo explica. R² da tendência: a referência histórica sem clima nem satélite.",
+        "Entenda os indicadores")
     
     esq, dir_ = st.columns([1, 2])
     with esq:
@@ -1528,16 +1531,16 @@ if tela_atual == "📍 Inteligência Territorial":
                  class="hero-unit">{unidade}</span></div>
             <div class="hero-foot">{disp(municipio)} · erro típico de
                 ± {qtd(metricas['rmse'])} {unidade}</div>
-            <div class="hero-proc" title="O modelo é treinado para prever o
-                resíduo entre a produtividade observada e o histórico do
-                município somado à tendência tecnológica. {_frase_residuo}">
-                O modelo de IA foi aplicado e acrescentou
-                <b>{contrib_txt} kg/ha</b> ao histórico do
-                município. O que sustenta esta projeção é o histórico somado à
-                tendência tecnológica.
+            <div class="hero-proc">
+                Correção climática: <b>{contrib_txt} kg/ha</b> sobre o histórico e a tendência.
             </div>
         </div>
         """, unsafe_allow_html=True)
+        info_popover(
+            "O MLP prevê o resíduo entre a produtividade observada e o histórico municipal somado à "
+            f"tendência tecnológica. {_frase_residuo} A correção exibida é o quanto o modelo acrescenta "
+            "ao histórico; o número principal continua sustentado pelo histórico e pela tendência.",
+            "Como interpretar a correção do modelo")
 
         with st.expander("Simular outro cenário climático"):
             # O mesmo cenário da API e do aplicativo (model.associacao_climatica):

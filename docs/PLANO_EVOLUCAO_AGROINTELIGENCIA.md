@@ -19,12 +19,15 @@ Cada entrega deve ser pequena, rastreável e acompanhada de teste automatizado.
   resultados atuais não demonstram ganho consistente das variáveis ambientais
   no Pará. Não promover outro modelo nem alegar maior precisão sem validação
   temporal aninhada e avaliação externa/espacial.
-- **Convergência do MLP no deploy:** a preparação da API no Render em
-  02/12/2026 registrou um `ConvergenceWarning` ao atingir `max_iter=800`.
-  O build concluiu e preparou os cinco estados, mas é necessário identificar
-  em qual estado ocorre o aviso, comparar métricas e previsões e só então
-  decidir se `max_iter`, tolerância ou escalonamento devem mudar. Não alterar
-  hiperparâmetros do produto sem revalidar resultados e registrar a mudança.
+- **Convergência do MLP no deploy — corrigida e coberta por CI:** o aviso
+  observado em 02/12/2026 ocorria em uma dobra da validação temporal do
+  Maranhão. O diagnóstico comparou `max_iter=800` e `1600` nos cinco estados.
+  Com 1600, os avisos caíram de 1 para 0; Pará, Mato Grosso, Tocantins e
+  Rondônia mantiveram as mesmas métricas. No Maranhão, o RMSE mudou de
+  411,0646 para 411,1589 kg/ha (+0,0943) e o R² de 0,326775 para 0,326466,
+  diferença pequena, registrada para transparência. O ajuste preserva
+  `early_stopping` e a semente. O workflow de testes agora reprova se voltar
+  a ocorrer aviso com 1600 iterações.
 - **Qualidade da variável-alvo:** sinalizar repetição de produtividade PAM/IBGE
   e sua influência na avaliação. Não tratar R² ou RMSE como prova de utilidade
   agronômica isoladamente.

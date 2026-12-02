@@ -147,6 +147,15 @@ def test_cache_do_estado(tmp_path, monkeypatch):
     assert (tmp_path / "RO.joblib").exists()
     assert len(preparado.historicos) == preparado.df["municipio"].nunique()
 
+    # A assinatura do cache precisa mudar quando muda qualquer hiperparâmetro.
+    assinatura = api._assinatura_do_estado(ro)
+    max_iter_original = api.M.HIPERPARAMETROS["max_iter"]
+    try:
+        api.M.HIPERPARAMETROS["max_iter"] = max_iter_original + 1
+        assert api._assinatura_do_estado(ro) != assinatura
+    finally:
+        api.M.HIPERPARAMETROS["max_iter"] = max_iter_original
+
     carregado = api.carrega_estado(ro)
     assert carregado.origem == "cache da build"
     assert carregado.metricas == preparado.metricas and carregado.last_year == preparado.last_year

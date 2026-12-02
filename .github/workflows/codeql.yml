@@ -40,6 +40,7 @@ jobs:
       - uses: github/codeql-action/init@v4
         with:
           languages: java-kotlin
+          config-file: ./.github/codeql/codeql-config.yml
           build-mode: manual
 
       - name: Compila aplicativo e fontes de teste para extrair todo o Kotlin
@@ -82,6 +83,7 @@ jobs:
       - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.linguagem }}
+          config-file: ./.github/codeql/codeql-config.yml
           build-mode: none
 
       - uses: github/codeql-action/analyze@v4

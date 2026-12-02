@@ -13,12 +13,12 @@ Plataforma de pesquisa e apoio à decisão para a cultura da soja, desenvolvida 
 
 ## Produtos
 
-| Produto | Tecnologia | Acesso |
-|---|---|---|
-| Painel principal | React, TypeScript, Vite e Recharts | [agro.engsoft7.com.br](https://agro.engsoft7.com.br/) |
-| API | Python e FastAPI | [Documentação interativa](https://api.engsoft7.com.br/docs) |
-| Aplicativo | Android nativo, Kotlin e Jetpack Compose | [Google Play](https://play.google.com/store/apps/details?id=com.agrointeligencia.app&hl=pt) |
-| Painel complementar | Streamlit | [soja-para.streamlit.app](https://soja-para.streamlit.app/) |
+| **Produto** | **Tecnologia** |
+|---|---|
+| Painel principal | React, TypeScript, Vite e Recharts |
+| API | Python e FastAPI |
+| Aplicativo | Android nativo, Kotlin e Jetpack Compose |
+| Painel complementar | Streamlit |
 
 O painel React é a interface principal publicada. O Streamlit permanece como ambiente complementar de pesquisa, conferência e contingência.
 

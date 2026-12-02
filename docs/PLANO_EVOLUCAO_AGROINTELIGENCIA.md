@@ -19,6 +19,12 @@ Cada entrega deve ser pequena, rastreável e acompanhada de teste automatizado.
   resultados atuais não demonstram ganho consistente das variáveis ambientais
   no Pará. Não promover outro modelo nem alegar maior precisão sem validação
   temporal aninhada e avaliação externa/espacial.
+- **Convergência do MLP no deploy:** a preparação da API no Render em
+  02/12/2026 registrou um `ConvergenceWarning` ao atingir `max_iter=800`.
+  O build concluiu e preparou os cinco estados, mas é necessário identificar
+  em qual estado ocorre o aviso, comparar métricas e previsões e só então
+  decidir se `max_iter`, tolerância ou escalonamento devem mudar. Não alterar
+  hiperparâmetros do produto sem revalidar resultados e registrar a mudança.
 - **Qualidade da variável-alvo:** sinalizar repetição de produtividade PAM/IBGE
   e sua influência na avaliação. Não tratar R² ou RMSE como prova de utilidade
   agronômica isoladamente.

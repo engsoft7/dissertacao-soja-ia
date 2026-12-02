@@ -4,6 +4,13 @@
 
 Plataforma de pesquisa e apoio à decisão para a cultura da soja, desenvolvida no contexto do Mestrado Profissional em Computação Aplicada (PPCA/UFPA). Integra dados agrícolas, sensoriamento remoto e variáveis meteorológicas para estudar e estimar a produtividade municipal.
 
+<p align="left">
+  <a href="https://agro.engsoft7.com.br/"><img alt="Painel web" src="https://img.shields.io/badge/Painel-Web-238B57?style=for-the-badge&logo=react&logoColor=white"></a>
+  <a href="https://api.engsoft7.com.br/docs"><img alt="API FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white"></a>
+  <a href="https://play.google.com/store/apps/details?id=com.agrointeligencia.app&hl=pt"><img alt="Android-Google Play" src="https://img.shields.io/badge/Android-Google_Play-34A853?style=for-the-badge&logo=googleplay&logoColor=white"></a>
+  <a href="https://doi.org/10.5281/zenodo.21285918"><img alt="DOI" src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21285918-2563EB?style=for-the-badge&logo=doi&logoColor=white"></a>
+</p>
+
 ## Produtos
 
 | Produto | Tecnologia | Acesso |

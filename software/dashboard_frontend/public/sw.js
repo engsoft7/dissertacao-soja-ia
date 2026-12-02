@@ -1,4 +1,4 @@
-const CACHE = "agrointeligencia-shell-v2";
+const CACHE = "agrointeligencia-shell-v3";
 const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg"];
 
 self.addEventListener("install", (event) => {

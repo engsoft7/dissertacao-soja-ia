@@ -19,6 +19,10 @@ updates:
       # A versão 1.9 altera os resultados do Random Forest usados na dissertação.
       - dependency-name: "scikit-learn"
         versions: [">=1.9"]
+      # AnyIO 4.14.2 foi validado após a correção dos três alertas; versões
+      # posteriores precisam passar por teste específico do Streamlit Cloud.
+      - dependency-name: "anyio"
+        versions: [">4.14.2"]
     groups:
       python-minor-patch:
         patterns:

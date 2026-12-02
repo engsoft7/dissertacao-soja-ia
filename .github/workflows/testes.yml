@@ -98,7 +98,7 @@ jobs:
         run: python -m pip install 'pytest>=8,<9' -r software/api_backend/requirements.txt -r software/dashboard_web/requirements.txt
 
       - name: Verifica invalidação do cache quando o modelo muda
-        run: python -m pytest software/api_backend/test_estados.py -k test_cache_do_estado -q
+        run: python -m pytest software/api_backend/test_estados.py -k "test_cache_do_estado or test_ping_suporta_get_e_head" -q
   diagnostico-mlp:
     runs-on: ubuntu-latest
     timeout-minutes: 30

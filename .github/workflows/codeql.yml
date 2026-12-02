@@ -64,6 +64,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # O runner ubuntu-latest pode disponibilizar Python 3.14 sem o caminho
+      # dynload esperado pelo extrator. Fixamos a versão suportada pelo projeto.
+      - name: Prepara Python para a extração do CodeQL
+        if: matrix.linguagem == 'python'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
       - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.linguagem }}

@@ -12,7 +12,7 @@ requests>=2.31
 # painel (software/dashboard_web/), também usado no deploy do Streamlit Community Cloud:
 streamlit>=1.49
 altair>=5.0,<7
-folium>=0.16
+folium>=1.0.0
 streamlit-folium>=0.20
 # anyio FIXADO: o bump 4.14.1->4.14.2 (trazido pela instalação do folium)
 # coincidiu com o Segmentation fault no Streamlit Cloud. O folium não depende de

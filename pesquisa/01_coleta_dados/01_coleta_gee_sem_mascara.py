@@ -11,7 +11,9 @@
 
 # ------------------------------------------------------------------ CÉLULA 1
 # Instalação e autenticação
-!pip install earthengine-api sidrapy pandas -q
+# Mantém o arquivo Python válido fora do notebook; no Colab instala no ambiente atual.
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "earthengine-api", "sidrapy", "pandas"], check=True)
 
 import ee, pandas as pd, sidrapy, time
 

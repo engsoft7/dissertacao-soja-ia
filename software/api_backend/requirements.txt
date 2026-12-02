@@ -1,5 +1,5 @@
 fastapi>=0.165.0
-uvicorn>=0.23.0
+uvicorn>=0.55.0
 pandas
 # Mesmo limite dos demais requirements: a partir da 1.9 o Random Forest muda
 # de resultado com a mesma semente, e o modelo servido pela API é Random Forest.

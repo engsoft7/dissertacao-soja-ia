@@ -12,7 +12,7 @@ import model as M
 # memória o model.py de antes: o painel caiu com KeyError em 07/11/2026,
 # quando o app.py novo pediu um campo que o model.py velho não devolvia.
 # Sem a marca da versão atual, o módulo é recarregado.
-if getattr(M, "VERSAO_DO_MODULO", 0) < 3:
+if getattr(M, "VERSAO_DO_MODULO", 0) < 4:
     M = importlib.reload(M)
 import json
 import math

@@ -109,6 +109,11 @@ updates:
       # A linha 1.x do Lucide é uma mudança principal; manter 0.x até revisão.
       - dependency-name: "lucide-react"
         versions: [">=1"]
+      # TypeScript 6+ e plugin-react 5+ exigem migração coordenada do Vite.
+      - dependency-name: "typescript"
+        versions: [">=6"]
+      - dependency-name: "@vitejs/plugin-react"
+        versions: [">=5"]
     groups:
       frontend-minor-patch:
         patterns:

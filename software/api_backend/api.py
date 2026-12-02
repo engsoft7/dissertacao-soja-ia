@@ -729,7 +729,9 @@ def _generate_map_html_cached(municipio: str, theme: str, uf: str = "PA", lang: 
         rios = json.loads(rios_path.read_text(encoding="utf-8")) if rios_path and rios_path.exists() else None
         pts_coords = pd.read_csv(mun_path)
     except Exception as erro:
-        return HTMLResponse(f"Erro ao carregar dados geográficos: {str(erro)}", status_code=500)
+        # Detalhes internos ficam apenas no log; não expor caminhos ou dados ao cliente.
+        print(f"[mapa] Falha ao carregar dados geográficos ({type(erro).__name__})", flush=True)
+        return HTMLResponse("Não foi possível carregar os dados geográficos.", status_code=500)
     
     last_year = int(ce.df["ano"].max())
     recente = ce.df[ce.df["ano"] >= last_year - 4]

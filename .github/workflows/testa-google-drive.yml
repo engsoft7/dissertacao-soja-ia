@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: google-drive-entrega-seletiva
+  group: google-drive-entrega-seletiva-v2
   cancel-in-progress: false
 
 jobs:

@@ -26,6 +26,9 @@ updates:
       # Pandas 3.1 ultrapassa a faixa validada nos experimentos e scripts.
       - dependency-name: "pandas"
         versions: [">=3.1"]
+      # Folium 1.x altera a API do mapa; validar painel antes da migração.
+      - dependency-name: "folium"
+        versions: [">=1"]
     groups:
       python-minor-patch:
         patterns:
@@ -67,6 +70,8 @@ updates:
       # Plotly 6+ requer validação das APIs usadas pelo painel Streamlit.
       - dependency-name: "plotly"
         versions: [">=6"]
+      - dependency-name: "folium"
+        versions: [">=1"]
     groups:
       streamlit-minor-patch:
         patterns:

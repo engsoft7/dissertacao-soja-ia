@@ -126,11 +126,14 @@ class EstadoCarregado:
 # sedes com que foi feito (assinatura); com qualquer um diferente, ou sem o
 # arquivo, treina como antes.
 CACHE_ESTADOS = Path(__file__).resolve().parent / "cache"
-CACHE_VERSAO = 1
+CACHE_VERSAO = 2
 
 
 def _assinatura_do_estado(e: "estados.Estado") -> str:
-    h = hashlib.sha256(f"{CACHE_VERSAO}|{sklearn.__version__}|{pd.__version__}".encode())
+    assinatura_modelo = json.dumps(M.assinatura_do_modelo(), sort_keys=True, ensure_ascii=False)
+    h = hashlib.sha256(
+        f"{CACHE_VERSAO}|{sklearn.__version__}|{pd.__version__}|{assinatura_modelo}".encode()
+    )
     for arquivo in (e.base, e.pam, e.municipios):
         if arquivo.exists():
             h.update(arquivo.read_bytes())

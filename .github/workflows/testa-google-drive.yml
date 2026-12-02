@@ -1,4 +1,4 @@
-name: Acessar arquivos do Google Drive (somente leitura)
+name: Acessar e preparar pasta de entrega no Google Drive
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: google-drive-readonly
+  group: google-drive-entrega
   cancel-in-progress: false
 
 jobs:
@@ -53,9 +53,36 @@ jobs:
           try:
               info = json.loads(raw)
               creds = service_account.Credentials.from_service_account_info(
-                  info, scopes=["https://www.googleapis.com/auth/drive.readonly"]
+                  info, scopes=["https://www.googleapis.com/auth/drive"]
               )
               drive = build("drive", "v3", credentials=creds, cache_discovery=False)
+
+              # Criar/reutilizar pasta de entrega sem alterar arquivos existentes.
+              folder_name = "VERSOES_ATUALIZADAS"
+              escaped_name = folder_name.replace("'", "\\'")
+              existing = drive.files().list(
+                  q=f"name = '{escaped_name}' and '{folder_id}' in parents and "
+                    "mimeType = 'application/vnd.google-apps.folder' and trashed = false",
+                  pageSize=100,
+                  fields="files(id,name)",
+                  supportsAllDrives=True,
+                  includeItemsFromAllDrives=True,
+              ).execute().get("files", [])
+              if existing:
+                  upload_folder_id = existing[0]["id"]
+                  print(f"Pasta de entrega já existe: {folder_name}")
+              else:
+                  created = drive.files().create(
+                      body={
+                          "name": folder_name,
+                          "mimeType": "application/vnd.google-apps.folder",
+                          "parents": [folder_id],
+                      },
+                      fields="id,name",
+                      supportsAllDrives=True,
+              ).execute()
+                  upload_folder_id = created["id"]
+                  print(f"Pasta de entrega criada: {folder_name} (ID registrado no log do Actions)")
               out = Path("drive-export")
               out.mkdir(exist_ok=True)
 

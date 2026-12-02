@@ -21,6 +21,7 @@ import os
 import re
 import sys
 import time
+from urllib.parse import urlsplit
 
 import requests
 
@@ -137,7 +138,11 @@ def candidatos(doi, w):
     urls.append(f"https://doi.org/{doi}")
     if doi.startswith("10.3390/"):
         for u in list(urls):
-            if "mdpi.com" in u and not u.endswith("/htm"):
+            try:
+                host = (urlsplit(u).hostname or "").lower()
+            except ValueError:
+                continue
+            if (host == "mdpi.com" or host.endswith(".mdpi.com")) and not urlsplit(u).path.endswith("/htm"):
                 urls.append(u.rstrip("/").removesuffix("/pdf") + "/htm")
     if doi.startswith("10.1007/"):
         urls.append(f"https://link.springer.com/content/pdf/{doi}.pdf")

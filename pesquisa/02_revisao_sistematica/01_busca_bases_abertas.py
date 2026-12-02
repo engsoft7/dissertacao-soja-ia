@@ -5,7 +5,9 @@
 #  Rode no Google Colab.
 # ==========================================================================
 
-!pip install requests pandas -q
+# Instala dependências no ambiente atual (compatível com Colab e Python comum).
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "requests", "pandas"], check=True)
 
 import requests, pandas as pd, time, re, unicodedata, json
 from urllib.parse import quote

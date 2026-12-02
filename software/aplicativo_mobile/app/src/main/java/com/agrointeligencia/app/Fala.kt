@@ -50,7 +50,7 @@ class Leitor(context: Context) : TextToSpeech.OnInitListener {
         }
         val idioma = tts.setLanguage(Locale.getDefault())
         if (idioma == TextToSpeech.LANG_MISSING_DATA || idioma == TextToSpeech.LANG_NOT_SUPPORTED) {
-            tts.setLanguage(Locale("pt", "BR"))
+            tts.setLanguage(Locale.forLanguageTag("pt-BR"))
         }
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) { falando = true }

@@ -1,7 +1,10 @@
-name: Testa conexão com Google Drive
+name: Acessar arquivos do Google Drive (somente leitura)
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/testa-google-drive.yml"
 
 permissions:
   contents: read
@@ -11,10 +14,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  testa-acesso:
-    name: Verificar acesso somente leitura
+  baixar-arquivos:
+    name: Baixar arquivos da pasta autorizada
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Configurar Python
         uses: actions/setup-python@v5
@@ -24,58 +27,111 @@ jobs:
       - name: Instalar cliente da API
         run: python -m pip install --disable-pip-version-check google-api-python-client google-auth
 
-      - name: Listar arquivos da pasta autorizada
+      - name: Baixar arquivos do Google Drive
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
         run: |
           python - <<'PY'
+          import io
           import json
           import os
+          import re
           import sys
+          from pathlib import Path
 
           from google.oauth2 import service_account
           from googleapiclient.discovery import build
+          from googleapiclient.http import MediaIoBaseDownload
 
-          raw_credentials = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+          raw = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
           folder_id = os.environ.get("GOOGLE_DRIVE_FOLDER_ID", "").strip()
-
-          if not raw_credentials or not folder_id:
-              print(
-                  "::error::Configure os secrets GOOGLE_SERVICE_ACCOUNT_JSON e "
-                  "GOOGLE_DRIVE_FOLDER_ID neste repositório."
-              )
+          if not raw or not folder_id:
+              print("::error::Secrets do Google Drive ausentes.")
               sys.exit(1)
 
           try:
-              info = json.loads(raw_credentials)
-              credentials = service_account.Credentials.from_service_account_info(
-                  info,
-                  scopes=["https://www.googleapis.com/auth/drive.readonly"],
+              info = json.loads(raw)
+              creds = service_account.Credentials.from_service_account_info(
+                  info, scopes=["https://www.googleapis.com/auth/drive.readonly"]
               )
-              drive = build("drive", "v3", credentials=credentials, cache_discovery=False)
+              drive = build("drive", "v3", credentials=creds, cache_discovery=False)
+              out = Path("drive-export")
+              out.mkdir(exist_ok=True)
 
-              total = 0
-              page_token = None
-              while True:
-                  response = drive.files().list(
-                      q=f"'{folder_id}' in parents and trashed = false",
-                      pageSize=1000,
-                      pageToken=page_token,
-                      fields="nextPageToken, files(id)",
-                      supportsAllDrives=True,
-                      includeItemsFromAllDrives=True,
-                  ).execute()
-                  total += len(response.get("files", []))
-                  page_token = response.get("nextPageToken")
-                  if not page_token:
-                      break
+              def safe_name(name):
+                  name = re.sub(r'[\\/:*?"<>|\\x00-\\x1f]', "_", name).strip(" .")
+                  return name[:160] or "arquivo"
 
-              print("Conexão com Google Drive autenticada.")
-              print("Permissão validada: somente leitura.")
-              print(f"Quantidade de itens encontrados na pasta autorizada: {total}")
+              def list_children(parent):
+                  token = None
+                  while True:
+                      result = drive.files().list(
+                          q=f"'{parent}' in parents and trashed = false",
+                          pageSize=1000, pageToken=token,
+                          fields="nextPageToken,files(id,name,mimeType,size)",
+                          supportsAllDrives=True, includeItemsFromAllDrives=True,
+                      ).execute()
+                      yield from result.get("files", [])
+                      token = result.get("nextPageToken")
+                      if not token:
+                          break
+
+              def download_file(file_id, name, mime, target_dir):
+                  if mime == "application/vnd.google-apps.folder":
+                      child_dir = target_dir / safe_name(name)
+                      child_dir.mkdir(exist_ok=True)
+                      for child in list_children(file_id):
+                          download_file(child["id"], child["name"], child["mimeType"], child_dir)
+                      return
+                  if mime == "application/vnd.google-apps.shortcut":
+                      print(f"Atalho ignorado: {safe_name(name)}")
+                      return
+
+                  export_types = {
+                      "application/vnd.google-apps.document": ("application/pdf", ".pdf"),
+                      "application/vnd.google-apps.presentation": ("application/pdf", ".pdf"),
+                      "application/vnd.google-apps.spreadsheet": ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx"),
+                  }
+                  if mime in export_types:
+                      export_mime, extension = export_types[mime]
+                      request = drive.files().export_media(fileId=file_id, mimeType=export_mime)
+                      filename = safe_name(name) + extension
+                  else:
+                      request = drive.files().get_media(fileId=file_id, supportsAllDrives=True)
+                      suffix = Path(name).suffix
+                      filename = safe_name(name) if suffix else safe_name(name) + ".bin"
+
+                  destination = target_dir / filename
+                  buffer = io.BytesIO()
+                  downloader = MediaIoBaseDownload(buffer, request)
+                  done = False
+                  while not done:
+                      _, done = downloader.next_chunk()
+                  destination.write_bytes(buffer.getvalue())
+                  print(f"Arquivo baixado: {destination.relative_to(out)} ({destination.stat().st_size} bytes)")
+
+              files = list(list_children(folder_id))
+              if not files:
+                  print("::error::A pasta configurada não contém arquivos acessíveis.")
+                  sys.exit(1)
+              for item in files:
+                  download_file(item["id"], item["name"], item["mimeType"], out)
+
+              count = sum(1 for p in out.rglob("*") if p.is_file())
+              if count == 0:
+                  print("::error::Nenhum arquivo foi baixado.")
+                  sys.exit(1)
+              print(f"Total de arquivos preparados para análise: {count}")
           except Exception as exc:
-              # Não imprimir credenciais, tokens ou conteúdo de arquivos nos logs.
-              print(f"::error::Falha ao acessar o Google Drive ({type(exc).__name__}).")
+              print(f"::error::Falha no acesso ao Drive ({type(exc).__name__}): {exc}")
               sys.exit(1)
           PY
+
+      - name: Disponibilizar arquivos para análise
+        uses: actions/upload-artifact@v4
+        with:
+          name: arquivos-google-drive
+          path: drive-export/
+          if-no-files-found: error
+          retention-days: 7

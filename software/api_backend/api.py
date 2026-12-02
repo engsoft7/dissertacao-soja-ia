@@ -373,6 +373,7 @@ def _estado_carregado(uf: str | None) -> "EstadoCarregado":
 # Startup phase handled via lifespan manager in app definition
 
 @app.get("/api/ping")
+@app.head("/api/ping", include_in_schema=False)
 def ping():
     """Lightweight health/warm-up endpoint for mobile app cold-start."""
     return {"status": "ok", "model_loaded": AppState.df is not None}

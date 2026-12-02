@@ -407,6 +407,16 @@ def _atribuicao(modulo: ast.Module, nome: str):
     raise AssertionError(f"{nome} não está declarado em model.py")
 
 
+def test_app_recarrega_a_versao_atual_do_modelo():
+    """O Streamlit Cloud não pode manter em memória um model.py anterior."""
+    modulo = ast.parse((RAIZ / "software" / "dashboard_web" / "model.py")
+                       .read_text(encoding="utf-8"))
+    versao = _atribuicao(modulo, "VERSAO_DO_MODULO")
+    codigo_app = APP.read_text(encoding="utf-8")
+    guarda = f'if getattr(M, "VERSAO_DO_MODULO", 0) < {versao}:'
+    assert guarda in codigo_app, (
+        f"app.py precisa recarregar model.py quando a versão for menor que {versao}.")
+
 def test_metricas_publicadas_pertencem_ao_modelo_que_o_painel_roda():
     """Reprova se as métricas do topo forem de outro modelo.
 

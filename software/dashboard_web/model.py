@@ -32,7 +32,7 @@ from sklearn.preprocessing import StandardScaler
 
 # Sobe quando o painel passa a depender de algo novo deste módulo: o app.py
 # recarrega o módulo se a versão em memória for mais velha (Streamlit Cloud).
-VERSAO_DO_MODULO = 3  # 3: associacao_climatica e Estimador.cenario (estados)
+VERSAO_DO_MODULO = 4  # 4: max_iter ampliado após diagnóstico de convergência nos estados
 
 FEATURES = [
     "NDVI_mean", "NDVI_max", "EVI_mean", "EVI_max",
@@ -78,7 +78,7 @@ def _baseline(df_treino: pd.DataFrame, municipios: pd.Series, anos: pd.Series) -
 # um nome e cinco números sairia caro em todo push.
 REGRESSOR = "MLPRegressor"
 HIPERPARAMETROS = {"hidden_layer_sizes": (64, 32), "alpha": 0.01,
-                   "max_iter": 800, "early_stopping": True, "random_state": 42}
+                   "max_iter": 1600, "early_stopping": True, "random_state": 42}
 
 
 def _regressor() -> MLPRegressor:

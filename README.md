@@ -4,13 +4,6 @@
 
 Plataforma de pesquisa e apoio à decisão para a cultura da soja, desenvolvida no contexto do Mestrado Profissional em Computação Aplicada (PPCA/UFPA). Integra dados agrícolas, sensoriamento remoto e variáveis meteorológicas para estudar e estimar a produtividade municipal.
 
-<p align="left">
-  <a href="https://agro.engsoft7.com.br/"><img alt="Painel web" src="https://img.shields.io/badge/Painel-Web-238B57?style=for-the-badge&logo=react&logoColor=white"></a>
-  <a href="https://api.engsoft7.com.br/docs"><img alt="API FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white"></a>
-  <a href="https://play.google.com/store/apps/details?id=com.agrointeligencia.app&hl=pt"><img alt="Google Play" src="https://img.shields.io/badge/Android-Google_Play-34A853?style=for-the-badge&logo=googleplay&logoColor=white"></a>
-  <a href="https://doi.org/10.5281/zenodo.21285918"><img alt="DOI" src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21285918-2563EB?style=for-the-badge&logo=doi&logoColor=white"></a>
-</p>
-
 ## Produtos
 
 | Produto | Tecnologia | Acesso |
@@ -127,13 +120,12 @@ Abra `software/aplicativo_mobile/` no Android Studio. Os workflows também compi
 
 ## Qualidade, publicação e segurança
 
-- Os workflows em [GitHub Actions](https://github.com/engsoft7/agrointeligencia/actions) executam testes, análise estática e rotinas de atualização.
-- O CodeQL analisa Python, GitHub Actions e Kotlin/Android; consulte os alertas na aba **Security**.
+- [GitHub Actions](https://github.com/engsoft7/agrointeligencia/actions) executa testes, análise estática e rotinas de atualização; o [CodeQL](https://github.com/engsoft7/agrointeligencia/security/code-scanning) analisa Python, GitHub Actions e Kotlin/Android.
 - Não publique tokens, chaves de assinatura, credenciais ou arquivos de ambiente.
-- Para comunicar vulnerabilidades de forma responsável, siga [SECURITY.md](SECURITY.md).
+- Para comunicar vulnerabilidades, siga [SECURITY.md](SECURITY.md).
 - Consulte a [política de privacidade do aplicativo](https://engsoft7.com.br/agrointeligencia/politica-de-privacidade/).
 
-Um workflow aprovado não substitui a validação funcional do serviço publicado. Após alterações, confira os testes, o deploy e os dados exibidos em produção.
+Após alterações, confira os resultados dos testes e o deploy; workflows aprovados, isoladamente, não garantem o funcionamento correto em produção.
 
 ## Citação e licença
 
@@ -143,4 +135,4 @@ O código é distribuído sob a licença [MIT](LICENSE). Dados, modelos, bibliot
 
 ---
 
-Desenvolvido por **Engsoft7** · [Site institucional](https://engsoft7.com.br/) · [Repositório](https://github.com/engsoft7/agrointeligencia)
+Desenvolvido por **Engsoft7** · [Site institucional](https://engsoft7.com.br/)

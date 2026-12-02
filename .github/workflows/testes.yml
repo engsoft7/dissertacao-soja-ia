@@ -78,3 +78,21 @@ jobs:
           name: relatorio-testes-android
           path: software/aplicativo_mobile/app/build/reports/tests/
           if-no-files-found: ignore
+
+  diagnostico-mlp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: software/api_backend/requirements.txt
+
+      - name: Instala dependências do modelo
+        run: python -m pip install -r software/api_backend/requirements.txt
+
+      - name: Compara convergência e métricas nos estados
+        run: python software/api_backend/diagnostico_convergencia.py

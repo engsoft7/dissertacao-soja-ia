@@ -29,6 +29,9 @@ updates:
       # NumPy 2.5+ exige Python 3.12; produção/CI seguem em Python 3.11.
       - dependency-name: "numpy"
         versions: [">=2.5"]
+      # A versão 4 do XGBoost exige nova validação dos resultados científicos.
+      - dependency-name: "xgboost"
+        versions: [">=4"]
     groups:
       python-minor-patch:
         patterns:

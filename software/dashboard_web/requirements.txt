@@ -6,7 +6,7 @@
 streamlit>=1.51,<2
 altair>=5.0,<7
 pandas>=2.0,<3.1
-numpy>=1.24,<2.6
+numpy>=2.5.5,<2.6
 # Mesmo limite do requirements.txt da raiz: a partir da 1.9 o Random Forest
 # muda de resultado com a mesma semente. O modelo do produto é o MLP desde a
 # v2.4.1, mas as análises da dissertação ainda reproduzem o Random Forest.

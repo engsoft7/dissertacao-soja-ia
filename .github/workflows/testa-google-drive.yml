@@ -136,7 +136,10 @@ jobs:
               print(f"Exportado: {filename} ({destination.stat().st_size} bytes)")
 
           def process(item, target_dir):
-              export_or_download(item["id"], item["name"], item["mimeType"], target_dir)
+              try:
+                  export_or_download(item["id"], item["name"], item["mimeType"], target_dir)
+              except Exception as exc:
+                  print(f"Arquivo não exportável ignorado ({item.get('name')}): {type(exc).__name__}: {exc}")
 
           roots = list(list_children(folder_id))
           if not roots:

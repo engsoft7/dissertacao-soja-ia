@@ -43,6 +43,9 @@ Release, a da API em [`api.engsoft7.com.br`](https://api.engsoft7.com.br) e a do
   Kotlin/Android em cada pull request, num push na `main` e toda semana. A
   análise Android compila o módulo `software/aplicativo_mobile` para extrair o
   código Kotlin. Os alertas ficam em **Security → Code scanning**.
-- **Actions em dia.** O Dependabot (`.github/dependabot.yml`) abre, uma vez
-  por mês, um pull request com as versões novas das actions dos workflows.
-  O pull request roda os testes e o CodeQL, e o merge é manual.
+- **Dependências monitoradas.** O Dependabot (`.github/dependabot.yml`)
+  verifica semanalmente as GitHub Actions, bibliotecas Python da API e do
+  Streamlit, dependências npm do painel React e dependências Gradle do Android.
+  Atualizações menores e de correção são agrupadas por ecossistema; atualizações
+  principais continuam em pull requests separados. Cada pull request passa
+  pelos testes e pelo CodeQL antes do merge manual.

@@ -1440,13 +1440,13 @@ if tela_atual == "📍 Inteligência Territorial":
     fase = fase_enso(int(ano_alvo))
     if fase == "El Niño":
         cor_faixa, texto_fase = "#d97706", (
-            "safra classificada como <b>El Niño</b> pelo Oceanic Niño Index (NOAA). " +
+            "safra classificada como **El Niño** pelo Oceanic Niño Index (NOAA). " +
             ("No histórico do Pará (2001-2024), safras de El Niño ficaram em média "
              "acima da tendência; as maiores quebras vieram em safras de La Niña." if UF == "PA" else
              "A projeção abaixo considera o clima observado, não a fase em si."))
     elif fase == "La Niña":
         cor_faixa, texto_fase = "#2563eb", (
-            "safra classificada como <b>La Niña</b> pelo Oceanic Niño Index (NOAA). " +
+            "safra classificada como **La Niña** pelo Oceanic Niño Index (NOAA). " +
             ("No histórico do Pará (2001-2024), quatro das cinco piores safras foram de "
              "La Niña. " if UF == "PA" else "") +
             "A projeção abaixo considera o clima observado, não a fase em si.")

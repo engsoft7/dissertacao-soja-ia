@@ -92,7 +92,14 @@ python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 pip install -r software/api_backend/requirements.txt
+
+# Somente para executar os experimentos de pesquisa que usam XGBoost:
+pip install -r requirements-pesquisa.txt
 ```
+
+O XGBoost fica separado das dependências da API: a versão 3.3+ reproduz os
+resultados publicados, mas exige Python 3.12; a API de produção permanece em
+Python 3.11 e não depende desse pacote.
 
 Iniciar a API:
 

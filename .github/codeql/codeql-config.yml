@@ -1,0 +1,8 @@
+# Gradle Kotlin DSL scripts are configuration files, not application Kotlin
+# sources. CodeQL's Kotlin extractor cannot compile them as part of the app;
+# their dependency declarations are monitored by Dependabot.
+name: "AgroInteligência CodeQL"
+paths-ignore:
+  - "software/aplicativo_mobile/app/build.gradle.kts"
+  - "software/aplicativo_mobile/build.gradle.kts"
+  - "software/aplicativo_mobile/settings.gradle.kts"

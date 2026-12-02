@@ -8,12 +8,12 @@ scikit-learn>=1.3,<1.9
 xgboost>=2.0
 matplotlib>=3.11.2
 openpyxl>=3.1
-requests>=2.31
+requests>=2.34.2
 # painel (software/dashboard_web/), também usado no deploy do Streamlit Community Cloud:
-streamlit>=1.49
-altair>=5.0,<7
+streamlit>=1.67.0
+altair>=6.3.0,<7
 folium>=0.16
-streamlit-folium>=0.20
+streamlit-folium>=0.28.1
 # anyio FIXADO: o bump 4.14.1->4.14.2 (trazido pela instalação do folium)
 # coincidiu com o Segmentation fault no Streamlit Cloud. O folium não depende de
 # anyio, então este pin mantém o mapa interativo sem reintroduzir o crash.

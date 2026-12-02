@@ -1,0 +1,28 @@
+name: Diagnóstico MLP
+
+on:
+  pull_request:
+    paths:
+      - "software/api_backend/**"
+      - "software/dashboard_web/model.py"
+      - ".github/workflows/diagnostico-mlp.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: software/api_backend/requirements.txt
+      - name: Instala dependências do modelo
+        run: python -m pip install -r software/api_backend/requirements.txt
+      - name: Compara convergência e métricas em todos os estados
+        run: python software/api_backend/diagnostico_convergencia.py

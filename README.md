@@ -117,7 +117,7 @@ Abra `software/aplicativo_mobile/` no Android Studio. Os workflows também compi
 ## Qualidade, publicação e segurança
 
 - Os workflows em [GitHub Actions](https://github.com/engsoft7/agrointeligencia/actions) executam testes, análise estática e rotinas de atualização.
-- O CodeQL analisa o código Python e os workflows; consulte os alertas na aba **Security**.
+- O CodeQL analisa Python, GitHub Actions e Kotlin/Android; consulte os alertas na aba **Security**.
 - Não publique tokens, chaves de assinatura, credenciais ou arquivos de ambiente.
 - Para comunicar vulnerabilidades de forma responsável, siga [SECURITY.md](SECURITY.md).
 - Consulte a [política de privacidade do aplicativo](https://engsoft7.com.br/agrointeligencia/politica-de-privacidade/).

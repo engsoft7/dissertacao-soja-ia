@@ -17,7 +17,7 @@ st-theme>=1.2.3
 # AnyIO 4.14.2 corrige os três avisos de segurança detectados pelo Dependabot
 # (TLS/IDNA, extra_groups e bloqueio de process-pool por stderr). O pin mantém
 # a resolução previsível; validar o deploy do Streamlit após a atualização.
-anyio==4.14.2
+anyio==4.16.0
 # 'requests' é dependência transitiva do streamlit, mas o painel importa
 # software/api_backend/financas.py, que usa requests diretamente. Declarado
 # aqui para o painel não depender do que o streamlit resolve por baixo.

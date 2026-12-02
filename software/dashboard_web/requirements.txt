@@ -5,7 +5,7 @@
 # o use_container_width obsoleto; o teto evita que um major novo entre sozinho.
 streamlit>=1.51,<2
 altair>=5.0,<7
-pandas>=2.0,<3.1
+pandas>=3.0.6,<3.1
 numpy>=1.24,<2.6
 # Mesmo limite do requirements.txt da raiz: a partir da 1.9 o Random Forest
 # muda de resultado com a mesma semente. O modelo do produto é o MLP desde a

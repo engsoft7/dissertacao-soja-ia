@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: google-drive-entrega
+  group: google-drive-entrega-seletiva
   cancel-in-progress: false
 
 jobs:
@@ -38,6 +38,7 @@ jobs:
           import os
           import re
           import sys
+          import unicodedata
           from pathlib import Path
           from google.oauth2 import service_account
           from googleapiclient.discovery import build
@@ -69,6 +70,16 @@ jobs:
 
           out = Path("drive-export")
           out.mkdir(exist_ok=True)
+          visited_folders = set()
+          wanted = ("dissertacaomls", "anexo01produtotecnicomls")
+
+          def normalizar(texto):
+              texto = unicodedata.normalize("NFKD", texto).casefold()
+              return "".join(ch for ch in texto if ch.isalnum())
+
+          def eh_alvo(nome):
+              n = normalizar(nome)
+              return any(chave in n for chave in wanted)
 
           def safe_name(name):
               name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", name).strip(" .")
@@ -88,6 +99,10 @@ jobs:
 
           def export_or_download(file_id, name, mime, target_dir):
               if mime == "application/vnd.google-apps.folder":
+                  if file_id in visited_folders:
+                      print(f"Pasta repetida ignorada: {name}")
+                      return
+                  visited_folders.add(file_id)
                   child_dir = target_dir / safe_name(name)
                   child_dir.mkdir(exist_ok=True)
                   for child in list_children(file_id):
@@ -137,7 +152,28 @@ jobs:
 
           def process(item, target_dir):
               try:
-                  export_or_download(item["id"], item["name"], item["mimeType"], target_dir)
+                  mime = item["mimeType"]
+                  if mime == "application/vnd.google-apps.folder":
+                      export_or_download(item["id"], item["name"], mime, target_dir)
+                      return
+                  if mime == "application/vnd.google-apps.shortcut":
+                      details = drive.files().get(fileId=item["id"],
+                          fields="id,name,mimeType,shortcutDetails",
+                          supportsAllDrives=True).execute().get("shortcutDetails", {})
+                      target_id = details.get("targetId")
+                      if not target_id:
+                          return
+                      target = drive.files().get(fileId=target_id,
+                          fields="id,name,mimeType,size",
+                          supportsAllDrives=True).execute()
+                      if eh_alvo(item["name"]) or eh_alvo(target.get("name", "")) or target["mimeType"] == "application/vnd.google-apps.folder":
+                          export_or_download(target_id, target.get("name") or item["name"],
+                              target["mimeType"], target_dir)
+                      return
+                  if eh_alvo(item["name"]):
+                      export_or_download(item["id"], item["name"], mime, target_dir)
+                  else:
+                      print(f"Fora do escopo desta revisão: {item['name']}")
               except Exception as exc:
                   print(f"Arquivo não exportável ignorado ({item.get('name')}): {type(exc).__name__}: {exc}")
 

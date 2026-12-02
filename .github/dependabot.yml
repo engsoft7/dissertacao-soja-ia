@@ -1,23 +1,72 @@
-# Atualização das actions usadas nos workflows, pelo Dependabot.
-#
-# Uma vez por mês, o Dependabot confere se saiu versão nova de alguma action
-# de .github/workflows (actions/checkout, actions/setup-python etc.) e abre um
-# único pull request com todas elas. O pull request roda os testes e o CodeQL;
-# o merge continua manual.
-#
-# Num push feito pelo Dependabot, o GitHub não entrega os segredos e deixa o
-# token só com leitura. Por isso, os workflows que rodam em push para qualquer
-# branch ignoram as branches dependabot/**: sem essa exceção, o envio à Google
-# Play, as capturas de tela e as coletas falhariam no pull request sem motivo.
-# A conferência do painel (confere-painel.yml) é a exceção: não usa segredos e
-# testa o painel no navegador com as dependências novas.
+# Atualizações automáticas de dependências. As faixas de versão definidas
+# nos requirements e no catálogo Gradle continuam valendo; o CI valida cada PR.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "monthly"
+      interval: "weekly"
     groups:
       actions:
         patterns:
           - "*"
+
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      python-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "pip"
+    directory: "/software/api_backend"
+    schedule:
+      interval: "weekly"
+    groups:
+      api-python-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "pip"
+    directory: "/software/dashboard_web"
+    schedule:
+      interval: "weekly"
+    groups:
+      streamlit-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "npm"
+    directory: "/software/dashboard_frontend"
+    schedule:
+      interval: "weekly"
+    groups:
+      frontend-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "gradle"
+    directory: "/software/aplicativo_mobile"
+    schedule:
+      interval: "weekly"
+    groups:
+      android-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"

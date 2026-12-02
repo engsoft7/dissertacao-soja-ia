@@ -53,6 +53,11 @@ def main() -> int:
         por_estado.setdefault(item["uf"], {})[item["max_iter"]] = item
 
     print("\nResumo comparativo:")
+    if set(por_estado) != {"PA", "MT", "MA", "TO", "RO"}:
+        print(f"Conjunto de estados inesperado: {sorted(por_estado)}", flush=True)
+        return 1
+
+    avisos_restantes = []
     for uf, versoes in por_estado.items():
         base, candidato = versoes[800], versoes[1600]
         rmse_base = base["metricas"]["rmse"]
@@ -67,6 +72,12 @@ def main() -> int:
             f'1600={candidato["metricas"]["r2"]:.5f}',
             flush=True,
         )
+        if candidato["avisos_convergencia"]:
+            avisos_restantes.append(uf)
+
+    if avisos_restantes:
+        print(f"Convergência não resolvida em: {', '.join(avisos_restantes)}", flush=True)
+        return 1
     return 0
 
 

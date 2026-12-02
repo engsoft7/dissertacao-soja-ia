@@ -26,6 +26,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Kotlin/Android é compilado durante a extração do CodeQL. O workflow
+  # Testes também compila e executa os testes unitários; aqui a finalidade é
+  # alimentar a análise semântica de segurança do Java/Kotlin.
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: java-kotlin
+          build-mode: manual
+
+      - name: Compila o aplicativo para extrair o Kotlin
+        working-directory: software/aplicativo_mobile
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:java-kotlin
+
   analisa:
     runs-on: ubuntu-latest
     timeout-minutes: 30

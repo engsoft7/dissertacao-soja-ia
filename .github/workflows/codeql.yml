@@ -1,13 +1,7 @@
-# Análise de segurança do código pelo CodeQL, do próprio GitHub: o Python
-# (API, painel, automação e pesquisa) e os workflows deste repositório (a
-# análise de "actions" procura injeção de texto de fora nos comandos,
-# permissões largas e ações de terceiros mal usadas). Roda em cada pull
-# request, num push na main e toda semana. Os alertas ficam em Security >
-# Code scanning; nenhum deles bloqueia o merge sozinho.
-#
-# O Kotlin do aplicativo fica de fora: a análise dele exige compilar o app
-# dentro do CodeQL. As regras de segurança do Android (manifesto, rede,
-# backup) estão conferidas no SECURITY.md e no relatório do teste premium.
+# Análise de segurança pelo CodeQL para as três áreas do repositório:
+# Python (API, painel, automação e pesquisa), GitHub Actions e Kotlin/Android.
+# O workflow roda em pull requests, pushes na main, semanalmente e sob demanda.
+# Os alertas encontrados são publicados em Security > Code scanning.
 name: CodeQL
 
 on:
@@ -26,9 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Kotlin/Android é compilado durante a extração do CodeQL. O workflow
-  # Testes também compila e executa os testes unitários; aqui a finalidade é
-  # alimentar a análise semântica de segurança do Java/Kotlin.
+  # Compila o app para que o CodeQL extraia e analise o código Java/Kotlin.
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45

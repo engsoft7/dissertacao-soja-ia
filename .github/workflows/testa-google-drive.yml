@@ -196,12 +196,12 @@ jobs:
 
           PY
 
-      - name: Revisar e enviar novas versões ao Drive
+      - name: Gerar versões revisadas sem depender do upload ao Drive
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
         run: |
-          python software/automacao_github/revisa_documentos_mestrado.py --input-dir drive-export --output-dir revisados --upload
+          python software/automacao_github/revisa_documentos_mestrado.py --input-dir drive-export --output-dir revisados
 
       - name: Disponibilizar originais exportados e versões revisadas
         uses: actions/upload-artifact@v4

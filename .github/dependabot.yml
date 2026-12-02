@@ -119,6 +119,10 @@ updates:
       # LiteRT 2.x precisa de revalidação do modelo e do runtime Android.
       - dependency-name: "com.google.ai.edge.litert:litert"
         versions: [">=2"]
+      # Compose 2026.11 exige Android API 37.1; o app ainda compila em 37.0.
+      # Atualizar após instalar/validar a extensão do SDK no CI.
+      - dependency-name: "androidx.compose:compose-bom"
+        versions: [">=2026.11.01"]
     groups:
       android-minor-patch:
         patterns:

@@ -23,4 +23,4 @@ anyio==4.14.2
 # aqui para o painel não depender do que o streamlit resolve por baixo.
 requests>=2.34.2,<3
 gitpython==3.2.1
-plotly>=5.0
+plotly>=5.24.1

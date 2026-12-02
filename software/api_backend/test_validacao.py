@@ -22,6 +22,7 @@ def test_usa_o_arquivo_quando_ele_descreve_a_base_carregada():
     assert m["r2"] == round(salvas["r2"], 3)
     assert m["r2_referencia"] == round(salvas["r2_baseline"], 3)
     assert m["rmse_kg_ha"] == round(salvas["rmse"], 1)
+    assert m["rrmse_pct"] == round(salvas["rrmse"], 1)
     assert m["registros"] == salvas["registros"]
 
 

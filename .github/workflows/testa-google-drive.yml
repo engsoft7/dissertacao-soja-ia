@@ -39,7 +39,6 @@ jobs:
           import re
           import sys
           from pathlib import Path
-
           from google.oauth2 import service_account
           from googleapiclient.discovery import build
           from googleapiclient.http import MediaIoBaseDownload
@@ -50,112 +49,108 @@ jobs:
               print("::error::Secrets do Google Drive ausentes.")
               sys.exit(1)
 
-          try:
-              info = json.loads(raw)
-              creds = service_account.Credentials.from_service_account_info(
-                  info, scopes=["https://www.googleapis.com/auth/drive"]
-              )
-              drive = build("drive", "v3", credentials=creds, cache_discovery=False)
+          creds = service_account.Credentials.from_service_account_info(
+              json.loads(raw), scopes=["https://www.googleapis.com/auth/drive"]
+          )
+          drive = build("drive", "v3", credentials=creds, cache_discovery=False)
+          folder_name = "VERSOES_ATUALIZADAS"
+          q = f"name = '{folder_name}' and '{folder_id}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
+          existing = drive.files().list(q=q, pageSize=100, fields="files(id,name)",
+              supportsAllDrives=True, includeItemsFromAllDrives=True).execute().get("files", [])
+          if existing:
+              upload_folder_id = existing[0]["id"]
+              print(f"Pasta de entrega localizada: {folder_name}")
+          else:
+              created = drive.files().create(body={"name": folder_name,
+                  "mimeType": "application/vnd.google-apps.folder", "parents": [folder_id]},
+                  fields="id,name", supportsAllDrives=True).execute()
+              upload_folder_id = created["id"]
+              print(f"Pasta de entrega criada: {folder_name}")
 
-              # Criar/reutilizar pasta de entrega sem alterar arquivos existentes.
-              folder_name = "VERSOES_ATUALIZADAS"
-              escaped_name = folder_name.replace("'", "\\'")
-              existing = drive.files().list(
-                  q=f"name = '{escaped_name}' and '{folder_id}' in parents and "
-                    "mimeType = 'application/vnd.google-apps.folder' and trashed = false",
-                  pageSize=100,
-                  fields="files(id,name)",
-                  supportsAllDrives=True,
-                  includeItemsFromAllDrives=True,
-              ).execute().get("files", [])
-              if existing:
-                  upload_folder_id = existing[0]["id"]
-                  print(f"Pasta de entrega já existe: {folder_name}")
+          out = Path("drive-export")
+          out.mkdir(exist_ok=True)
+
+          def safe_name(name):
+              name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", name).strip(" .")
+              return name[:180] or "arquivo"
+
+          def list_children(parent):
+              token = None
+              while True:
+                  result = drive.files().list(q=f"'{parent}' in parents and trashed = false",
+                      pageSize=1000, pageToken=token,
+                      fields="nextPageToken,files(id,name,mimeType,size,shortcutDetails(targetId,targetMimeType))",
+                      supportsAllDrives=True, includeItemsFromAllDrives=True).execute()
+                  yield from result.get("files", [])
+                  token = result.get("nextPageToken")
+                  if not token:
+                      break
+
+          def export_or_download(file_id, name, mime, target_dir):
+              if mime == "application/vnd.google-apps.folder":
+                  child_dir = target_dir / safe_name(name)
+                  child_dir.mkdir(exist_ok=True)
+                  for child in list_children(file_id):
+                      process(child, child_dir)
+                  return
+              if mime == "application/vnd.google-apps.shortcut":
+                  details = drive.files().get(fileId=file_id, fields="id,name,mimeType,shortcutDetails",
+                      supportsAllDrives=True).execute().get("shortcutDetails", {})
+                  target_id = details.get("targetId")
+                  if not target_id:
+                      print(f"Atalho sem destino acessível: {name}")
+                      return
+                  target = drive.files().get(fileId=target_id, fields="id,name,mimeType,size",
+                      supportsAllDrives=True).execute()
+                  print(f"Atalho resolvido: {name} -> {target.get('name')}")
+                  export_or_download(target_id, target.get("name") or name, target["mimeType"], target_dir)
+                  return
+
+              base = safe_name(name)
+              if mime == "application/vnd.google-apps.document":
+                  request = drive.files().export_media(fileId=file_id,
+                      mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+                  filename = base + ".docx"
+              elif mime == "application/vnd.google-apps.presentation":
+                  request = drive.files().export_media(fileId=file_id,
+                      mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation")
+                  filename = base + ".pptx"
+              elif mime == "application/vnd.google-apps.spreadsheet":
+                  request = drive.files().export_media(fileId=file_id,
+                      mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                  filename = base + ".xlsx"
+              elif mime.startswith("application/vnd.google-apps."):
+                  request = drive.files().export_media(fileId=file_id, mimeType="application/pdf")
+                  filename = base + ".pdf"
               else:
-                  created = drive.files().create(
-                      body={
-                          "name": folder_name,
-                          "mimeType": "application/vnd.google-apps.folder",
-                          "parents": [folder_id],
-                      },
-                      fields="id,name",
-                      supportsAllDrives=True,
-                  ).execute()
-                  upload_folder_id = created["id"]
-                  print(f"Pasta de entrega criada: {folder_name} (ID registrado no log do Actions)")
-              out = Path("drive-export")
-              out.mkdir(exist_ok=True)
+                  request = drive.files().get_media(fileId=file_id, supportsAllDrives=True)
+                  filename = base if Path(base).suffix else base + ".bin"
 
-              def safe_name(name):
-                  name = re.sub(r'[\\/:*?"<>|\\x00-\\x1f]', "_", name).strip(" .")
-                  return name[:160] or "arquivo"
+              destination = target_dir / filename
+              buffer = io.BytesIO()
+              downloader = MediaIoBaseDownload(buffer, request)
+              done = False
+              while not done:
+                  _, done = downloader.next_chunk()
+              destination.write_bytes(buffer.getvalue())
+              print(f"Exportado: {filename} ({destination.stat().st_size} bytes)")
 
-              def list_children(parent):
-                  token = None
-                  while True:
-                      result = drive.files().list(
-                          q=f"'{parent}' in parents and trashed = false",
-                          pageSize=1000, pageToken=token,
-                          fields="nextPageToken,files(id,name,mimeType,size)",
-                          supportsAllDrives=True, includeItemsFromAllDrives=True,
-                      ).execute()
-                      yield from result.get("files", [])
-                      token = result.get("nextPageToken")
-                      if not token:
-                          break
+          def process(item, target_dir):
+              export_or_download(item["id"], item["name"], item["mimeType"], target_dir)
 
-              def download_file(file_id, name, mime, target_dir):
-                  if mime == "application/vnd.google-apps.folder":
-                      child_dir = target_dir / safe_name(name)
-                      child_dir.mkdir(exist_ok=True)
-                      for child in list_children(file_id):
-                          download_file(child["id"], child["name"], child["mimeType"], child_dir)
-                      return
-                  if mime == "application/vnd.google-apps.shortcut":
-                      print(f"Atalho ignorado: {safe_name(name)}")
-                      return
-
-                  if mime.startswith("application/vnd.google-apps."):
-                      if mime == "application/vnd.google-apps.spreadsheet":
-                          export_mime, extension = ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx")
-                      else:
-                          export_mime, extension = ("application/pdf", ".pdf")
-                      request = drive.files().export_media(fileId=file_id, mimeType=export_mime)
-                      filename = safe_name(name) + extension
-                  else:
-                      request = drive.files().get_media(fileId=file_id, supportsAllDrives=True)
-                      suffix = Path(name).suffix
-                      filename = safe_name(name) if suffix else safe_name(name) + ".bin"
-
-                  destination = target_dir / filename
-                  buffer = io.BytesIO()
-                  try:
-                      downloader = MediaIoBaseDownload(buffer, request)
-                      done = False
-                      while not done:
-                          _, done = downloader.next_chunk()
-                      destination.write_bytes(buffer.getvalue())
-                      print(f"Download concluído ({destination.stat().st_size} bytes).")
-                  except Exception as download_error:
-                      if destination.exists():
-                          destination.unlink()
-                      print(f"Arquivo não exportável ignorado ({type(download_error).__name__}).")
-
-              files = list(list_children(folder_id))
-              if not files:
-                  print("::error::A pasta configurada não contém arquivos acessíveis.")
-                  sys.exit(1)
-              for item in files:
-                  download_file(item["id"], item["name"], item["mimeType"], out)
-
-              count = sum(1 for p in out.rglob("*") if p.is_file())
-              if count == 0:
-                  print("::error::Nenhum arquivo foi baixado.")
-                  sys.exit(1)
-              print(f"Total de arquivos preparados para análise: {count}")
-          except Exception as exc:
-              print(f"::error::Falha no acesso ao Drive ({type(exc).__name__}): {exc}")
+          roots = list(list_children(folder_id))
+          if not roots:
+              print("::error::A pasta configurada não contém arquivos acessíveis.")
               sys.exit(1)
+          for item in roots:
+              process(item, out)
+
+          count = sum(1 for p in out.rglob("*") if p.is_file())
+          if count == 0:
+              print("::error::Nenhum arquivo foi exportado.")
+              sys.exit(1)
+          print(f"Total de arquivos preparados para revisão: {count}")
+
           PY
 
       - name: Disponibilizar arquivos para análise

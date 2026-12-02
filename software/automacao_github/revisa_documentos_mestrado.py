@@ -66,7 +66,7 @@ def shape_text(sh, lines):
         if p.runs:
             p.runs[0].text=line
             for r in p.runs[1:]: r.text=""
-        else: p.add_run(line)
+        else: p.add_run().text=line
     for p in old[len(lines):]:
         for r in p.runs: r.text=""
 

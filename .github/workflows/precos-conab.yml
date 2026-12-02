@@ -64,6 +64,7 @@ jobs:
       # Diagnóstico não destrutivo da nova série regional: registra o cabeçalho
       # e exemplos do arquivo oficial para permitir migração sem adivinhar colunas.
       - name: Diagnostica o formato oficial da série regional
+        if: always()
         continue-on-error: true
         run: |
           python - <<'PY'
@@ -95,6 +96,7 @@ jobs:
       # congelada. Prioriza a nova série regional; usa a municipal apenas como
       # fallback durante a transição.
       - name: Verifica a atualidade da série semanal
+        if: always()
         id: atualidade
         run: |
           python - <<'PY'

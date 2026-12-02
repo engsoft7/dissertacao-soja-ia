@@ -8,9 +8,14 @@ name: Testes
 
 on:
   push:
-    # Pushes do Dependabot rodam sem segredos e com o token só de leitura (ver .github/dependabot.yml).
+    # Os dados CONAB são testados pelo próprio workflow de coleta antes do merge.
+    # Evita duplicar CI quando o commit contém somente atualização de CSVs.
     branches-ignore: ['dependabot/**']
+    paths-ignore:
+      - 'pesquisa/dados/conab/**'
   pull_request:
+    paths-ignore:
+      - 'pesquisa/dados/conab/**'
   workflow_dispatch:
 
 # Só lê o repositório: o token do Actions não precisa de mais que isso, e o

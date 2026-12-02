@@ -42,9 +42,16 @@ jobs:
           languages: java-kotlin
           build-mode: manual
 
-      - name: Compila o aplicativo para extrair o Kotlin
+      - name: Compila aplicativo e fontes de teste para extrair todo o Kotlin
         working-directory: software/aplicativo_mobile
-        run: ./gradlew --no-daemon :app:assembleDebug
+        # O assembleDebug sozinho só compila os 32 arquivos de main. Também
+        # compilamos testes JVM e instrumentados para o CodeQL incluir todas
+        # as fontes Kotlin do app, sem iniciar emulador.
+        run: |
+          ./gradlew --no-daemon \
+            :app:assembleDebug \
+            :app:testDebugUnitTest \
+            :app:compileDebugAndroidTestKotlin
 
       - uses: github/codeql-action/analyze@v4
         with:

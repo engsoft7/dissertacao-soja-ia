@@ -21,6 +21,6 @@ anyio==4.14.2
 # 'requests' é dependência transitiva do streamlit, mas o painel importa
 # software/api_backend/financas.py, que usa requests diretamente. Declarado
 # aqui para o painel não depender do que o streamlit resolve por baixo.
-requests>=2.31,<3
+requests>=2.34.2,<3
 gitpython==3.2.1
 plotly>=5.0

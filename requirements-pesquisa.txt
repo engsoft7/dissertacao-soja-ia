@@ -1,0 +1,4 @@
+# Dependências adicionais dos experimentos que reproduzem a tabela publicada.
+# XGBoost 3.3.0+ é necessário: 3.2.0 altera a busca interna e não reproduz os resultados.
+# Validado no estudo com 3.3.0 e 3.4.1.
+xgboost>=3.3,<4

@@ -23,6 +23,9 @@ updates:
       # posteriores precisam passar por teste específico do Streamlit Cloud.
       - dependency-name: "anyio"
         versions: [">4.14.2"]
+      # Pandas 3.1 ultrapassa a faixa validada nos experimentos e scripts.
+      - dependency-name: "pandas"
+        versions: [">=3.1"]
     groups:
       python-minor-patch:
         patterns:
@@ -59,6 +62,11 @@ updates:
       # A versão 1.9 altera resultados da pesquisa; manter o teto atual.
       - dependency-name: "scikit-learn"
         versions: [">=1.9"]
+      - dependency-name: "pandas"
+        versions: [">=3.1"]
+      # Plotly 6+ requer validação das APIs usadas pelo painel Streamlit.
+      - dependency-name: "plotly"
+        versions: [">=6"]
     groups:
       streamlit-minor-patch:
         patterns:
@@ -78,6 +86,18 @@ updates:
         versions: [">=19"]
       - dependency-name: "react-dom"
         versions: [">=19"]
+      - dependency-name: "@types/react"
+        versions: [">=19"]
+      - dependency-name: "@types/react-dom"
+        versions: [">=19"]
+      # Vite 7+ e Recharts 3+ exigem migração e testes de compatibilidade.
+      - dependency-name: "vite"
+        versions: [">=7"]
+      - dependency-name: "recharts"
+        versions: [">=3"]
+      # A linha 1.x do Lucide é uma mudança principal; manter 0.x até revisão.
+      - dependency-name: "lucide-react"
+        versions: [">=1"]
     groups:
       frontend-minor-patch:
         patterns:
@@ -90,6 +110,10 @@ updates:
     directory: "/software/aplicativo_mobile"
     schedule:
       interval: "weekly"
+    ignore:
+      # LiteRT 2.x precisa de revalidação do modelo e do runtime Android.
+      - dependency-name: "com.google.ai.edge.litert:litert"
+        versions: [">=2"]
     groups:
       android-minor-patch:
         patterns:

@@ -26,9 +26,6 @@ updates:
       # Pandas 3.1 ultrapassa a faixa validada nos experimentos e scripts.
       - dependency-name: "pandas"
         versions: [">=3.1"]
-      # Folium 1.x altera a API do mapa; validar painel antes da migração.
-      - dependency-name: "folium"
-        versions: [">=1"]
       # NumPy 2.5+ exige Python 3.12; produção/CI seguem em Python 3.11.
       - dependency-name: "numpy"
         versions: [">=2.5"]
@@ -73,8 +70,6 @@ updates:
       # Plotly 6+ requer validação das APIs usadas pelo painel Streamlit.
       - dependency-name: "plotly"
         versions: [">=6"]
-      - dependency-name: "folium"
-        versions: [">=1"]
       # NumPy 2.5+ exige Python 3.12, não suportado no deploy atual.
       - dependency-name: "numpy"
         versions: [">=2.5"]

@@ -551,3 +551,15 @@ def test_cache_do_modelo_muda_quando_a_base_muda(tmp_path):
                     and n.func.id == "preparar"), None)
     assert chamada is not None
     assert any(k.arg == "assinatura_dados" for k in chamada.keywords)
+
+
+def test_pwa_atualiza_abas_abertas_apos_novo_deploy():
+    """O painel instalado não deve ficar preso ao JavaScript de uma versão antiga."""
+    sw = (RAIZ / "software" / "dashboard_frontend" / "public" / "sw.js").read_text(
+        encoding="utf-8")
+    entrada = (RAIZ / "software" / "dashboard_frontend" / "src" / "main.tsx").read_text(
+        encoding="utf-8")
+    assert 'const CACHE = "agrointeligencia-shell-v3";' in sw
+    assert "controllerchange" in entrada
+    assert "updateViaCache" in entrada
+    assert "registro.update()" in entrada

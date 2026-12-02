@@ -10,7 +10,7 @@ matplotlib>=3.7
 openpyxl>=3.1
 requests>=2.31
 # painel (software/dashboard_web/), também usado no deploy do Streamlit Community Cloud:
-streamlit>=1.49
+streamlit>=1.67.0
 altair>=5.0,<7
 folium>=0.16
 streamlit-folium>=0.20

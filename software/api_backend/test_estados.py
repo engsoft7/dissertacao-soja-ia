@@ -10,6 +10,16 @@ import pytest
 import estados
 
 
+def test_ping_suporta_get_e_head():
+    pytest.importorskip("fastapi")
+    import api
+    metodos = set().union(*(
+        set(getattr(rota, "methods", set()))
+        for rota in api.app.routes
+        if getattr(rota, "path", None) == "/api/ping"
+    ))
+    assert {"GET", "HEAD"} <= metodos
+
 def test_custo_da_conab_por_praca():
     lev = estados.levantamento_da_praca("SORRISO-MT", "Sorriso (MT)", "MAR-2026", "março de 2026")
     # 72,46 + 11,20 = 83,66/sc; 3.600 kg/ha são 60 sc/ha.

@@ -39,9 +39,10 @@ Release, a da API em [`api.engsoft7.com.br`](https://api.engsoft7.com.br) e a do
   ficam só no celular. Detalhes na
   [política de privacidade](https://engsoft7.com.br/agrointeligencia/politica-de-privacidade/).
 - **API.** Não mantém cadastro nem persiste dados enviados pelo usuário. As rotas consultam dados e a rota `POST /api/simulacao` calcula cenários em memória, sem gravar alterações.
-- **Análise automática.** O CodeQL (`codeql.yml`) analisa o Python e os
-  workflows em cada pull request, num push na `main` e toda semana. Os
-  alertas ficam em **Security → Code scanning**.
+- **Análise automática.** O CodeQL (`codeql.yml`) analisa Python, GitHub Actions e
+  Kotlin/Android em cada pull request, num push na `main` e toda semana. A
+  análise Android compila o módulo `software/aplicativo_mobile` para extrair o
+  código Kotlin. Os alertas ficam em **Security → Code scanning**.
 - **Actions em dia.** O Dependabot (`.github/dependabot.yml`) abre, uma vez
   por mês, um pull request com as versões novas das actions dos workflows.
   O pull request roda os testes e o CodeQL, e o merge é manual.

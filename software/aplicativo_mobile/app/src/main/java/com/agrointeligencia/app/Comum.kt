@@ -157,7 +157,7 @@ fun CarregandoDados(municipio: String?) {
 // deles (testes de unidade, capturas) vale o português.
 object Formatos {
     @Volatile
-    var locale: java.util.Locale = java.util.Locale("pt", "BR")
+    var locale: java.util.Locale = java.util.Locale.forLanguageTag("pt-BR")
         private set
     /** Dia e mês curtos ("26/10"; em inglês, "Oct 26"). */
     @Volatile

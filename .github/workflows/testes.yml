@@ -79,6 +79,25 @@ jobs:
           path: software/aplicativo_mobile/app/build/reports/tests/
           if-no-files-found: ignore
 
+  api-cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            software/api_backend/requirements.txt
+            software/dashboard_web/requirements.txt
+
+      - name: Instala dependências da API e do painel
+        run: python -m pip install pytest -r software/api_backend/requirements.txt -r software/dashboard_web/requirements.txt
+
+      - name: Verifica invalidação do cache quando o modelo muda
+        run: python -m pytest software/api_backend/test_estados.py -k test_cache_do_estado -q
   diagnostico-mlp:
     runs-on: ubuntu-latest
     timeout-minutes: 30

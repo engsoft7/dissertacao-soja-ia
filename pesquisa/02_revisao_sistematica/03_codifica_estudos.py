@@ -3,7 +3,7 @@
 Codifica os 53 estudos incluídos por algoritmo, preditor, fonte e métrica.
 
 Por que existe: os percentuais que a dissertação reporta na síntese da revisão
-— LSTM em 42% dos estudos, Random Forest em 32%, variáveis climáticas em 43% e
+— LSTM em 42% dos estudos, Random Forest em 34%, variáveis climáticas em 43% e
 assim por diante — não tinham fonte versionada. Existiam apenas no texto, o que
 os torna impossíveis de conferir por quem lê. Num trabalho cuja contribuição
 central é sobre a rastreabilidade de um dado, isso é um problema.
@@ -97,11 +97,11 @@ BLOCOS = [('algoritmo', ALGORITMOS), ('preditor', PREDITORES),
 # O que a dissertação afirma, para a comparação. Transcrito do texto; é
 # justamente o que não tinha fonte.
 DISSERTACAO = {
-    'Recorrentes (LSTM/RNN/GRU)': 42, 'CNN': 38, 'Random Forest': 32, 'XGBoost': 17,
+    'Recorrentes (LSTM/RNN/GRU)': 42, 'CNN': 38, 'Random Forest': 34, 'XGBoost': 17,
     'Rede neural rasa/MLP': 17, 'SVR/SVM': 17,
     'Climáticas': 43, 'Solo': 23,
     'MODIS': 21, 'Sentinel': 21, 'Google Earth Engine': 9,
-    'RMSE': 34, 'R²': 25, 'MAE': 17,
+    'RMSE': 34, 'R²': 25, 'MAE': 19,
 }
 
 

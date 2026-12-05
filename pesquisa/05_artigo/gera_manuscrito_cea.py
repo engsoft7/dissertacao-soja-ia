@@ -110,7 +110,7 @@ par('Maycon Lima dos Santos', 12, align=AL.LEFT, lh=1.0, dep=6)
 par('Graduate Program in Applied Computing (PPCA), Universidade Federal do Pará, '
     'Rua Itaipu s/n, Vila Permanente, 68464-000, Tucuruí, PA, Brazil',
     11, align=AL.LEFT, lh=1.0, dep=6)
-par('Corresponding author: Maycon Lima dos Santos — mayconlimasan@gmail.com',
+par(f'Corresponding author: Maycon Lima dos Santos — {os.environ.get("EMAIL_AUTOR", "[author email]")}',
     11, align=AL.LEFT, lh=1.0, dep=12)
 
 # ══════════════════════════ ABSTRACT ══════════════════════════

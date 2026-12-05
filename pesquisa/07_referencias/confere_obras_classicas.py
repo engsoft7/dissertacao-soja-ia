@@ -176,7 +176,7 @@ def main():
     for rotulo, titulo in POR_OPENALEX:
         print(f'\n{rotulo}\n  consulta  : "{titulo}"')
         dados, erro = pede(OPENALEX, search=titulo, per_page=5,
-                           mailto='mayconlimasan@gmail.com')
+                           mailto=os.environ.get('OPENALEX_MAILTO', ''))
         time.sleep(ESPERA)
         if erro:
             print(f'  ERRO      : {erro}')

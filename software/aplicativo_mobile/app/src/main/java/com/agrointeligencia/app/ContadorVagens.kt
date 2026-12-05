@@ -13,7 +13,7 @@ import java.nio.ByteOrder
 // Methods 19:8, licença CC BY 4.0), de plantas arrancadas e deitadas sobre
 // pano escuro, na China (pesquisa/09_contagem_por_imagem):
 //   v1 dá o número de vagens: erro médio de 5,6% por foto no teste da base;
-//   v2 dá as marcas: acha cerca de 6 em cada 10 vagens, e 84% das marcas caem
+//   v2 dá as marcas: acha cerca de 6 em cada 10 vagens, e 85% das marcas caem
 //   numa vagem.
 // Nas fotos de lavouras do Pará o erro ainda não foi medido. Por isso a
 // contagem automática não substitui a do produtor: ela preenche o número e as

@@ -1,4 +1,5 @@
 name: Comparar artigos submetidos com o repositório
+# Reexecução solicitada para conferir novos DOCX adicionados à pasta Verificação.
 
 on:
   workflow_dispatch:

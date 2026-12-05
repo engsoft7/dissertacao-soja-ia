@@ -11,7 +11,7 @@ from googleapiclient.http import MediaFileUpload
 PANEL="https://agro.engsoft7.com.br/"
 STREAMLIT="https://soja-para.streamlit.app/"
 API="https://api.engsoft7.com.br/docs"
-REPO="https://github.com/engsoft7/agrointeligencia"
+REPO="https://github.com/engsoft7/dissertacao-soja-ia"
 PLAY="https://play.google.com/store/apps/details?id=com.agrointeligencia.app&hl=pt"
 DOI="https://doi.org/10.5281/zenodo.21285918"
 
@@ -99,7 +99,7 @@ def revise_slides(src,dst):
     s=p.slides[20]
     for sh in s.shapes:
         if hasattr(sh,"text") and sh.text.startswith("OBRIGADO!"):
-            shape_text(sh,["OBRIGADO!","Perguntas e contribuições da banca são bem-vindas.","Código: github.com/engsoft7/agrointeligencia","Painel: agro.engsoft7.com.br  |  API: api.engsoft7.com.br/docs","Android: Google Play · com.agrointeligencia.app"])
+            shape_text(sh,["OBRIGADO!","Perguntas e contribuições da banca são bem-vindas.","Código: github.com/engsoft7/dissertacao-soja-ia","Painel: agro.engsoft7.com.br  |  API: api.engsoft7.com.br/docs","Android: Google Play · com.agrointeligencia.app"])
     p.save(dst)
 
 def upload(files,parent_id):

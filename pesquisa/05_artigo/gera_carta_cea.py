@@ -43,7 +43,7 @@ def p(t='', neg=False, align=AL.JUSTIFY, dep=10, lh=1.15):
 p('Maycon Lima dos Santos', align=AL.LEFT, dep=0)
 p('Graduate Program in Applied Computing (PPCA)', align=AL.LEFT, dep=0)
 p('Universidade Federal do Pará — Tucuruí, PA, Brazil', align=AL.LEFT, dep=0)
-p('ORCID 0009-0005-9424-6048 — mayconlimasan@gmail.com', align=AL.LEFT, dep=16)
+p(f'ORCID 0009-0005-9424-6048 — {os.environ.get("EMAIL_AUTOR", "[e-mail do autor]")}', align=AL.LEFT, dep=16)
 
 p('14 September 2026', align=AL.LEFT, dep=16)
 

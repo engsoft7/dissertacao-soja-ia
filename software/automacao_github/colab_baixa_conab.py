@@ -16,7 +16,7 @@ errado, você baixa o certo em trinta segundos.
 
 Como usar, numa célula do Colab:
 
-    !wget -q https://raw.githubusercontent.com/engsoft7/agrointeligencia/main/software/automacao_github/colab_baixa_conab.py
+    !wget -q https://raw.githubusercontent.com/engsoft7/dissertacao-soja-ia/main/software/automacao_github/colab_baixa_conab.py
     %run colab_baixa_conab.py
 
 Ele tenta baixar sozinho; se não conseguir, abre o seletor de arquivos para

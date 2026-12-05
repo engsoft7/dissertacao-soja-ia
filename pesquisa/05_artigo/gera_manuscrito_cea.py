@@ -729,7 +729,7 @@ par('The data and code that support the findings of this study are openly availa
     'injecao_de_repeticao.json), the Pará dataset and all analysis scripts are '
     'archived at Zenodo under version v2.3.9, cited as dos Santos (2026), '
     'and are also available at '
-    'https://github.com/engsoft7/agrointeligencia.', 12, align=AL.JUSTIFY, lh=2.0, dep=12)
+    'https://github.com/engsoft7/dissertacao-soja-ia.', 12, align=AL.JUSTIFY, lh=2.0, dep=12)
 
 sec('Declaration of generative AI and AI-assisted technologies in the manuscript '
     'preparation process')

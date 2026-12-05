@@ -112,4 +112,4 @@ pedidos sobre esta política: **maycon.engineer@gmail.com**.
 ## Código aberto
 
 O código do aplicativo e da API é aberto e pode ser conferido em
-https://github.com/engsoft7/agrointeligencia.
+https://github.com/engsoft7/dissertacao-soja-ia.

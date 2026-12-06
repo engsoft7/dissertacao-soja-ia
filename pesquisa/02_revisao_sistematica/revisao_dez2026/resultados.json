@@ -11,9 +11,10 @@
     "excluidos": {
       "leitura_do_resumo_bases": 17,
       "leitura_integral_amostra": 1,
-      "busca_suplementar": 6
+      "busca_suplementar": 6,
+      "segunda_codificacao_cega": 5
     },
-    "incluidos": 53
+    "incluidos": 48
   },
   "busca_suplementar": {
     "quando": "dezembro de 2026",
@@ -51,6 +52,7 @@
     ]
   },
   "segunda_codificacao": {
+    "_situacao": "resultado de dezembro, publicado na primeira versão do artigo do NDAE; a lista dos 20 estudos não foi encontrada e não está versionada. Substituído pela segunda codificação cega dos 70 (segunda_codificacao_cega_70), na qual o estudo das fotos de smartphone, mantido aqui, saiu do conjunto",
     "quando": "dezembro de 2026",
     "amostra": 20,
     "de": 70,
@@ -61,5 +63,22 @@
       {"doi": "10.1051/e3sconf/202130901162", "achado": "modela só milho", "desfecho": "excluído"},
       {"doi": "10.4025/actasciagron.v46i1.67040", "achado": "estima a produtividade por fotos de smartphone de plantas e vagens (sensor proximal)", "desfecho": "mantido"}
     ]
+  },
+  "segunda_codificacao_cega_70": {
+    "quando": "6 de dezembro de 2026",
+    "amostra": 70,
+    "de": 70,
+    "codificador": "agente de inteligência artificial iniciado sem o contexto da revisão, cego para a decisão original; sem segundo revisor humano",
+    "protocolo": "segunda_codificacao_protocolo.md",
+    "tabela": "segunda_codificacao_70.csv",
+    "original_S_segunda_S": 36,
+    "original_S_segunda_N": 17,
+    "original_N_segunda_S": 1,
+    "original_N_segunda_N": 16,
+    "acordo": 52,
+    "kappa_de_cohen": 0.47,
+    "discordancias": 18,
+    "excluidos_do_conjunto": ["10.61463/ijset.icmmsa-2023.101", "10.1109/icot54518.2021.9680618", "10.3389/fpls.2022.1096619", "10.3390/rs13132555", "10.4025/actasciagron.v46i1.67040"],
+    "nota_exclusoes": "Das 18 discordâncias, 5 apontam erros claros da seleção original pelos próprios resumos e saíram do conjunto; as outras 13 ficaram como estavam: 10 dependem do critério de escala (7 em talhão e 3 experimentos de campo, que o Quadro 3 exclui e os critérios do artigo do NDAE aceitam), 1 é caso limítrofe de melhoramento (10.1371/journal.pone.0252402), 1 é o estudo só de milho já excluído na leitura integral e 1 é estudo excluído na seleção original que a segunda codificação inclui (10.13052/jmm1550-4646.1837)."
   }
 }

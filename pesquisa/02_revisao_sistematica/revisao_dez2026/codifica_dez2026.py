@@ -7,13 +7,14 @@ Por que é uma camada à parte: a codificação original dos 53 estudos
 (../codificacao_53_estudos.csv) é a base da dissertação, dos slides da defesa e
 do artigo do ERAMIA, já submetido. Ela não muda. Em dezembro de 2026 a revisão
 ganhou três etapas — busca suplementar, leitura integral de uma amostra e
-segunda codificação da seleção —, que trocaram um estudo do conjunto. Este
-script parte da codificação original e aplica só essa troca:
+segunda codificação da seleção —, que mudaram o conjunto. Este script parte da
+codificação original e aplica só as mudanças registradas em alteracoes.csv:
 
-  sai  10.1051/e3sconf/202130901162  (modela só milho; leitura integral)
-  entra 10.32915/pleiade.v18i45.1069 (Pereira; Beker; Schmoeller, 2024; busca suplementar)
+  sai   1 estudo na leitura integral (modela só milho)
+  sai   5 estudos na segunda codificação cega dos 70 triados (6/12/2026)
+  entra 1 estudo da busca suplementar (Pereira; Beker; Schmoeller, 2024)
 
-O total continua 53. O resultado vai para codificacao_53_estudos_dez2026.csv.
+O total passa a 48. O resultado vai para codificacao_dez2026.csv.
 
 A linha de Pereira et al. (2024) em codificacao_inclusoes.csv segue as mesmas
 regras dos outros 52: o script aplica os padrões de ../03_codifica_estudos.py
@@ -39,23 +40,24 @@ INCLUSOES = os.path.join(AQUI, 'codificacao_inclusoes.csv')
 RESUMOS = os.path.join(AQUI, 'resumos_inclusoes.json')
 BUSCA = os.path.join(AQUI, 'busca_suplementar.csv')
 RESULTADOS = os.path.join(AQUI, 'resultados.json')
-SAIDA = os.path.join(AQUI, 'codificacao_53_estudos_dez2026.csv')
+SAIDA = os.path.join(AQUI, 'codificacao_dez2026.csv')
 
-# O que o artigo do NDAE publica (Figura 2 e texto da seção 3), em % dos 53.
-# Manejo e RMSE foram corrigidos no artigo em 6/12/2026 (eram 30% e 36%): a
-# primeira versão codificou Pereira et al. (2024) pelo texto, e não pelo resumo
-# como diz o método. Ver o README.
+# O que o artigo do NDAE publica (Figura 2 e texto da seção 3), em % dos estudos incluídos.
+# Valores da versão de 6/12/2026, com 48 estudos: a segunda codificação cega
+# tirou 5 erros da seleção, e Pereira et al. (2024) foi codificado pelo resumo.
+# Ver o README.
 PUBLICADO = {
-    'Recorrentes (LSTM/RNN/GRU)': 40, 'CNN': 36, 'Transformer': 17,
-    'Random Forest': 36, 'SVR/SVM': 19, 'XGBoost': 19, 'Regressão linear': 19,
+    'Recorrentes (LSTM/RNN/GRU)': 42, 'CNN': 38, 'Transformer': 19,
+    'Random Forest': 40, 'SVR/SVM': 21, 'XGBoost': 21, 'Regressão linear': 21,
     'Rede neural rasa/MLP': 17,
-    'Climáticas': 43, 'Manejo': 32, 'Índices espectrais': 30, 'Solo': 21,
-    'MODIS': 21, 'Sentinel': 21, 'Landsat': 6, 'Google Earth Engine': 9,
-    'RMSE': 34, 'R²': 26, 'MAE': 19, 'MAPE': 6,
+    'Climáticas': 46, 'Manejo': 33, 'Índices espectrais': 31, 'Solo': 21,
+    'MODIS': 23, 'Sentinel': 23, 'Landsat': 6, 'Google Earth Engine': 10,
+    'RMSE': 38, 'R²': 27, 'MAE': 21, 'MAPE': 6,
 }
 # Figura 2a do artigo: estudos por ano.
-ANOS_PUBLICADOS = {2018: 3, 2019: 3, 2020: 3, 2021: 6, 2022: 5, 2023: 10,
-                   2024: 16, 2025: 7}
+ANOS_PUBLICADOS = {2018: 3, 2019: 3, 2020: 3, 2021: 4, 2022: 5, 2023: 8,
+                   2024: 15, 2025: 7}
+RECENTES_PUBLICADOS = 30  # estudos de 2023 a 2025, no resumo e na seção 3
 
 
 def ler(caminho):
@@ -109,9 +111,10 @@ def main():
                 falhas.append(f'{r["doi"]}, {c}: {r[c]} na tabela, {pela_regra[c]} pela regra do 03')
     print(f'{len(inclusoes)} inclusão(ões) conferida(s) pelas regras do 03')
 
+    res = json.load(open(RESULTADOS, encoding='utf-8'))
     novo = [r for r in original if doi(r) not in sai] + inclusoes
     n = len(novo)
-    assert n == 53, n
+    assert n == res['fluxo']['incluidos'], n
 
     with open(SAIDA, 'w', encoding='utf-8', newline='') as f:
         w = csv.DictWriter(f, fieldnames=colunas, lineterminator='\n')
@@ -147,11 +150,10 @@ def main():
     if dict(anos) != ANOS_PUBLICADOS:
         falhas.append(f'anos {dict(sorted(anos.items()))} != {ANOS_PUBLICADOS}')
     recentes = sum(v for a, v in anos.items() if 2023 <= a <= 2025)
-    if recentes != 33:
-        falhas.append(f'{recentes} estudos de 2023 a 2025; o artigo diz 33')
+    if recentes != RECENTES_PUBLICADOS:
+        falhas.append(f'{recentes} estudos de 2023 a 2025; o artigo diz {RECENTES_PUBLICADOS}')
 
     # Fluxo e amostras, contra os resultados registrados.
-    res = json.load(open(RESULTADOS, encoding='utf-8'))
     fl = res['fluxo']
     assert fl['apos_escopo'] + fl['busca_suplementar'] == fl['avaliados_resumo_integral']
     excl = sum(fl['excluidos'].values())
@@ -161,7 +163,12 @@ def main():
     assert sum(r['situacao'] != 'incluído' for r in busca) == fl['excluidos']['busca_suplementar']
     assert {r['doi'].lower() for r in busca if r['situacao'] == 'incluído'} == entra
     li = res['leitura_integral']
-    assert set(li['excluidos']) == sai
+    cega = res['segunda_codificacao_cega_70']
+    assert set(li['excluidos']) | set(cega['excluidos_do_conjunto']) == sai
+    assert len(cega['excluidos_do_conjunto']) == fl['excluidos']['segunda_codificacao_cega']
+    etapas = Counter(r['etapa'] for r in alteracoes if r['acao'] == 'exclui')
+    assert sorted(etapas.values()) == sorted([fl['excluidos']['leitura_integral_amostra'],
+                                              fl['excluidos']['segunda_codificacao_cega']]), etapas
     assert all(c['doi'] in dois_originais for c in li['casos']), 'caso fora dos 53 originais'
     triados = {r['doi'].strip().lower() for r in ler(TRIADOS)}
     assert len(triados) == 70

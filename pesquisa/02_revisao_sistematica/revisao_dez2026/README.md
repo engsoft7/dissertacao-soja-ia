@@ -49,6 +49,8 @@ O total passa a 48 (`alteracoes.csv`):
 | `segunda_codificacao_protocolo.md` | Como a segunda codificação cega dos 70 foi feita |
 | `segunda_codificacao_70.csv` | A decisão original e a da segunda codificação, com critério e justificativa, para cada um dos 70 |
 | `concordancia_selecao.py` | Recalcula o acordo e o kappa e confere com `resultados.json` |
+| `leitura_integral_protocolo.md` | Protocolo da nova leitura integral dos 48, registrado antes da leitura |
+| `lista_textos_completos.csv` | Os 48 estudos com código (E01 a E48) e acesso provável ao texto completo |
 
 ```
 python pesquisa/02_revisao_sistematica/revisao_dez2026/codifica_dez2026.py
@@ -130,14 +132,15 @@ original, com os 53, e não mudam.
   resultados agregados e os casos nomeados no artigo (`resultados.json`), mas
   não a lista dos 20 estudos lidos na íntegra, com a recodificação de cada um.
   Sem ela, o acordo de 17 em 20 e os percentuais de omissão não podem ser
-  recalculados a partir do repositório. A lista da segunda codificação de
-  dezembro também não foi encontrada, mas essa etapa foi refeita nos 70 e
-  está versionada.
-- **Duas identificações da busca suplementar são prováveis, não certas.** O
+  recalculados a partir do repositório. A leitura integral será refeita nos
+  48 (`leitura_integral_protocolo.md`) assim que os textos completos forem
+  reunidos. A lista da segunda codificação de dezembro também não foi
+  encontrada, mas essa etapa foi refeita nos 70 e está versionada.
+- **Uma identificação da busca suplementar é provável, não certa.** O
   registro de Crusiol et al. (2023) achado é um resumo expandido em anais da
-  Embrapa Soja, não um artigo. O de Guimarães é uma dissertação de mestrado da
-  USP defendida em 2020; o registro de dezembro dizia tese de 2019, e a busca
-  não achou tese de 2019 sobre o tema.
+  Embrapa Soja, não um artigo; o desfecho (excluído, parcela com drone) não
+  muda. A de Guimarães foi confirmada: o PDF guardado na busca é o exemplar de
+  defesa da dissertação, de novembro de 2019, depositada com DOI em 2020.
 
 ## Uso de inteligência artificial
 

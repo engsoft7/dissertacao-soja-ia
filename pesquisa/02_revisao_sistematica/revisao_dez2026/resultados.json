@@ -25,6 +25,7 @@
     "teses_e_dissertacoes_fora_do_escopo": 4
   },
   "leitura_integral": {
+    "_situacao": "resultado de dezembro, publicado na primeira versão do artigo do NDAE; a lista dos 20 estudos não foi encontrada e não está versionada. Substituído pela leitura integral dos 48 (leitura_integral_48)",
     "quando": "dezembro de 2026",
     "amostra": 20,
     "de": 53,
@@ -80,5 +81,27 @@
     "discordancias": 18,
     "excluidos_do_conjunto": ["10.61463/ijset.icmmsa-2023.101", "10.1109/icot54518.2021.9680618", "10.3389/fpls.2022.1096619", "10.3390/rs13132555", "10.4025/actasciagron.v46i1.67040"],
     "nota_exclusoes": "Das 18 discordâncias, 5 apontam erros claros da seleção original pelos próprios resumos e saíram do conjunto; as outras 13 ficaram como estavam: 10 dependem do critério de escala (7 em talhão e 3 experimentos de campo, que o Quadro 3 exclui e os critérios do artigo do NDAE aceitam), 1 é caso limítrofe de melhoramento (10.1371/journal.pone.0252402), 1 é o estudo só de milho já excluído na leitura integral e 1 é estudo excluído na seleção original que a segunda codificação inclui (10.13052/jmm1550-4646.1837)."
+  },
+  "leitura_integral_48": {
+    "quando": "6 de dezembro de 2026",
+    "de": 48,
+    "codificador": "agentes de inteligência artificial iniciados sem o contexto da revisão, um por lote de 6 estudos, cegos para a codificação por resumo, os resultados de dezembro e o artigo; sem segundo revisor humano",
+    "protocolo": "leitura_integral_protocolo.md",
+    "tabela": "leitura_integral_48.csv",
+    "lidos": 48,
+    "texto_nao_obtido": [],
+    "inclusao_nao_confirmada": ["10.1007/s43621-024-00254-x", "10.1109/igarss53475.2024.10641426", "10.1371/journal.pone.0252402", "10.18011/bioeng.2024.v18.1211"],
+    "resumo_indica_tecnica": 43,
+    "tecnica_principal_coincide": 41,
+    "r2_no_resumo": 15,
+    "r2_do_resumo_confirmados": 12,
+    "r2_so_no_texto_completo": 18,
+    "r2_em_lugar_nenhum": 15,
+    "validacao_no_resumo": 11,
+    "validacao_so_no_texto_completo": 34,
+    "validacao_em_lugar_nenhum": 3,
+    "desenho_de_validacao": {"divisão temporal": 19, "divisão aleatória treino e teste": 13, "divisão espacial": 5, "validação cruzada aleatória": 5, "ano ou safra deixado de fora": 3, "não descrito": 3},
+    "escala": {"município ou condado": 32, "talhão": 14, "estado ou região": 1, "país": 1},
+    "com_problema_no_r2": 23
   }
 }

@@ -75,7 +75,11 @@ def conferir(linhas, lista):
             erros.append(f'{c}: r2_onde {r["r2_onde"]!r}')
         if (r['r2_onde'] == 'resumo') != bool(r['r2_resumo'].strip()):
             erros.append(f'{c}: r2_resumo não acompanha r2_onde')
-        if (r['r2_onde'] == 'nenhum') != (not r['r2_texto'].strip()):
+        # o R² do resumo pode não aparecer no texto completo (r2_resumo_confere = N)
+        if (r['r2_onde'] == 'nenhum' and r['r2_texto'].strip()) or \
+           (r['r2_onde'] == 'so_texto_completo' and not r['r2_texto'].strip()) or \
+           (r['r2_onde'] == 'resumo' and not r['r2_texto'].strip()
+            and r['r2_resumo_confere'] != 'N'):
             erros.append(f'{c}: r2_texto não acompanha r2_onde')
         conf = r['r2_resumo_confere']
         if (r['r2_onde'] == 'resumo' and conf not in ('S', 'N')) or \

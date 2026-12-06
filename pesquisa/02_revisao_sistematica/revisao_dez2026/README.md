@@ -15,6 +15,8 @@ Em dezembro de 2026 a revisão ganhou três etapas:
    serem literatura cinzenta (`busca_suplementar.csv`).
 2. **Leitura integral** de 20 dos 53 incluídos, sorteados com estratificação
    por ano. Um deles, Karuna et al. (2021), foi excluído porque modela só milho.
+   A planilha dessa leitura não foi encontrada, e a leitura foi refeita nos 48
+   (seção abaixo).
 3. **Segunda codificação da seleção**, cega, nos 70 estudos triados: acordo em
    52 dos 70 (74%), kappa de Cohen de 0,47. Cinco estudos saíram por erros da
    seleção visíveis no próprio resumo (seção abaixo).
@@ -51,10 +53,13 @@ O total passa a 48 (`alteracoes.csv`):
 | `concordancia_selecao.py` | Recalcula o acordo e o kappa e confere com `resultados.json` |
 | `leitura_integral_protocolo.md` | Protocolo da nova leitura integral dos 48, registrado antes da leitura |
 | `lista_textos_completos.csv` | Os 48 estudos com código (E01 a E48) e acesso provável ao texto completo |
+| `leitura_integral_48.csv` | A ficha da leitura integral de cada um dos 48, com a localização das evidências no texto |
+| `leitura_integral_48.py` | Confere a planilha, recalcula as medidas da leitura integral e confere com `resultados.json` |
 
 ```
 python pesquisa/02_revisao_sistematica/revisao_dez2026/codifica_dez2026.py
 python pesquisa/02_revisao_sistematica/revisao_dez2026/concordancia_selecao.py
+python pesquisa/02_revisao_sistematica/revisao_dez2026/leitura_integral_48.py
 ```
 
 O script codifica o estudo incluído pelas regras de `../03_codifica_estudos.py`,
@@ -63,7 +68,8 @@ recalcula os percentuais das técnicas, variáveis, fontes e métricas, a
 distribuição por ano e o fluxo, e sai com erro se algum número não bater com o
 artigo. A auditoria de rastreabilidade
 (`.github/workflows/auditoria-rastreabilidade.yml`) roda o script a cada
-mudança nesta pasta, junto com `concordancia_selecao.py`.
+mudança nesta pasta, junto com `concordancia_selecao.py` e
+`leitura_integral_48.py`.
 
 ## Correção de 6 de dezembro de 2026
 
@@ -126,16 +132,79 @@ As outras 13 dependem da interpretação dos critérios e ficaram como estavam:
 A dissertação, os slides da defesa e o artigo do ERAMIA usam a seleção
 original, com os 53, e não mudam.
 
+## Leitura integral dos 48 (6 de dezembro de 2026)
+
+A planilha da leitura integral de dezembro, com os 20 estudos sorteados, não
+foi encontrada. A leitura foi refeita nos 48 estudos do conjunto do artigo do
+NDAE, com os textos completos reunidos pelo autor no Google Drive (de acesso
+aberto ou pelo Portal de Periódicos CAPES), que não são versionados por terem
+direitos autorais. O protocolo foi registrado antes da leitura
+(`leitura_integral_protocolo.md`). Cada lote de 6 estudos foi lido por um
+agente de inteligência artificial iniciado sem o contexto da revisão, que leu
+primeiro só o título e o resumo e depois o texto completo, sem acesso à
+codificação por resumo, aos resultados de dezembro nem ao artigo. Os 48 textos
+foram obtidos e lidos.
+
+| Medida | Dezembro (amostra de 20) | 6/12/2026 (os 48) |
+|---|---|---|
+| Técnica principal do resumo igual à do melhor modelo nos resultados | 17 de 20 (85%) | 41 de 43 (95%); 5 resumos não indicam a técnica |
+| R² do resumo confirmado no texto completo | 6 de 6 | 12 de 15 (80%) |
+| R² só no texto completo | 6 (30%) | 18 (38%) |
+| R² em lugar nenhum | 8 (40%) | 15 (31%) |
+| Desenho de validação descrito no resumo | — | 11 (23%) |
+| Desenho de validação só no texto completo | 14 (70%) | 34 (71%) |
+| Desenho de validação em lugar nenhum | — | 3 (6%) |
+| Estudos com algum problema no R² ou na validação | — | 23 (48%) |
+
+**Técnica diferente:** 10.1117/1.jrs.12.026029, cujo resumo recomenda o Random
+Forest, pelo tempo de computação, mas cujo menor erro é do gradient boosting
+(GBM); e Gharakhanlou e Perez (2024), cujo resumo dá o XGBoost como melhor,
+mas na soja, no teste, o GBM tem menor RMSE e maior R².
+
+**R² do resumo não confirmado:** 10.1109/igarss39084.2020.9324027, cujo
+resumo diz "R² acima de 0,8" e cujos resultados só trazem o MAPE; Batistella
+et al. (2023), em que resumo e resultados trocam os R² de MODIS (0,63) e MSI
+(0,60); e 10.1002/agj2.21473, cujo resumo dá uma faixa (de 0,26 a mais de
+0,70) que não corresponde a um modelo e a um conjunto.
+
+**Desenho de validação:** divisão temporal em 19, divisão aleatória em treino e
+teste em 13, divisão espacial em 5, validação cruzada aleatória em 5, um ano
+deixado de fora em 3 e nenhum desenho descrito em 3. Os três maiores R² entre
+os estudos brasileiros vêm de desenhos que misturam safras no treino e no
+teste: 0,88 e 0,81 no MATOPIBA, com validação cruzada aleatória
+(10.1002/agj2.20729 e 10.1002/jsfa.11713), e 0,81 no Paraná, com divisão
+aleatória de 10.906 observações de 47 municípios em 15 safras (Pereira; Beker;
+Schmoeller, 2024).
+
+**Quatro estudos não confirmam a inclusão no texto completo:**
+
+| DOI | Motivo |
+|---|---|
+| 10.1371/journal.pone.0252402 | Melhoramento genético: genótipos dos ensaios Uniform Soybean Tests (o caso limítrofe da segunda codificação) |
+| 10.1007/s43621-024-00254-x | Sem resultado para a soja: classificação num conjunto de várias culturas, só com acurácia |
+| 10.1109/igarss53475.2024.10641426 | Sem métrica da estimativa: avalia só métodos de explicabilidade (XAI) de uma CNN |
+| 10.18011/bioeng.2024.v18.1211 | Parcela experimental com 16 cultivares, com medidas nas plantas e SPAD (sensor proximal) |
+
+Nenhum dos quatro informa o R² no resumo, então a Figura 3 e a Tabela 1 do
+artigo não dependem deles. Por ora, eles continuam no conjunto de 48.
+
+As categorias de técnica de modelos com atenção variaram entre os lotes (por
+exemplo, LSTM com atenção como `Recorrentes` num lote e `Recorrentes+Transformer`
+em outro), mas cada estudo foi codificado da mesma forma no resumo e nos
+resultados, e a comparação não muda. As dúvidas do codificador estão na coluna
+`observacao`.
+
 ## O que ainda não está aqui
 
-- **A planilha estudo a estudo da leitura integral.** O repositório guarda os
-  resultados agregados e os casos nomeados no artigo (`resultados.json`), mas
-  não a lista dos 20 estudos lidos na íntegra, com a recodificação de cada um.
-  Sem ela, o acordo de 17 em 20 e os percentuais de omissão não podem ser
-  recalculados a partir do repositório. A leitura integral será refeita nos
-  48 (`leitura_integral_protocolo.md`) assim que os textos completos forem
-  reunidos. A lista da segunda codificação de dezembro também não foi
-  encontrada, mas essa etapa foi refeita nos 70 e está versionada.
+- **A planilha da leitura integral de dezembro.** A lista dos 20 estudos lidos
+  na íntegra em dezembro, com a recodificação de cada um, não foi encontrada;
+  os números de dezembro ficam em `resultados.json` como histórico. A leitura
+  foi refeita nos 48 e está versionada (`leitura_integral_48.csv`). A lista da
+  segunda codificação de dezembro também não foi encontrada, mas essa etapa foi
+  refeita nos 70 e está versionada.
+- **O DOI de Patel e Bunkar (2025).** O registro da OpenAlex, usado em toda a
+  revisão, dá 10.54386/jam.v27i2.2971; o PDF do artigo imprime
+  10.54386/jam.v27i2.2917. Falta conferir qual dos dois resolve.
 - **Uma identificação da busca suplementar é provável, não certa.** O
   registro de Crusiol et al. (2023) achado é um resumo expandido em anais da
   Embrapa Soja, não um artigo; o desfecho (excluído, parcela com drone) não
@@ -144,6 +213,5 @@ original, com os 53, e não mudam.
 
 ## Uso de inteligência artificial
 
-A recodificação pela leitura integral e a segunda codificação da seleção foram
-feitas por inteligência artificial, sem um segundo revisor humano. A amostra da
-leitura integral é pequena e o intervalo de confiança dos percentuais, largo.
+A leitura integral dos 48 e a segunda codificação da seleção foram feitas por
+inteligência artificial, sem um segundo revisor humano.

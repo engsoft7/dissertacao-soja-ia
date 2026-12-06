@@ -27,9 +27,13 @@ jobs:
       - name: Instalar dependências
         run: python -m pip install --disable-pip-version-check pandas
       - name: Verificar sintaxe dos scripts Python alterados
-        run: python -m py_compile pesquisa/02_revisao_sistematica/01_busca_bases_abertas.py pesquisa/02_revisao_sistematica/03_codifica_estudos.py pesquisa/02_revisao_sistematica/04_confere_anos_crossref.py pesquisa/02_revisao_sistematica/05_valida_rastreabilidade.py pesquisa/05_artigo/gera_carta_cea.py pesquisa/05_artigo/gera_manuscrito_cea.py pesquisa/07_referencias/confere_obras_classicas.py
+        run: python -m py_compile pesquisa/02_revisao_sistematica/01_busca_bases_abertas.py pesquisa/02_revisao_sistematica/03_codifica_estudos.py pesquisa/02_revisao_sistematica/04_confere_anos_crossref.py pesquisa/02_revisao_sistematica/05_valida_rastreabilidade.py pesquisa/05_artigo/gera_carta_cea.py pesquisa/05_artigo/gera_manuscrito_cea.py pesquisa/07_referencias/confere_obras_classicas.py pesquisa/02_revisao_sistematica/revisao_dez2026/codifica_dez2026.py
       - name: Recalcular e validar indicadores rastreáveis
         run: python pesquisa/02_revisao_sistematica/05_valida_rastreabilidade.py
+      - name: Recalcular a revisão de dezembro de 2026 (artigo do NDAE) e conferir a tabela versionada
+        run: |
+          python pesquisa/02_revisao_sistematica/revisao_dez2026/codifica_dez2026.py
+          git diff --exit-code -- pesquisa/02_revisao_sistematica/revisao_dez2026/codificacao_53_estudos_dez2026.csv
       - name: Publicar tabela recalculada
         uses: actions/upload-artifact@v4
         with:

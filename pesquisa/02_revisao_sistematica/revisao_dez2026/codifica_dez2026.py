@@ -1,0 +1,154 @@
+# -*- coding: utf-8 -*-
+"""
+Recalcula a síntese da revisão na versão de dezembro de 2026 e confere os
+números publicados no artigo do V Simpósio Internacional do NDAE.
+
+Por que é uma camada à parte: a codificação original dos 53 estudos
+(../codificacao_53_estudos.csv) é a base da dissertação, dos slides da defesa e
+do artigo do ERAMIA, já submetido. Ela não muda. Em dezembro de 2026 a revisão
+ganhou três etapas — busca suplementar, leitura integral de uma amostra e
+segunda codificação da seleção —, que trocaram um estudo do conjunto. Este
+script parte da codificação original e aplica só essa troca:
+
+  sai  10.1051/e3sconf/202130901162  (modela só milho; leitura integral)
+  entra 10.32915/pleiade.v18i45.1069 (Pereira; Beker; Schmoeller, 2024; busca suplementar)
+
+O total continua 53. O resultado vai para codificacao_53_estudos_dez2026.csv.
+
+A linha de Pereira et al. (2024) em codificacao_inclusoes.csv foi reconstruída
+a partir dos percentuais publicados no artigo: com os outros 52 estudos fixos,
+cada coluna admite um único valor que reproduz o percentual impresso. O script
+confere isso coluna a coluna. Falta conferi-la contra o resumo do estudo pelas
+regras de ../03_codifica_estudos.py, o que pede o resumo versionado.
+
+Uso:  python codifica_dez2026.py
+"""
+import csv
+import json
+import os
+import sys
+from collections import Counter
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+ORIGINAL = os.path.join(AQUI, '..', 'codificacao_53_estudos.csv')
+TRIADOS = os.path.join(AQUI, '..', 'estudos_triados.csv')
+ALTERACOES = os.path.join(AQUI, 'alteracoes.csv')
+INCLUSOES = os.path.join(AQUI, 'codificacao_inclusoes.csv')
+BUSCA = os.path.join(AQUI, 'busca_suplementar.csv')
+RESULTADOS = os.path.join(AQUI, 'resultados.json')
+SAIDA = os.path.join(AQUI, 'codificacao_53_estudos_dez2026.csv')
+
+# O que o artigo do NDAE publica (Figura 2 e texto da seção 3), em % dos 53.
+PUBLICADO = {
+    'Recorrentes (LSTM/RNN/GRU)': 40, 'CNN': 36, 'Transformer': 17,
+    'Random Forest': 36, 'SVR/SVM': 19, 'XGBoost': 19, 'Regressão linear': 19,
+    'Rede neural rasa/MLP': 17,
+    'Climáticas': 43, 'Manejo': 30, 'Índices espectrais': 30, 'Solo': 21,
+    'MODIS': 21, 'Sentinel': 21, 'Landsat': 6, 'Google Earth Engine': 9,
+    'RMSE': 36, 'R²': 26, 'MAE': 19, 'MAPE': 6,
+}
+# Figura 2a do artigo: estudos por ano.
+ANOS_PUBLICADOS = {2018: 3, 2019: 3, 2020: 3, 2021: 6, 2022: 5, 2023: 10,
+                   2024: 16, 2025: 7}
+
+
+def ler(caminho):
+    with open(caminho, encoding='utf-8-sig', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def doi(linha):
+    return linha['doi'].strip().lower()
+
+
+def main():
+    original = ler(ORIGINAL)
+    colunas = list(original[0].keys())
+    categorias = colunas[3:]
+    assert len(original) == 53, len(original)
+    dois_originais = {doi(r) for r in original}
+
+    alteracoes = ler(ALTERACOES)
+    sai = {doi(r) for r in alteracoes if r['acao'] == 'exclui'}
+    entra = {doi(r) for r in alteracoes if r['acao'] == 'inclui'}
+    assert sai <= dois_originais, sai - dois_originais
+    assert not entra & dois_originais, entra & dois_originais
+
+    inclusoes = ler(INCLUSOES)
+    assert list(inclusoes[0].keys()) == colunas
+    assert {doi(r) for r in inclusoes} == entra
+
+    novo = [r for r in original if doi(r) not in sai] + inclusoes
+    n = len(novo)
+    assert n == 53, n
+
+    with open(SAIDA, 'w', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=colunas, lineterminator='\n')
+        w.writeheader()
+        w.writerows(novo)
+    print(f'{n} estudos; sai {len(sai)}, entra {len(entra)}')
+    print(f'gravado em {os.path.basename(SAIDA)}\n')
+
+    # Percentuais contra o artigo, e a linha reconstruída: só o valor
+    # registrado pode reproduzir o percentual impresso.
+    falhas = []
+    print(f'{"":<28}{"recalculado":>12}{"artigo":>8}')
+    for c in categorias:
+        k = sum(int(r[c]) for r in novo)
+        pct = round(k / n * 100)
+        alvo = PUBLICADO.get(c)
+        marca = '' if alvo is None else ('ok' if pct == alvo else '<<<')
+        print(f'  {c:<26}{k:>4} ({pct:>3}%){"" if alvo is None else f"{alvo:>6}%"}  {marca}')
+        if alvo is None:
+            continue
+        if pct != alvo:
+            falhas.append(f'{c}: {pct}% recalculado, {alvo}% no artigo')
+        resto = k - sum(int(r[c]) for r in inclusoes)
+        compativeis = [v for v in (0, 1) if round((resto + v) / n * 100) == alvo]
+        registrado = [int(r[c]) for r in inclusoes]
+        if len(inclusoes) == 1 and compativeis != registrado:
+            falhas.append(f'{c}: valores compatíveis {compativeis}, registrado {registrado}')
+    # LSTM é subconjunto da família recorrente nas regras do 03.
+    for r in novo:
+        assert int(r['LSTM (menção estrita)']) <= int(r['Recorrentes (LSTM/RNN/GRU)']), r['doi']
+
+    anos = Counter(int(r['ano']) for r in novo)
+    print('\nestudos por ano:', dict(sorted(anos.items())))
+    if dict(anos) != ANOS_PUBLICADOS:
+        falhas.append(f'anos {dict(sorted(anos.items()))} != {ANOS_PUBLICADOS}')
+    recentes = sum(v for a, v in anos.items() if 2023 <= a <= 2025)
+    if recentes != 33:
+        falhas.append(f'{recentes} estudos de 2023 a 2025; o artigo diz 33')
+
+    # Fluxo e amostras, contra os resultados registrados.
+    res = json.load(open(RESULTADOS, encoding='utf-8'))
+    fl = res['fluxo']
+    assert fl['apos_escopo'] + fl['busca_suplementar'] == fl['avaliados_resumo_integral']
+    excl = sum(fl['excluidos'].values())
+    assert fl['avaliados_resumo_integral'] - excl == fl['incluidos'] == n
+    busca = ler(BUSCA)
+    assert len(busca) == fl['busca_suplementar'] == res['busca_suplementar']['registros']
+    assert sum(r['situacao'] != 'incluído' for r in busca) == fl['excluidos']['busca_suplementar']
+    assert {r['doi'].lower() for r in busca if r['situacao'] == 'incluído'} == entra
+    li = res['leitura_integral']
+    assert set(li['excluidos']) == sai
+    assert all(c['doi'] in dois_originais for c in li['casos']), 'caso fora dos 53 originais'
+    triados = {r['doi'].strip().lower() for r in ler(TRIADOS)}
+    assert len(triados) == 70
+    sc = res['segunda_codificacao']
+    assert all(d['doi'] in triados for d in sc['discordancias'])
+    assert sc['amostra'] - sc['acordo'] == len(sc['discordancias'])
+    print(f'fluxo: {fl["apos_escopo"]} + {fl["busca_suplementar"]} = '
+          f'{fl["avaliados_resumo_integral"]} avaliados, {excl} excluídos, {n} incluídos')
+
+    if falhas:
+        print('\nNÃO CONFERE:')
+        for f in falhas:
+            print('  ' + f)
+        return 1
+    print('\nOK: os percentuais, os anos e o fluxo reproduzem o artigo do NDAE.')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

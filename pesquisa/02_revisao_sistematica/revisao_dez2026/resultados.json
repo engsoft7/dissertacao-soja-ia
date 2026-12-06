@@ -1,0 +1,65 @@
+{
+  "_fonte": "Artigo do V Simpósio Internacional do NDAE (revisão sistemática), versão de dezembro de 2026. São os resultados agregados e os casos nomeados no texto; as planilhas estudo a estudo das duas amostras não estão versionadas (ver README.md).",
+  "fluxo": {
+    "registros_recuperados": 4000,
+    "duplicatas": 1278,
+    "triados_titulo_resumo": 2722,
+    "excluidos_triagem": 1540,
+    "apos_escopo": 70,
+    "busca_suplementar": 7,
+    "avaliados_resumo_integral": 77,
+    "excluidos": {
+      "leitura_do_resumo_bases": 17,
+      "leitura_integral_amostra": 1,
+      "busca_suplementar": 6
+    },
+    "incluidos": 53
+  },
+  "busca_suplementar": {
+    "quando": "dezembro de 2026",
+    "onde": ["SciELO", "BDTD", "periódicos nacionais"],
+    "registros": 7,
+    "incluidos": 1,
+    "excluidos_pelos_criterios": 2,
+    "teses_fora_do_escopo": 4
+  },
+  "leitura_integral": {
+    "quando": "dezembro de 2026",
+    "amostra": 20,
+    "de": 53,
+    "sorteio": "estratificado por ano",
+    "codificador": "um único codificador, por inteligência artificial, sem segundo revisor humano",
+    "excluidos": ["10.1051/e3sconf/202130901162"],
+    "tecnica_principal_coincide": 17,
+    "r2_do_resumo_confirmados": 6,
+    "r2_do_resumo_total": 6,
+    "r2_so_no_texto_completo": 6,
+    "r2_em_lugar_nenhum": 8,
+    "validacao_so_no_texto_completo": 14,
+    "casos": [
+      {"doi": "10.3390/ijgi8050240", "achado": "técnica fora das categorias: rede profunda otimizada, validação deixando um ano de fora"},
+      {"doi": "10.1109/jstars.2024.3435699", "achado": "técnica fora das categorias (SCM-GAT); R² 0,79 só no texto completo, na validação cruzada 5-fold, e 0,70 em média testando cada ano à parte"},
+      {"doi": "10.1145/3409073.3409092", "achado": "técnica fora das categorias: rede neural autonormalizável; o resumo só sinaliza SVR/SVM, como comparador"},
+      {"doi": "10.15201/hungeobull.72.4.4", "achado": "melhor modelo diferente do resumo: 1D-CNN, e não Random Forest"},
+      {"doi": "10.1109/ijcnn52387.2021.9534388", "achado": "melhor modelo diferente do resumo: CNN-LSTM com processo gaussiano, e não o ensemble"},
+      {"doi": "10.1080/08839514.2022.2031823", "achado": "R² 0,87 sem validação descrita"},
+      {"doi": "10.1590/1413-7054202347002423", "achado": "resumo e resultados invertem os R² de MODIS (0,63) e MSI (0,60)"},
+      {"doi": "10.4025/actasciagron.v40i1.35250", "achado": "R² 0,727 na validação e 0,033 no teste"},
+      {"doi": "10.1016/j.scitotenv.2024.175764", "achado": "R² 0,96 confirmado, mas na soja, no teste, o GBM tem menor RMSE e maior R² que o XGBoost; o XGBoost só é melhor no MAE (39,47 contra 58,14)"},
+      {"doi": "10.54386/jam.v25i3.2232", "achado": "R² só no texto completo e por distrito (0,98 a 0,99), sem um R² único por estudo; fica fora da Figura 3"},
+      {"doi": "10.1051/e3sconf/202130901162", "achado": "modela só milho; excluído"}
+    ]
+  },
+  "segunda_codificacao": {
+    "quando": "dezembro de 2026",
+    "amostra": 20,
+    "de": 70,
+    "codificador": "segunda codificação independente, por inteligência artificial, sem segundo revisor humano",
+    "acordo": 18,
+    "kappa_de_cohen": 0.74,
+    "discordancias": [
+      {"doi": "10.1051/e3sconf/202130901162", "achado": "modela só milho", "desfecho": "excluído"},
+      {"doi": "10.4025/actasciagron.v46i1.67040", "achado": "estima a produtividade por fotos de smartphone de plantas e vagens (sensor proximal)", "desfecho": "mantido"}
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+registro,autoria,ano,instituicao_ou_veiculo,situacao,motivo,doi
+1,Pereira; Beker; Schmoeller,2024,Revista Pleiade,incluído,"estudo primário com Random Forest em 47 municípios do oeste do Paraná, 2008–2022; R² de 0,81 no teste",10.32915/pleiade.v18i45.1069
+2,Crusiol et al.,2023,,excluído,experimento em parcela com drone,
+3,Volpato,2020,,excluído,melhoramento genético com VANT,
+4,Santos,2023,UNESP,fora do escopo,tese (literatura cinzenta); a revisão cobre fontes indexadas,
+5,Guimarães,2019,USP,fora do escopo,tese (literatura cinzenta); a revisão cobre fontes indexadas,
+6,Schwalbert,2019,UFSM,fora do escopo,tese (literatura cinzenta); a revisão cobre fontes indexadas,
+7,Pereira,2024,Unioeste,fora do escopo,tese (literatura cinzenta); a revisão cobre fontes indexadas,

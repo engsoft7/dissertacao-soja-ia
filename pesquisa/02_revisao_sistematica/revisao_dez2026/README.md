@@ -11,8 +11,8 @@ Em dezembro de 2026 a revisão ganhou três etapas:
 
 1. **Busca suplementar** em SciELO, BDTD e periódicos nacionais: 7 registros.
    Um foi incluído, Pereira, Beker e Schmoeller (2024). Dois foram excluídos
-   pelos critérios e quatro são teses, que ficaram fora por serem literatura
-   cinzenta (`busca_suplementar.csv`).
+   pelos critérios e quatro são teses e dissertações, que ficaram fora por
+   serem literatura cinzenta (`busca_suplementar.csv`).
 2. **Leitura integral** de 20 dos 53 incluídos, sorteados com estratificação
    por ano. Um deles, Karuna et al. (2021), foi excluído porque modela só milho.
 3. **Segunda codificação da seleção**, independente, em 20 dos 70 estudos
@@ -30,7 +30,7 @@ O total continua 53 (`alteracoes.csv`):
 | Random Forest / XGBoost / regressão linear | 34% / 17% / 17% | 36% / 19% / 19% |
 | Redes rasas (MLP) | 19% | 17% |
 | Solo | 23% | 21% |
-| RMSE / R² | 34% / 25% | 36% / 26% |
+| RMSE / R² | 34% / 25% | 34% / 26% |
 
 ## Arquivos
 
@@ -38,7 +38,8 @@ O total continua 53 (`alteracoes.csv`):
 |---|---|
 | `alteracoes.csv` | O estudo que sai e o que entra, com a etapa e o motivo |
 | `codificacao_inclusoes.csv` | A codificação do estudo incluído, nas colunas da codificação original |
-| `busca_suplementar.csv` | Os 7 registros da busca suplementar e o destino de cada um |
+| `resumos_inclusoes.json` | O título e o resumo do estudo incluído, em português e em inglês (CC BY 4.0) |
+| `busca_suplementar.csv` | Os 7 registros da busca suplementar, o destino e o endereço de cada um |
 | `resultados.json` | O fluxo, os resultados agregados das duas amostras e os casos que o artigo nomeia |
 | `codifica_dez2026.py` | Aplica a troca à codificação original e confere tudo contra o artigo |
 | `codificacao_53_estudos_dez2026.csv` | A codificação dos 53 na versão de dezembro, gerada pelo script |
@@ -47,27 +48,45 @@ O total continua 53 (`alteracoes.csv`):
 python pesquisa/02_revisao_sistematica/revisao_dez2026/codifica_dez2026.py
 ```
 
-O script recalcula os percentuais da Figura 2, a distribuição por ano e o
-fluxo, e sai com erro se algum número não bater com o artigo. A auditoria de
-rastreabilidade (`.github/workflows/auditoria-rastreabilidade.yml`) roda o
-script a cada mudança nesta pasta.
+O script codifica o estudo incluído pelas regras de `../03_codifica_estudos.py`,
+aplicadas ao título e ao resumo em inglês, e confere a linha da tabela. Depois
+recalcula os percentuais das técnicas, variáveis, fontes e métricas, a
+distribuição por ano e o fluxo, e sai com erro se algum número não bater com o
+artigo. A auditoria de rastreabilidade
+(`.github/workflows/auditoria-rastreabilidade.yml`) roda o script a cada
+mudança nesta pasta.
+
+## Correção de 6 de dezembro de 2026
+
+A primeira versão desta pasta reconstruiu a linha de Pereira et al. (2024) a
+partir dos percentuais impressos no artigo. Com o resumo em mãos
+(`resumos_inclusoes.json`), as regras do `03` divergiram dela em duas colunas:
+
+- **RMSE vale 0.** O resumo só informa o R²; o RMSE aparece apenas na seção de
+  métodos.
+- **Manejo vale 1.** O padrão `management` casa com "agricultural management",
+  que no resumo é a finalidade do estudo, não uma variável. É um falso
+  positivo da regra, mas ela vale igual para os 53, então fica como está.
+
+A primeira codificação tinha lido o estudo além do resumo, contra o método que o
+artigo descreve. A linha passou a seguir as regras, e o artigo do NDAE foi
+corrigido: RMSE de 36% para 34% (resumo, abstract e seção 3) e manejo de 30%
+para 32% (seção 3). Os dois voltam a ser iguais aos da codificação original,
+porque o estudo excluído, Karuna et al. (2021), também tinha manejo 1 e RMSE 0.
 
 ## O que ainda não está aqui
 
-- **A codificação de Pereira et al. (2024) foi reconstruída, não lida do
-  resumo.** Com os outros 52 estudos fixos, cada coluna admite um único valor
-  que reproduz o percentual publicado no artigo, e o script confere isso coluna
-  a coluna: Random Forest, XGBoost, regressão linear, variáveis climáticas,
-  RMSE e R² valem 1; o resto vale 0. Falta versionar o resumo do estudo e
-  confirmar a linha pelas regras de `../03_codifica_estudos.py`.
 - **As planilhas estudo a estudo das duas amostras.** O repositório guarda os
   resultados agregados e os casos nomeados no artigo (`resultados.json`), mas
   não a lista dos 20 estudos lidos na íntegra, com a recodificação de cada um,
   nem a dos 20 da segunda codificação. Sem elas, o acordo de 17 em 20, os
   percentuais de omissão e o kappa de 0,74 não podem ser recalculados a partir
   do repositório.
-- **Os identificadores dos registros 2 a 7 da busca suplementar** (DOI ou
-  endereço no repositório institucional).
+- **Duas identificações da busca suplementar são prováveis, não certas.** O
+  registro de Crusiol et al. (2023) achado é um resumo expandido em anais da
+  Embrapa Soja, não um artigo. O de Guimarães é uma dissertação de mestrado da
+  USP defendida em 2020; o registro de dezembro dizia tese de 2019, e a busca
+  não achou tese de 2019 sobre o tema.
 
 ## Uso de inteligência artificial
 

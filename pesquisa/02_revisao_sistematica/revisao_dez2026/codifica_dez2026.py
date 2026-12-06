@@ -15,37 +15,43 @@ script parte da codificação original e aplica só essa troca:
 
 O total continua 53. O resultado vai para codificacao_53_estudos_dez2026.csv.
 
-A linha de Pereira et al. (2024) em codificacao_inclusoes.csv foi reconstruída
-a partir dos percentuais publicados no artigo: com os outros 52 estudos fixos,
-cada coluna admite um único valor que reproduz o percentual impresso. O script
-confere isso coluna a coluna. Falta conferi-la contra o resumo do estudo pelas
-regras de ../03_codifica_estudos.py, o que pede o resumo versionado.
+A linha de Pereira et al. (2024) em codificacao_inclusoes.csv segue as mesmas
+regras dos outros 52: o script aplica os padrões de ../03_codifica_estudos.py
+ao título e ao resumo versionados em resumos_inclusoes.json e confere a linha
+coluna a coluna.
 
 Uso:  python codifica_dez2026.py
 """
 import csv
+import importlib.util
 import json
 import os
+import re
 import sys
 from collections import Counter
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ORIGINAL = os.path.join(AQUI, '..', 'codificacao_53_estudos.csv')
 TRIADOS = os.path.join(AQUI, '..', 'estudos_triados.csv')
+REGRAS = os.path.join(AQUI, '..', '03_codifica_estudos.py')
 ALTERACOES = os.path.join(AQUI, 'alteracoes.csv')
 INCLUSOES = os.path.join(AQUI, 'codificacao_inclusoes.csv')
+RESUMOS = os.path.join(AQUI, 'resumos_inclusoes.json')
 BUSCA = os.path.join(AQUI, 'busca_suplementar.csv')
 RESULTADOS = os.path.join(AQUI, 'resultados.json')
 SAIDA = os.path.join(AQUI, 'codificacao_53_estudos_dez2026.csv')
 
 # O que o artigo do NDAE publica (Figura 2 e texto da seção 3), em % dos 53.
+# Manejo e RMSE foram corrigidos no artigo em 6/12/2026 (eram 30% e 36%): a
+# primeira versão codificou Pereira et al. (2024) pelo texto, e não pelo resumo
+# como diz o método. Ver o README.
 PUBLICADO = {
     'Recorrentes (LSTM/RNN/GRU)': 40, 'CNN': 36, 'Transformer': 17,
     'Random Forest': 36, 'SVR/SVM': 19, 'XGBoost': 19, 'Regressão linear': 19,
     'Rede neural rasa/MLP': 17,
-    'Climáticas': 43, 'Manejo': 30, 'Índices espectrais': 30, 'Solo': 21,
+    'Climáticas': 43, 'Manejo': 32, 'Índices espectrais': 30, 'Solo': 21,
     'MODIS': 21, 'Sentinel': 21, 'Landsat': 6, 'Google Earth Engine': 9,
-    'RMSE': 36, 'R²': 26, 'MAE': 19, 'MAPE': 6,
+    'RMSE': 34, 'R²': 26, 'MAE': 19, 'MAPE': 6,
 }
 # Figura 2a do artigo: estudos por ano.
 ANOS_PUBLICADOS = {2018: 3, 2019: 3, 2020: 3, 2021: 6, 2022: 5, 2023: 10,
@@ -59,6 +65,17 @@ def ler(caminho):
 
 def doi(linha):
     return linha['doi'].strip().lower()
+
+
+def codifica_pelas_regras(titulo, resumo):
+    """Aplica as regras do 03 a um título e resumo, como o 03 faz com os 53."""
+    spec = importlib.util.spec_from_file_location('regras03', REGRAS)
+    regras = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(regras)
+    texto = regras.sem_acento(titulo + ' ' + resumo)
+    return {rotulo: int(any(re.search(x, texto) for x in padroes))
+            for _, categorias in regras.BLOCOS
+            for rotulo, padroes in categorias.items()}
 
 
 def main():
@@ -78,6 +95,20 @@ def main():
     assert list(inclusoes[0].keys()) == colunas
     assert {doi(r) for r in inclusoes} == entra
 
+    # Cada inclusão, codificada pelas regras do 03 a partir do resumo versionado.
+    falhas = []
+    resumos = {e['doi'].lower(): e for e in
+               json.load(open(RESUMOS, encoding='utf-8'))['estudos']}
+    assert set(resumos) == entra, set(resumos) ^ entra
+    for r in inclusoes:
+        e = resumos[doi(r)]
+        pela_regra = codifica_pelas_regras(e['titulo_en'], e['abstract_en'])
+        assert set(pela_regra) == set(categorias), set(pela_regra) ^ set(categorias)
+        for c in categorias:
+            if int(r[c]) != pela_regra[c]:
+                falhas.append(f'{r["doi"]}, {c}: {r[c]} na tabela, {pela_regra[c]} pela regra do 03')
+    print(f'{len(inclusoes)} inclusão(ões) conferida(s) pelas regras do 03')
+
     novo = [r for r in original if doi(r) not in sai] + inclusoes
     n = len(novo)
     assert n == 53, n
@@ -89,9 +120,8 @@ def main():
     print(f'{n} estudos; sai {len(sai)}, entra {len(entra)}')
     print(f'gravado em {os.path.basename(SAIDA)}\n')
 
-    # Percentuais contra o artigo, e a linha reconstruída: só o valor
-    # registrado pode reproduzir o percentual impresso.
-    falhas = []
+    # Percentuais contra o artigo. Com os outros 52 fixos, só um valor da
+    # inclusão reproduz cada percentual impresso, e tem de ser o registrado.
     print(f'{"":<28}{"recalculado":>12}{"artigo":>8}')
     for c in categorias:
         k = sum(int(r[c]) for r in novo)

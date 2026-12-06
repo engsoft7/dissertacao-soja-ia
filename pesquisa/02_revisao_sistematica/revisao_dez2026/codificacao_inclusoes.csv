@@ -1,2 +1,2 @@
 titulo,ano,doi,Recorrentes (LSTM/RNN/GRU),LSTM (menção estrita),CNN,Random Forest,XGBoost,SVR/SVM,Rede neural rasa/MLP,Transformer,Regressão linear,Climáticas,Solo,Índices espectrais,Manejo,MODIS,Sentinel,Landsat,Google Earth Engine,RMSE,R²,MAE,MAPE
-Aplicação de machine learning na previsão da produtividade da soja,2024,10.32915/pleiade.v18i45.1069,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0
+Aplicação de machine learning na previsão da produtividade da soja,2024,10.32915/pleiade.v18i45.1069,0,0,0,1,1,0,0,0,1,1,0,0,1,0,0,0,0,0,1,0,0

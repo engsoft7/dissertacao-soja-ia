@@ -1,8 +1,8 @@
-registro,autoria,ano,instituicao_ou_veiculo,situacao,motivo,doi
-1,Pereira; Beker; Schmoeller,2024,Revista Pleiade,incluído,"estudo primário com Random Forest em 47 municípios do oeste do Paraná, 2008–2022; R² de 0,81 no teste",10.32915/pleiade.v18i45.1069
-2,Crusiol et al.,2023,,excluído,experimento em parcela com drone,
-3,Volpato,2020,,excluído,melhoramento genético com VANT,
-4,Santos,2023,UNESP,fora do escopo,tese (literatura cinzenta); a revisão cobre fontes indexadas,
-5,Guimarães,2019,USP,fora do escopo,tese (literatura cinzenta); a revisão cobre fontes indexadas,
-6,Schwalbert,2019,UFSM,fora do escopo,tese (literatura cinzenta); a revisão cobre fontes indexadas,
-7,Pereira,2024,Unioeste,fora do escopo,tese (literatura cinzenta); a revisão cobre fontes indexadas,
+registro,autoria,ano,instituicao_ou_veiculo,situacao,motivo,doi,endereco,observacao
+1,Pereira; Beker; Schmoeller,2024,"Revista Pleiade, v. 18, n. 45, p. 25-38",incluído,"estudo primário com Random Forest em 47 municípios do oeste do Paraná, 2008–2022; R² de 0,81 no teste",10.32915/pleiade.v18i45.1069,https://doi.org/10.32915/pleiade.v18i45.1069,resumo em resumos_inclusoes.json
+2,Crusiol et al.,2023,"Reunião de Pesquisa de Soja, 38., Londrina: Embrapa Soja (resumo expandido, p. 37-39)",excluído,experimento em parcela com drone,,http://www.alice.cnptia.embrapa.br/alice/handle/doc/1156467,"identificação provável: é resumo expandido em anais, não artigo; estima a produtividade por bandas espectrais de drone e de satélite"
+3,Volpato,2020,"UFV, tese (Genética e Melhoramento)",excluído,melhoramento genético com VANT,,https://locus.ufv.br//handle/123456789/28715,"também é tese; foi excluída pelo critério: fenotipagem da data de maturação da soja, não previsão de produtividade"
+4,Santos,2023,"UNESP Jaboticabal, tese (Agronomia)",fora do escopo,tese (literatura cinzenta; a revisão cobre fontes indexadas),,https://hdl.handle.net/11449/251633,
+5,Guimarães,2020,"ICMC/USP, dissertação de mestrado",fora do escopo,dissertação (literatura cinzenta; a revisão cobre fontes indexadas),10.11606/D.55.2020.tde-09062020-123106,,"identificação provável: o registro de dezembro dizia tese de 2019; a busca não achou tese de 2019 sobre o tema, e o registro mais próximo é esta dissertação, defendida em 21/02/2020"
+6,Schwalbert,2019,"UFSM, tese",fora do escopo,tese (literatura cinzenta; a revisão cobre fontes indexadas),,http://repositorio.ufsm.br/handle/1/19493,trata de milho e soja
+7,Pereira,2024,"Unioeste Cascavel, tese (Engenharia Agrícola)",fora do escopo,tese (literatura cinzenta; a revisão cobre fontes indexadas),,https://tede.unioeste.br/handle/tede/7468,

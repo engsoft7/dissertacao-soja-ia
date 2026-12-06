@@ -7,7 +7,7 @@ dissertação, dos slides da defesa e do artigo do ERAMIA, já submetido.
 
 ## O que mudou
 
-Em dezembro de 2026 a revisão ganhou três etapas:
+Em dezembro de 2026 a revisão ganhou quatro etapas:
 
 1. **Busca suplementar** em SciELO, BDTD e periódicos nacionais: 7 registros.
    Um foi incluído, Pereira, Beker e Schmoeller (2024). Dois foram excluídos
@@ -15,39 +15,40 @@ Em dezembro de 2026 a revisão ganhou três etapas:
    serem literatura cinzenta (`busca_suplementar.csv`).
 2. **Leitura integral** de 20 dos 53 incluídos, sorteados com estratificação
    por ano. Um deles, Karuna et al. (2021), foi excluído porque modela só milho.
-   A planilha dessa leitura não foi encontrada, e a leitura foi refeita nos 48
-   (seção abaixo).
+   A planilha dessa leitura não foi encontrada.
 3. **Segunda codificação da seleção**, cega, nos 70 estudos triados: acordo em
    52 dos 70 (74%), kappa de Cohen de 0,47. Cinco estudos saíram por erros da
    seleção visíveis no próprio resumo (seção abaixo).
+4. **Leitura integral dos 48** que restaram, no lugar da amostra de 20. Quatro
+   estudos não confirmaram a inclusão no texto completo e saíram (seção abaixo).
 
-O total passa a 48 (`alteracoes.csv`):
+O total passa a 44 (`alteracoes.csv`):
 
 | | Original | Dezembro de 2026 |
 |---|---|---|
 | Avaliados pelo resumo integral | 70 | 77 (70 + 7 da busca suplementar) |
-| Excluídos | 17 | 29 (17 + 1 na leitura integral + 5 na segunda codificação + 6 da busca suplementar) |
-| Incluídos | 53 | 48 |
-| Estudos de 2021 / 2023 / 2024 | 7 / 10 / 15 | 4 / 8 / 15 |
-| Redes recorrentes / convolucionais / Transformer | 42% / 38% / 17% | 42% / 38% / 19% |
-| Random Forest / XGBoost / SVR / regressão linear | 34% / 17% / 19% / 17% | 40% / 21% / 21% / 21% |
-| Redes rasas (MLP) | 19% | 17% |
-| Climáticas / manejo / índices espectrais / solo | 43% / 32% / 30% / 23% | 46% / 33% / 31% / 21% |
-| MODIS / Sentinel / Google Earth Engine | 21% / 21% / 9% | 23% / 23% / 10% |
-| RMSE / R² / MAE | 34% / 25% / 19% | 38% / 27% / 21% |
+| Excluídos | 17 | 33 (17 + 1 na leitura integral da amostra + 5 na segunda codificação + 4 na leitura integral dos 48 + 6 da busca suplementar) |
+| Incluídos | 53 | 44 |
+| Estudos de 2021 / 2023 / 2024 | 7 / 10 / 15 | 3 / 8 / 12 |
+| Redes recorrentes / convolucionais / Transformer | 42% / 38% / 17% | 43% / 39% / 18% |
+| Random Forest / XGBoost / SVR / regressão linear | 34% / 17% / 19% / 17% | 43% / 23% / 20% / 20% |
+| Redes rasas (MLP) | 19% | 14% |
+| Climáticas / manejo / índices espectrais / solo | 43% / 32% / 30% / 23% | 45% / 34% / 34% / 23% |
+| MODIS / Sentinel / Google Earth Engine | 21% / 21% / 9% | 25% / 23% / 11% |
+| RMSE / R² / MAE | 34% / 25% / 19% | 41% / 30% / 23% |
 | R² do melhor modelo informado | 16 estudos | 15 estudos (mediana 0,79) |
 
 ## Arquivos
 
 | Arquivo | Conteúdo |
 |---|---|
-| `alteracoes.csv` | Os 6 estudos que saem e o que entra, com a etapa e o motivo |
+| `alteracoes.csv` | Os 10 estudos que saem e o que entra, com a etapa e o motivo |
 | `codificacao_inclusoes.csv` | A codificação do estudo incluído, nas colunas da codificação original |
 | `resumos_inclusoes.json` | O título e o resumo do estudo incluído, em português e em inglês (CC BY 4.0) |
 | `busca_suplementar.csv` | Os 7 registros da busca suplementar, o destino e o endereço de cada um |
-| `resultados.json` | O fluxo, os resultados agregados das duas amostras e os casos que o artigo nomeia |
+| `resultados.json` | O fluxo, os resultados agregados de cada etapa (os de dezembro como histórico) e os casos que o artigo nomeia |
 | `codifica_dez2026.py` | Aplica as alterações à codificação original e confere tudo contra o artigo |
-| `codificacao_dez2026.csv` | A codificação dos 48 na versão de dezembro, gerada pelo script |
+| `codificacao_dez2026.csv` | A codificação dos 44 na versão de dezembro, gerada pelo script |
 | `segunda_codificacao_protocolo.md` | Como a segunda codificação cega dos 70 foi feita |
 | `segunda_codificacao_70.csv` | A decisão original e a da segunda codificação, com critério e justificativa, para cada um dos 70 |
 | `concordancia_selecao.py` | Recalcula o acordo e o kappa e confere com `resultados.json` |
@@ -89,8 +90,8 @@ corrigido: RMSE de 36% para 34% (resumo, abstract e seção 3) e manejo de 30%
 para 32% (seção 3). Os dois voltam a ser iguais aos da codificação original,
 porque o estudo excluído, Karuna et al. (2021), também tinha manejo 1 e RMSE 0.
 
-Essa versão, ainda com 53 estudos, foi substituída no mesmo dia pela de 48,
-descrita a seguir.
+Essa versão, ainda com 53 estudos, foi substituída no mesmo dia pela de 48 e
+depois pela de 44, descritas a seguir.
 
 ## Segunda codificação cega dos 70 triados (6 de dezembro de 2026)
 
@@ -124,7 +125,8 @@ As outras 13 dependem da interpretação dos critérios e ficaram como estavam:
   nem sensor proximal. O Quadro 3 da dissertação exige escala regional, mas a
   seleção original e o artigo do NDAE aceitam talhão com satélite.
 - **1 caso limítrofe de melhoramento:** 10.1371/journal.pone.0252402, que prevê
-  a produtividade a partir de genótipos de ensaios de soja e do clima.
+  a produtividade a partir de genótipos de ensaios de soja e do clima. Ele
+  saiu depois, na leitura integral dos 48.
 - **1 estudo só de milho já excluído na leitura integral:** Karuna et al. (2021).
 - **1 estudo excluído na seleção original que a segunda codificação inclui:**
   10.13052/jmm1550-4646.1837.
@@ -185,8 +187,9 @@ Schmoeller, 2024).
 | 10.1109/igarss53475.2024.10641426 | Sem métrica da estimativa: avalia só métodos de explicabilidade (XAI) de uma CNN |
 | 10.18011/bioeng.2024.v18.1211 | Parcela experimental com 16 cultivares, com medidas nas plantas e SPAD (sensor proximal) |
 
-Nenhum dos quatro informa o R² no resumo, então a Figura 3 e a Tabela 1 do
-artigo não dependem deles. Por ora, eles continuam no conjunto de 48.
+Os quatro saíram do conjunto do artigo do NDAE, que passa a 44. Nenhum deles
+informa o R² no resumo, então a Figura 3 e a Tabela 1 do artigo não mudam. As
+medidas acima são sobre os 48 lidos, como registrado no protocolo.
 
 As categorias de técnica de modelos com atenção variaram entre os lotes (por
 exemplo, LSTM com atenção como `Recorrentes` num lote e `Recorrentes+Transformer`

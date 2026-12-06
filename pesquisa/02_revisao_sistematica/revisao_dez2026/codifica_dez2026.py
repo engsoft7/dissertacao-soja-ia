@@ -6,15 +6,16 @@ números publicados no artigo do V Simpósio Internacional do NDAE.
 Por que é uma camada à parte: a codificação original dos 53 estudos
 (../codificacao_53_estudos.csv) é a base da dissertação, dos slides da defesa e
 do artigo do ERAMIA, já submetido. Ela não muda. Em dezembro de 2026 a revisão
-ganhou três etapas — busca suplementar, leitura integral de uma amostra e
-segunda codificação da seleção —, que mudaram o conjunto. Este script parte da
-codificação original e aplica só as mudanças registradas em alteracoes.csv:
+ganhou busca suplementar, leitura integral e segunda codificação da seleção,
+que mudaram o conjunto. Este script parte da codificação original e aplica só
+as mudanças registradas em alteracoes.csv:
 
-  sai   1 estudo na leitura integral (modela só milho)
+  sai   1 estudo na leitura integral da amostra de 20 (modela só milho)
   sai   5 estudos na segunda codificação cega dos 70 triados (6/12/2026)
+  sai   4 estudos na leitura integral dos 48 (6/12/2026)
   entra 1 estudo da busca suplementar (Pereira; Beker; Schmoeller, 2024)
 
-O total passa a 48. O resultado vai para codificacao_dez2026.csv.
+O total passa a 44. O resultado vai para codificacao_dez2026.csv.
 
 A linha de Pereira et al. (2024) em codificacao_inclusoes.csv segue as mesmas
 regras dos outros 52: o script aplica os padrões de ../03_codifica_estudos.py
@@ -43,21 +44,22 @@ RESULTADOS = os.path.join(AQUI, 'resultados.json')
 SAIDA = os.path.join(AQUI, 'codificacao_dez2026.csv')
 
 # O que o artigo do NDAE publica (Figura 2 e texto da seção 3), em % dos estudos incluídos.
-# Valores da versão de 6/12/2026, com 48 estudos: a segunda codificação cega
-# tirou 5 erros da seleção, e Pereira et al. (2024) foi codificado pelo resumo.
+# Valores da versão de 6/12/2026, com 44 estudos: a segunda codificação cega
+# tirou 5 erros da seleção, a leitura integral dos 48 tirou 4 estudos que não
+# confirmaram a inclusão, e Pereira et al. (2024) foi codificado pelo resumo.
 # Ver o README.
 PUBLICADO = {
-    'Recorrentes (LSTM/RNN/GRU)': 42, 'CNN': 38, 'Transformer': 19,
-    'Random Forest': 40, 'SVR/SVM': 21, 'XGBoost': 21, 'Regressão linear': 21,
-    'Rede neural rasa/MLP': 17,
-    'Climáticas': 46, 'Manejo': 33, 'Índices espectrais': 31, 'Solo': 21,
-    'MODIS': 23, 'Sentinel': 23, 'Landsat': 6, 'Google Earth Engine': 10,
-    'RMSE': 38, 'R²': 27, 'MAE': 21, 'MAPE': 6,
+    'Recorrentes (LSTM/RNN/GRU)': 43, 'CNN': 39, 'Transformer': 18,
+    'Random Forest': 43, 'SVR/SVM': 20, 'XGBoost': 23, 'Regressão linear': 20,
+    'Rede neural rasa/MLP': 14,
+    'Climáticas': 45, 'Manejo': 34, 'Índices espectrais': 34, 'Solo': 23,
+    'MODIS': 25, 'Sentinel': 23, 'Landsat': 7, 'Google Earth Engine': 11,
+    'RMSE': 41, 'R²': 30, 'MAE': 23, 'MAPE': 7,
 }
 # Figura 2a do artigo: estudos por ano.
-ANOS_PUBLICADOS = {2018: 3, 2019: 3, 2020: 3, 2021: 4, 2022: 5, 2023: 8,
-                   2024: 15, 2025: 7}
-RECENTES_PUBLICADOS = 30  # estudos de 2023 a 2025, no resumo e na seção 3
+ANOS_PUBLICADOS = {2018: 3, 2019: 3, 2020: 3, 2021: 3, 2022: 5, 2023: 8,
+                   2024: 12, 2025: 7}
+RECENTES_PUBLICADOS = 27  # estudos de 2023 a 2025, no resumo e na seção 3
 
 
 def ler(caminho):
@@ -164,11 +166,16 @@ def main():
     assert {r['doi'].lower() for r in busca if r['situacao'] == 'incluído'} == entra
     li = res['leitura_integral']
     cega = res['segunda_codificacao_cega_70']
-    assert set(li['excluidos']) | set(cega['excluidos_do_conjunto']) == sai
+    li48 = res['leitura_integral_48']
+    assert set(li['excluidos']) | set(cega['excluidos_do_conjunto']) | \
+        set(li48['excluidos_do_conjunto']) == sai
     assert len(cega['excluidos_do_conjunto']) == fl['excluidos']['segunda_codificacao_cega']
+    assert len(li48['excluidos_do_conjunto']) == fl['excluidos']['leitura_integral_48']
+    assert set(li48['excluidos_do_conjunto']) == set(li48['inclusao_nao_confirmada'])
     etapas = Counter(r['etapa'] for r in alteracoes if r['acao'] == 'exclui')
     assert sorted(etapas.values()) == sorted([fl['excluidos']['leitura_integral_amostra'],
-                                              fl['excluidos']['segunda_codificacao_cega']]), etapas
+                                              fl['excluidos']['segunda_codificacao_cega'],
+                                              fl['excluidos']['leitura_integral_48']]), etapas
     assert all(c['doi'] in dois_originais for c in li['casos']), 'caso fora dos 53 originais'
     triados = {r['doi'].strip().lower() for r in ler(TRIADOS)}
     assert len(triados) == 70

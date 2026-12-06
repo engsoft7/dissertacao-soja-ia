@@ -1,5 +1,5 @@
 {
-  "_fonte": "Artigo do V Simpósio Internacional do NDAE (revisão sistemática), versão de dezembro de 2026. São os resultados agregados e os casos nomeados no texto; as planilhas estudo a estudo das duas amostras não estão versionadas (ver README.md).",
+  "_fonte": "Artigo do V Simpósio Internacional do NDAE (revisão sistemática), versão de dezembro de 2026. São os resultados agregados e os casos nomeados no texto; as planilhas estudo a estudo das duas amostras de dezembro não foram encontradas, e as duas etapas foram refeitas e versionadas em 6/12/2026 (ver README.md).",
   "fluxo": {
     "registros_recuperados": 4000,
     "duplicatas": 1278,
@@ -12,9 +12,10 @@
       "leitura_do_resumo_bases": 17,
       "leitura_integral_amostra": 1,
       "busca_suplementar": 6,
-      "segunda_codificacao_cega": 5
+      "segunda_codificacao_cega": 5,
+      "leitura_integral_48": 4
     },
-    "incluidos": 48
+    "incluidos": 44
   },
   "busca_suplementar": {
     "quando": "dezembro de 2026",
@@ -80,7 +81,7 @@
     "kappa_de_cohen": 0.47,
     "discordancias": 18,
     "excluidos_do_conjunto": ["10.61463/ijset.icmmsa-2023.101", "10.1109/icot54518.2021.9680618", "10.3389/fpls.2022.1096619", "10.3390/rs13132555", "10.4025/actasciagron.v46i1.67040"],
-    "nota_exclusoes": "Das 18 discordâncias, 5 apontam erros claros da seleção original pelos próprios resumos e saíram do conjunto; as outras 13 ficaram como estavam: 10 dependem do critério de escala (7 em talhão e 3 experimentos de campo, que o Quadro 3 exclui e os critérios do artigo do NDAE aceitam), 1 é caso limítrofe de melhoramento (10.1371/journal.pone.0252402), 1 é o estudo só de milho já excluído na leitura integral e 1 é estudo excluído na seleção original que a segunda codificação inclui (10.13052/jmm1550-4646.1837)."
+    "nota_exclusoes": "Das 18 discordâncias, 5 apontam erros claros da seleção original pelos próprios resumos e saíram do conjunto; as outras 13 ficaram como estavam: 10 dependem do critério de escala (7 em talhão e 3 experimentos de campo, que o Quadro 3 exclui e os critérios do artigo do NDAE aceitam), 1 é caso limítrofe de melhoramento (10.1371/journal.pone.0252402, que depois saiu na leitura integral dos 48), 1 é o estudo só de milho já excluído na leitura integral e 1 é estudo excluído na seleção original que a segunda codificação inclui (10.13052/jmm1550-4646.1837)."
   },
   "leitura_integral_48": {
     "quando": "6 de dezembro de 2026",
@@ -91,6 +92,17 @@
     "lidos": 48,
     "texto_nao_obtido": [],
     "inclusao_nao_confirmada": ["10.1007/s43621-024-00254-x", "10.1109/igarss53475.2024.10641426", "10.1371/journal.pone.0252402", "10.18011/bioeng.2024.v18.1211"],
+    "excluidos_do_conjunto": ["10.1007/s43621-024-00254-x", "10.1109/igarss53475.2024.10641426", "10.1371/journal.pone.0252402", "10.18011/bioeng.2024.v18.1211"],
+    "nota_exclusoes": "Os 4 que não confirmam a inclusão saíram do conjunto do artigo do NDAE, que passa a 44; as medidas acima são sobre os 48 lidos, como registrado no protocolo.",
+    "casos": [
+      {"doi": "10.1016/j.scitotenv.2024.175764", "achado": "melhor modelo diferente do resumo: o resumo dá o XGBoost; na soja, no teste, o GBM tem R² 0,9727 e RMSE 87,51 contra 0,9626 e 102,39"},
+      {"doi": "10.1080/08839514.2022.2031823", "achado": "R² 0,87 sem desenho de validação descrito"},
+      {"doi": "10.1590/1413-7054202347002423", "achado": "resumo e resultados trocam os R² de MODIS e MSI (0,63 e 0,60)"},
+      {"doi": "10.4025/actasciagron.v40i1.35250", "achado": "R² 0,727 na validação e 0,033 no teste"},
+      {"doi": "10.1002/agj2.20729", "achado": "R² 0,88 no MATOPIBA com validação cruzada aleatória, que mistura as safras"},
+      {"doi": "10.1002/jsfa.11713", "achado": "R² 0,81 no MATOPIBA com validação cruzada 10-fold aleatória, que mistura as safras"},
+      {"doi": "10.32915/pleiade.v18i45.1069", "achado": "R² 0,81 no Paraná com divisão aleatória 80/20 das observações, que mistura as safras"}
+    ],
     "resumo_indica_tecnica": 43,
     "tecnica_principal_coincide": 41,
     "r2_no_resumo": 15,

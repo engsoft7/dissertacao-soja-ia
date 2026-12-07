@@ -197,6 +197,15 @@ em outro), mas cada estudo foi codificado da mesma forma no resumo e nos
 resultados, e a comparação não muda. As dúvidas do codificador estão na coluna
 `observacao`.
 
+**O DOI de Patel e Bunkar (2025) está certo.** O codificador anotou em
+`observacao` que o PDF imprime 10.54386/jam.v27i2.2917, e não o ...2971 do
+registro da OpenAlex usado na revisão. A consulta de 7/12/2026 à Crossref e ao
+doi.org, feita pelo workflow `le-documentos-publicos.yml` (URLs em
+`pesquisa/07_referencias/documentos_publicos.txt`), mostra que o 2971 resolve
+para o artigo de Patel e Bunkar (J. Agrometeorol. 27(2):227–229) e que o 2917 é
+outro artigo do mesmo número (tendência de chuva e temperatura no vale de
+Nubra, Ladakh, p. 221–226). O erro está no PDF; nada muda na revisão.
+
 ## O que ainda não está aqui
 
 - **A planilha da leitura integral de dezembro.** A lista dos 20 estudos lidos
@@ -205,9 +214,6 @@ resultados, e a comparação não muda. As dúvidas do codificador estão na col
   foi refeita nos 48 e está versionada (`leitura_integral_48.csv`). A lista da
   segunda codificação de dezembro também não foi encontrada, mas essa etapa foi
   refeita nos 70 e está versionada.
-- **O DOI de Patel e Bunkar (2025).** O registro da OpenAlex, usado em toda a
-  revisão, dá 10.54386/jam.v27i2.2971; o PDF do artigo imprime
-  10.54386/jam.v27i2.2917. Falta conferir qual dos dois resolve.
 - **Uma identificação da busca suplementar é provável, não certa.** O
   registro de Crusiol et al. (2023) achado é um resumo expandido em anais da
   Embrapa Soja, não um artigo; o desfecho (excluído, parcela com drone) não

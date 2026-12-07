@@ -32,11 +32,21 @@ import java.util.concurrent.TimeUnit
 /** Versão dos modelos em assets. Sobe junto com eles, num aplicativo novo. */
 internal const val VERSAO_EMBUTIDA = 1
 
-/** Os arquivos do repositório: o único lugar de onde o aplicativo aceita modelo. */
-internal const val ORIGEM_PERMITIDA = "https://raw.githubusercontent.com/engsoft7/dissertacao-soja-ia/"
+/**
+ * Os arquivos do repositório: o único lugar de onde o aplicativo aceita modelo.
+ * O repositório voltou a se chamar agrointeligencia em 7/12/2026. Até a 2.10.2
+ * o aplicativo só aceita o nome anterior, que o GitHub redireciona; daqui em
+ * diante aceita os dois, e o anúncio da API pode passar ao nome novo quando
+ * as versões antigas saírem de uso.
+ */
+internal val ORIGENS_PERMITIDAS = listOf(
+    "https://raw.githubusercontent.com/engsoft7/agrointeligencia/",
+    "https://raw.githubusercontent.com/engsoft7/dissertacao-soja-ia/",
+)
 
 /** Depois da origem, o commit inteiro (40 dígitos) e o caminho: um endereço que não muda. */
-private val ENDERECO = Regex(Regex.escape(ORIGEM_PERMITIDA) + "[0-9a-f]{40}/[A-Za-z0-9_./-]+")
+private val ENDERECO = Regex(
+    ORIGENS_PERMITIDAS.joinToString("|", "(?:", ")") { Regex.escape(it) } + "[0-9a-f]{40}/[A-Za-z0-9_./-]+")
 
 private const val PASTA = "contador"
 private const val INTERVALO_MS = 24L * 60 * 60 * 1000

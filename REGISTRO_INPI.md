@@ -230,6 +230,7 @@ cd /tmp/conferencia && <comando acima>
 | Tag `v2.7.0` (16/11/2026) — app 2.10.0: gráfico de velas de trader, imagens da loja a cada versão, ficha com os cinco estados e segurança | 224 | 43.811 | `90bb3debc72dbe46d2904be54bc96d7e8095f6ecf404cf88fd04b4730aa7dd08` |
 | Tag `v2.7.1` (16/11/2026) — app 2.10.1 sem o cartão de fotos para treino, e Dependabot para as actions | 224 | 43.447 | `cbc1f41964c0084d2dd9f5258bf45c06ef2c3325acd0e5cb34fe369628d84599` |
 | Tag `v2.7.2` (01/12/2026) — app 2.10.2 — backup e restauração do Caderno da Safra | 227 | 43.803 | `12ad048d282046c9bc89ced1cde0abfc197aed200bf6480bfd5c0db4d62d1fd3` |
+| Tag `v2.7.3` (07/12/2026) — app 2.10.3 — fonte de preços da CONAB pela página do gov.br e contador aceita o repositório renomeado | 236 | 45.480 | `1af256f1dd9c93461d06bc1a234039196ba7897f1a3af355595f414b00c0b506` |
 
 A `v2.3.8` (DOI 10.5281/zenodo.22348036) acrescenta os três geradores do
 manuscrito submetido à CEA em `pesquisa/05_artigo/` — são os primeiros
@@ -1010,6 +1011,64 @@ arquivos e 43.803 linhas. O DOI de versão desta etiqueta é
 10.5281/zenodo.24723185, atribuído pelo Zenodo no depósito disparado pela
 publicação do Release em 01/12/2026.
 
+A `v2.7.3` foi registrada pelo workflow `registra-doi.yml` na publicação do
+Release, em 07/12/2026, com o título “v2.7.3 — App 2.10.3 — fonte de preços da
+CONAB pela página do gov.br e contador aceita o repositório renomeado”. Em
+relação à `v2.7.2`, entram 10 arquivos-fonte
+(`pesquisa/02_revisao_sistematica/05_valida_rastreabilidade.py`,
+`pesquisa/02_revisao_sistematica/revisao_dez2026/codifica_dez2026.py`,
+`pesquisa/02_revisao_sistematica/revisao_dez2026/concordancia_selecao.py`,
+`pesquisa/02_revisao_sistematica/revisao_dez2026/leitura_integral_48.py`,
+`software/api_backend/diagnostico_convergencia.py`,
+`software/api_backend/operacao.py`, `software/api_backend/test_health.py`,
+`software/automacao_github/revisa_documentos_mestrado.py`,
+`software/dashboard_web/diagnostico_meta_streamlit.py` e
+`software/dashboard_web/test_documentacao_estados.py`); mudam 42
+(`pesquisa/01_coleta_dados/01_coleta_gee_sem_mascara.py`,
+`pesquisa/02_revisao_sistematica/01_busca_bases_abertas.py`,
+`pesquisa/02_revisao_sistematica/03_codifica_estudos.py`,
+`pesquisa/05_artigo/confere_doi_referencias.py`,
+`pesquisa/05_artigo/gera_carta_cea.py`,
+`pesquisa/05_artigo/gera_manuscrito_cea.py`,
+`pesquisa/05_artigo/procura_preprint_ssrn.py`,
+`pesquisa/07_referencias/confere_listas.py`,
+`pesquisa/07_referencias/confere_obras_classicas.py`,
+`pesquisa/09_contagem_por_imagem/confere_inacessiveis.py`,
+`pesquisa/09_contagem_por_imagem/varre_literatura.py`,
+`software/api_backend/api.py`, `software/api_backend/precos_conab.py`,
+`software/api_backend/tempo.py`, `software/api_backend/test_estados.py`,
+`software/api_backend/test_precos_conab.py`,
+`software/api_backend/test_tempo.py`, `software/api_backend/test_validacao.py`,
+`software/aplicativo_mobile/app/build.gradle.kts`,
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/ApiService.kt`,
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/AtualizaContador.kt`,
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/Comum.kt`,
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/ContadorVagens.kt`,
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/Fala.kt`,
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/FontesOficiais.kt`,
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/MainActivity.kt`,
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/Mercado.kt`,
+`software/aplicativo_mobile/app/src/test/java/com/agrointeligencia/app/AtualizaContadorTest.kt`,
+`software/aplicativo_mobile/app/src/test/java/com/agrointeligencia/app/RespostasTest.kt`,
+`software/automacao_github/auditoria_numeros.py`,
+`software/automacao_github/colab_baixa_conab.py`,
+`software/automacao_github/coleta_plantio.py`,
+`software/automacao_github/coleta_precos_conab.py`,
+`software/automacao_github/consulta_doi_zenodo.py`,
+`software/automacao_github/diagnostica_conab_cda.py`,
+`software/automacao_github/test_coleta_plantio.py`,
+`software/automacao_github/test_coleta_precos_conab.py`,
+`software/automacao_github/teste_api.py`, `software/dashboard_web/app.py`,
+`software/dashboard_web/data/loaders.py`, `software/dashboard_web/model.py` e
+`software/dashboard_web/test_robustez_painel.py`); sai 1
+(`software/dashboard_web/test_meta.py`).
+
+O resumo criptográfico da `v2.7.3` foi calculado pelo mesmo workflow sobre uma
+cópia limpa da etiqueta (commit `53143bf`), com o critério do comando acima: 236
+arquivos e 45.480 linhas. O DOI de versão desta etiqueta é
+10.5281/zenodo.24921735, atribuído pelo Zenodo no depósito disparado pela
+publicação do Release em 07/12/2026.
+
 Os treze valores registrados antes da `v2.4.2` foram recalculados em 22/10/2026
 a partir de cópias limpas dos respectivos commits, e conferem; o da `v2.4.2` foi
 calculado pela primeira vez na mesma data. A tag da defesa é a `v2.3.7`, e é do
@@ -1268,6 +1327,7 @@ O software está atualmente publicado sob **Licença MIT** (permissiva).
 - **DOI da `v2.6.2`:** 10.5281/zenodo.24281916
 - **DOI da `v2.7.0`:** 10.5281/zenodo.24288687
 - **DOI da `v2.7.1`:** 10.5281/zenodo.24294668
-- **DOI da versão mais recente (`v2.7.2`):** 10.5281/zenodo.24723185
+- **DOI da `v2.7.2`:** 10.5281/zenodo.24723185
+- **DOI da versão mais recente (`v2.7.3`):** 10.5281/zenodo.24921735
 - **Painel Web:** https://soja-para.streamlit.app
 - **API Render:** https://agrointeligencia-api.onrender.com

@@ -3,7 +3,7 @@
 # causou instabilidade). As faixas incluem as versões testadas do app.
 # 1.51 é a primeira em que st.plotly_chart aceita width="stretch", que substitui
 # o use_container_width obsoleto; o teto evita que um major novo entre sozinho.
-streamlit>=1.67.0,<2
+streamlit>=1.68.0,<2
 altair>=6.3.0,<7
 pandas>=3.0.6,<3.1
 numpy>=2.4.6,<2.6

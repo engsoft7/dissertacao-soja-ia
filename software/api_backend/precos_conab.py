@@ -24,7 +24,11 @@ ARQUIVO = Path(__file__).resolve().parents[2] / "pesquisa" / "dados" / "conab" /
 FONTE = "CONAB, preço da soja em grão recebido pelo produtor, média do mês no estado"
 FONTE_REGIONAL = "CONAB, preço semanal regional da soja em grão recebido pelo produtor, por região geográfica imediata"
 ARQUIVO_REGIONAL = ARQUIVO.with_name("precos_soja_semanal_regiao_imediata.csv")
-URL = "https://portaldeinformacoes.conab.gov.br/download-arquivos.html"
+# O link mostrado com o preço é a página de preços da CONAB no gov.br, a mesma
+# da tela Sobre do aplicativo (FontesOficiais.kt). A coleta continua baixando os
+# arquivos do portal de informações (coleta_precos_conab.py), que está, desde
+# dezembro de 2026, com certificado HTTPS de outro nome.
+URL = "https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/precos-agropecuarios"
 PRECO_MIN, PRECO_MAX = 40.0, 400.0
 
 _cache: dict = {}

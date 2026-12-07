@@ -118,8 +118,8 @@ Abra `software/aplicativo_mobile/` no Android Studio. Os workflows do GitHub tam
 
 ## Qualidade e segurança
 
-- [GitHub Actions](https://github.com/engsoft7/dissertacao-soja-ia/actions) executa testes, análises e automações.
-- [CodeQL](https://github.com/engsoft7/dissertacao-soja-ia/security/code-scanning) analisa Python, GitHub Actions e Kotlin/Android.
+- [GitHub Actions](https://github.com/engsoft7/agrointeligencia/actions) executa testes, análises e automações.
+- [CodeQL](https://github.com/engsoft7/agrointeligencia/security/code-scanning) analisa Python, GitHub Actions e Kotlin/Android.
 - Não publique tokens, credenciais, chaves de assinatura ou arquivos de ambiente.
 - Para reportar vulnerabilidades, consulte [SECURITY.md](SECURITY.md).
 - Consulte a [política de privacidade do aplicativo](https://engsoft7.com.br/agrointeligencia/politica-de-privacidade/).

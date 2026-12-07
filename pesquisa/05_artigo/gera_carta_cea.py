@@ -129,7 +129,7 @@ p('The dataset assembled for this study — 49,342 municipality-season records f
   'including those written to answer the objections above — is openly archived at '
   'Zenodo under DOI 10.5281/zenodo.22739059, the version cited in the manuscript, '
   'and available at '
-  'https://github.com/engsoft7/dissertacao-soja-ia. Every numerical claim in the '
+  'https://github.com/engsoft7/agrointeligencia. Every numerical claim in the '
   'manuscript can be recomputed from that deposit.')
 
 p('The work is original and is not under consideration by any other journal. It is '

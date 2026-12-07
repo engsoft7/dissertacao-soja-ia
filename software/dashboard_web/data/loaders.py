@@ -21,7 +21,7 @@ def data_atualizacao() -> str | None:
     try:
         import urllib.request
         import re
-        url = "https://github.com/engsoft7/dissertacao-soja-ia/commits/main/pesquisa/dados"
+        url = "https://github.com/engsoft7/agrointeligencia/commits/main/pesquisa/dados"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         html = urllib.request.urlopen(req, timeout=5).read().decode("utf-8")
         padrao = r'<relative-time[^>]*datetime="([^"]+)"'

@@ -155,3 +155,22 @@ navegador https://www.gov.br/agricultura/pt-br/assuntos/sanidade-animal-e-vegeta
 # Os preços agropecuários da CONAB (soja em grão, preço recebido pelo produtor):
 # a página de downloads que a lista de fontes do app e a loja citam
 https://portaldeinformacoes.conab.gov.br/download-arquivos.html
+#
+# ERAD e ERAMIA-NO2 2026: chamada, versão final, inscrição no ECOS e termo de autorização de publicação da SBC
+https://www2.sbc.org.br/erad_eramia-no2/2026/
+https://www2.sbc.org.br/erad_eramia-no2/2026/chamada-erad_no2/
+https://www2.sbc.org.br/erad_eramia-no2/2026/chamada-eramia_no2/
+https://www2.sbc.org.br/erad_eramia-no2/2026/datas-importantes/
+https://www2.sbc.org.br/erad_eramia-no2/2026/inscricoes/
+https://www2.sbc.org.br/erad_eramia-no2/2026/programa/
+https://centraldesistemas.sbc.org.br/ecos/eradeeramiaNO2-2026
+# a tabela de valores da página de inscrições é uma imagem
+https://www2.sbc.org.br/erad_eramia-no2/2026/assets/images/tabela-inscricoes-erad.png
+https://share.google/kbhkLL1pr9r3mesGh
+#
+# Revisão de dezembro (6/12/2026): o DOI de Patel e Bunkar (J. Agrometeorol. 27(2), 2025).
+# O OpenAlex dá ...2971; o PDF do artigo imprime ...2917. Qual dos dois resolve para o artigo?
+https://api.crossref.org/works/10.54386/jam.v27i2.2971
+https://api.crossref.org/works/10.54386/jam.v27i2.2917
+https://doi.org/10.54386/jam.v27i2.2971
+https://doi.org/10.54386/jam.v27i2.2917

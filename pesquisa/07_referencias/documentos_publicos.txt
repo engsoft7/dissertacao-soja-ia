@@ -174,3 +174,17 @@ https://api.crossref.org/works/10.54386/jam.v27i2.2971
 https://api.crossref.org/works/10.54386/jam.v27i2.2917
 https://doi.org/10.54386/jam.v27i2.2971
 https://doi.org/10.54386/jam.v27i2.2917
+#
+# Política de privacidade do aplicativo (7/12/2026). O GitHub Pages publicou em
+# /agrointeligencia/ até 1/12 e, depois da troca de nome do repositório, em
+# /dissertacao-soja-ia/ (5/12). O Play Console aponta o primeiro. Qual responde?
+https://engsoft7.com.br/agrointeligencia/politica-de-privacidade/
+https://engsoft7.com.br/dissertacao-soja-ia/politica-de-privacidade/
+http://engsoft7.com.br/agrointeligencia/politica-de-privacidade/
+http://engsoft7.com.br/dissertacao-soja-ia/politica-de-privacidade/
+https://engsoft7.github.io/agrointeligencia/politica-de-privacidade/
+https://engsoft7.github.io/dissertacao-soja-ia/politica-de-privacidade/
+https://engsoft7.com.br/
+https://agro.engsoft7.com.br/
+navegador https://engsoft7.com.br/agrointeligencia/politica-de-privacidade/
+navegador https://engsoft7.com.br/dissertacao-soja-ia/politica-de-privacidade/

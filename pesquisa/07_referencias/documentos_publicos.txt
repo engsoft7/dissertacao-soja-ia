@@ -174,3 +174,25 @@ https://api.crossref.org/works/10.54386/jam.v27i2.2971
 https://api.crossref.org/works/10.54386/jam.v27i2.2917
 https://doi.org/10.54386/jam.v27i2.2971
 https://doi.org/10.54386/jam.v27i2.2917
+#
+# Política de privacidade do aplicativo (7/12/2026). O GitHub Pages publicou em
+# /agrointeligencia/ até 1/12 e, depois da troca de nome do repositório, em
+# /dissertacao-soja-ia/ (5/12). O Play Console aponta o primeiro. Qual responde?
+https://engsoft7.com.br/agrointeligencia/politica-de-privacidade/
+https://engsoft7.com.br/dissertacao-soja-ia/politica-de-privacidade/
+http://engsoft7.com.br/agrointeligencia/politica-de-privacidade/
+http://engsoft7.com.br/dissertacao-soja-ia/politica-de-privacidade/
+https://engsoft7.github.io/agrointeligencia/politica-de-privacidade/
+https://engsoft7.github.io/dissertacao-soja-ia/politica-de-privacidade/
+https://engsoft7.com.br/
+https://agro.engsoft7.com.br/
+navegador https://engsoft7.com.br/agrointeligencia/politica-de-privacidade/
+navegador https://engsoft7.com.br/dissertacao-soja-ia/politica-de-privacidade/
+#
+# O nome antigo do repositório (agrointeligencia, até 4/12) ainda leva a ele?
+# O app só baixa o modelo do contador de raw.githubusercontent.com com o nome
+# do repositório no caminho; o teste diz se o endereço bruto também redireciona.
+https://github.com/engsoft7/agrointeligencia
+https://raw.githubusercontent.com/engsoft7/agrointeligencia/21b07d222f0a090046085487ef8f27d0fd300682/README.md
+https://raw.githubusercontent.com/engsoft7/agrointeligencia/1adb2a9b9db8c4590d5ccc026f3dc40199553359/celular/contador_vagens_v1.tflite
+https://raw.githubusercontent.com/engsoft7/dissertacao-soja-ia/21b07d222f0a090046085487ef8f27d0fd300682/README.md

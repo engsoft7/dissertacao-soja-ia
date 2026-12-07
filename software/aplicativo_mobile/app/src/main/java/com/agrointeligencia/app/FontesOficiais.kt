@@ -44,7 +44,10 @@ val FONTES_OFICIAIS = listOf(
           "https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao"),
     // Os preços agropecuários que a CONAB levanta toda semana e publica abertos:
     // a média do mês no estado aparece no Mercado (precos_conab.py, na API).
-    fonte(R.string.fonte_preco_conab, "CONAB", "https://portaldeinformacoes.conab.gov.br/download-arquivos.html"),
+    // O link é a página de preços no gov.br: o portal de onde a API baixa os
+    // arquivos está, desde dezembro de 2026, com certificado de outro nome.
+    fonte(R.string.fonte_preco_conab, "CONAB",
+          "https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/precos-agropecuarios"),
     // A página do Ministério sobre a ferrugem asiática traz a portaria do
     // calendário em vigor: o link não envelhece quando sai a portaria nova.
     Fonte(R.string.fonte_calendario, R.string.fonte_calendario_inst,

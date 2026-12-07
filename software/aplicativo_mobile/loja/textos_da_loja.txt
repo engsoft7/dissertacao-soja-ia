@@ -49,7 +49,7 @@ FEITO PARA O CAMPO
 FONTES OFICIAIS (órgãos públicos)
 • Produtividade municipal: IBGE, Produção Agrícola Municipal – https://sidra.ibge.gov.br/tabela/1612
 • Avisos meteorológicos: INMET – https://portal.inmet.gov.br/
-• Custos e preços: CONAB – https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao e https://portaldeinformacoes.conab.gov.br/download-arquivos.html
+• Custos e preços: CONAB – https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao e https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/precos-agropecuarios
 • Calendário de semeadura: Ministério da Agricultura – https://www.gov.br/agricultura/pt-br/assuntos/sanidade-animal-e-vegetal/sanidade-vegetal/Ferrugem_Asiatica_da_Soja
 • Risco climático (ZARC): Ministério da Agricultura – https://dados.agricultura.gov.br/dataset/tabua-de-risco-zoneamento-agricola-de-risco-climatico
 • Janela de pulverização: Embrapa Soja – https://ainfo.cnptia.embrapa.br/digital/bitstream/item/223209/1/SP-17-2020-online-1.pdf

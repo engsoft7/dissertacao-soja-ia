@@ -19,9 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Baixar repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Configurar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Instalar dependências
@@ -39,7 +39,7 @@ jobs:
       - name: Recalcular as medidas da leitura integral dos 48
         run: python pesquisa/02_revisao_sistematica/revisao_dez2026/leitura_integral_48.py
       - name: Publicar tabela recalculada
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: codificacao-rastreabilidade-revisao
           path: pesquisa/02_revisao_sistematica/codificacao_53_estudos.csv

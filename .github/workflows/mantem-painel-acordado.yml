@@ -7,6 +7,11 @@
 # (acorda_painel.py). Uma consulta HTTP simples não serviria: só conta como
 # visita uma sessão com o JavaScript do Streamlit rodando.
 #
+# Por isso o monitor do UptimeRobot para soja-para.streamlit.app NÃO mantém o
+# painel acordado, e o "100% no ar" dele não prova que o painel está acordado:
+# a tela de "app dormindo" também responde HTTP 200. Quem mantém o painel
+# acordado é esta rotina (e a mesma visita em mantem-api-acordada.yml).
+#
 # O agendamento pede uma visita a cada 4 horas, mas o GitHub não garante o
 # horário das rotinas agendadas. De 7 a 15/11/2026 foram 26 execuções em 9 dias,
 # com até 12 horas entre uma e outra, e duas delas encontraram o painel

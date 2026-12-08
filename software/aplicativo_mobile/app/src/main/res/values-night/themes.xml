@@ -1,0 +1,5 @@
+<resources>
+    <!-- No modo escuro a janela já abre escura: antes do primeiro quadro do
+         Compose, e atrás das barras do sistema, aparecia o fundo branco do tema claro. -->
+    <style name="Theme.AgroInteligenciaApp" parent="android:Theme.Material.NoActionBar" />
+</resources>

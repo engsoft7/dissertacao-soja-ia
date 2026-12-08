@@ -11,10 +11,14 @@
 # minutos, mas o GitHub não garante o horário das rotinas agendadas: de 6 a
 # 16/11/2026 foram 41 execuções em 10 dias, com 3 a 11 horas entre uma e outra.
 # Ainda assim, a API respondeu em segundos em todas elas, e no teste de sono de
-# 16/11/2026 continuou acordada depois de 25 minutos sem consulta: hoje ela não
-# dorme, e a rotina serve de sentinela. O agendamento continua pedindo uma
-# execução a cada 10 minutos, porque foi com ele que se mediu quantas
-# execuções o GitHub entrega.
+# 16/11/2026 continuou acordada depois de 25 minutos sem consulta. O motivo é o
+# UptimeRobot (conta mayconlimasan@gmail.com, monitor
+# agrointeligencia-api.onrender.com), que consulta a API a cada 10 minutos sem
+# falhar: é ELE que mantém a API acordada, não esta rotina. Não apague esse
+# monitor achando que o Actions dá conta. Esta rotina serve de sentinela (mede
+# o tempo de resposta) e dispara a visita ao painel. O agendamento continua
+# pedindo uma execução a cada 10 minutos, porque foi com ele que se mediu
+# quantas execuções o GitHub entrega.
 #
 # O painel. A visita de mantem-painel-acordado.yml também é feita aqui: são
 # dois agendamentos independentes, e juntos deixam menos tempo entre as visitas.

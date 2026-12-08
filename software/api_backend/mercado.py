@@ -23,7 +23,18 @@ import time
 import requests
 
 BUSHELS_POR_SACA = 60 / 27.2155
-URL = "https://query1.finance.yahoo.com/v8/finance/chart/{simbolo}"
+URL = "https://{servidor}/v8/finance/chart/{simbolo}"
+# O Yahoo recusa pedidos de alguns endereços de nuvem: em 8/12/2026 a API no
+# Render ficou sem cotação enquanto a mesma chamada, do GitHub, respondia.
+# Tenta-se o segundo servidor do Yahoo antes de desistir, e com os cabeçalhos
+# de um navegador em vez do "Mozilla/5.0" sozinho.
+SERVIDORES = ("query1.finance.yahoo.com", "query2.finance.yahoo.com")
+CABECALHOS = {
+    "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                   "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"),
+    "Accept": "application/json,text/plain,*/*",
+    "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+}
 # período exibido -> granularidade das velas. Entre 25 e 70 velas por tela: com
 # velas de 5 min no dia (cerca de 160) e de 1 h no mês (cerca de 150), cada
 # vela virava um risco de 2 px na largura de um celular.
@@ -120,11 +131,32 @@ def resumo(soja, cambio, periodo):
 
 def _baixa(simbolo, periodo):
     alcance = "5d" if periodo == "1d" else periodo  # ver PAUSA_ENTRE_PREGOES_S
-    r = requests.get(URL.format(simbolo=simbolo),
-                     params={"range": alcance, "interval": PERIODOS[periodo]},
-                     headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
-    r.raise_for_status()
-    return r.json()
+    return grafico(simbolo, alcance, PERIODOS[periodo])
+
+
+def grafico(simbolo, alcance, intervalo, timeout=10):
+    """O gráfico do símbolo no primeiro servidor do Yahoo que responder.
+
+    Serve também à série diária de precos_para.py. Se nenhum servidor
+    responder, levanta o erro do último, e o motivo de cada um vai para o log
+    (o 429 de "Too Many Requests" é o bloqueio do endereço).
+    """
+    erro = None
+    for servidor in SERVIDORES:
+        try:
+            r = requests.get(URL.format(servidor=servidor, simbolo=simbolo),
+                             params={"range": alcance, "interval": intervalo},
+                             headers=CABECALHOS, timeout=timeout)
+            r.raise_for_status()
+            dados = r.json()
+            # Resposta sem gráfico (o Yahoo responde 200 com "error") conta como falha.
+            if not isinstance(dados, dict) or not (dados.get("chart") or {}).get("result"):
+                raise ValueError(f"resposta sem gráfico: {str(dados)[:200]}")
+            return dados
+        except (requests.RequestException, ValueError) as e:
+            print(f"[mercado] {servidor} sem {simbolo}: {type(e).__name__}: {e}", flush=True)
+            erro = e
+    raise erro
 
 
 def cotacao(periodo="1d"):

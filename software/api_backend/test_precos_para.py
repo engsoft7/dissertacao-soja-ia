@@ -177,3 +177,21 @@ def test_sem_a_pagina_do_estado_junta_as_paginas_das_pracas(monkeypatch):
     monkeypatch.setattr(pp, "_baixa_pracas", lambda url: paginas[url])
     assert [c["praca"] for c in pp.pracas_do_para()] == ["Redenção", "Barcarena"]
     pp._cache.pop("pracas", None)
+
+
+def test_chicago_diario_usa_os_servidores_da_cotacao(monkeypatch):
+    """A série diária vem por mercado.grafico, com os dois servidores do Yahoo."""
+    pedidos = []
+    t = int(datetime(2026, 11, 10, tzinfo=timezone.utc).timestamp())
+
+    def grafico(simbolo, alcance, intervalo, timeout=10):
+        pedidos.append((simbolo, alcance, intervalo))
+        preco = 1000.0 if simbolo == "ZS=F" else 5.0
+        return {"chart": {"result": [{"timestamp": [t], "meta": {"regularMarketPrice": preco},
+                                      "indicators": {"quote": [{"open": [preco], "high": [preco],
+                                                                "low": [preco], "close": [preco]}]}}]}}
+
+    monkeypatch.setattr(pp.mercado, "grafico", grafico)
+    medias = pp._baixa_chicago_diario()
+    assert pedidos == [("ZS=F", "2y", "1d"), ("BRL=X", "2y", "1d")]
+    assert medias == {"2026-11": round(10.0 * pp.mercado.BUSHELS_POR_SACA * 5.0, 2)}

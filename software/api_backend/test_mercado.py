@@ -112,3 +112,60 @@ def test_cada_periodo_cabe_numa_tela_de_celular():
     assert 20 <= 5 * pregao_min / minutos[mercado.PERIODOS["5d"]] <= 80
     assert mercado.PERIODOS["1mo"] == "1d"    # cerca de 22 pregões
     assert mercado.PERIODOS["6mo"] == "1wk"   # cerca de 26 semanas
+
+
+class _Resposta:
+    def __init__(self, status, corpo=None):
+        self.status_code, self._corpo = status, corpo
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise mercado.requests.HTTPError(f"{self.status_code} Client Error")
+
+    def json(self):
+        return self._corpo
+
+
+def test_servidor_recusado_tenta_o_outro(monkeypatch):
+    """Com o query1 recusando (429), a cotação vem do query2."""
+    pedidos = []
+    grafico = resposta([0], [1000.0])
+
+    def get(url, **k):
+        pedidos.append(url)
+        return _Resposta(429) if "query1" in url else _Resposta(200, grafico)
+
+    monkeypatch.setattr(mercado.requests, "get", get)
+    assert mercado._baixa("ZS=F", "1d") == grafico
+    assert [u.split("/")[2] for u in pedidos] == list(mercado.SERVIDORES)
+
+
+def test_resposta_sem_grafico_tenta_o_outro(monkeypatch):
+    grafico = resposta([0], [1000.0])
+    vazia = {"chart": {"result": None, "error": {"code": "Not Found"}}}
+
+    def get(url, **k):
+        return _Resposta(200, vazia if "query1" in url else grafico)
+
+    monkeypatch.setattr(mercado.requests, "get", get)
+    assert mercado._baixa("ZS=F", "5d") == grafico
+
+
+def test_todos_os_servidores_recusando_vira_indisponivel(monkeypatch):
+    mercado._cache.clear()
+    monkeypatch.setattr(mercado.requests, "get", lambda url, **k: _Resposta(429))
+    with pytest.raises(mercado.requests.HTTPError):
+        mercado._baixa("ZS=F", "1d")
+    assert mercado.cotacao("1d") is None
+
+
+def test_pedido_vai_com_cabecalhos_de_navegador(monkeypatch):
+    vistos = {}
+
+    def get(url, headers=None, **k):
+        vistos.update(headers or {})
+        return _Resposta(200, resposta([0], [1000.0]))
+
+    monkeypatch.setattr(mercado.requests, "get", get)
+    mercado._baixa("BRL=X", "1mo")
+    assert "Chrome/" in vistos["User-Agent"] and vistos["Accept"].startswith("application/json")

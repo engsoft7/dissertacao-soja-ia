@@ -78,7 +78,7 @@ LIVROS = [
 def pede(url, **params):
     try:
         r = requests.get(url, params=params, timeout=40,
-                         headers={'User-Agent': 'dissertacao-soja-ia/1.0'})
+                         headers={'User-Agent': 'agrointeligencia/1.0'})
     except requests.RequestException as e:
         return None, f'falhou: {e}'
     if r.status_code != 200:

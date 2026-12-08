@@ -1,5 +1,5 @@
 [versions]
-agp = "9.3.1"
+agp = "9.5.3"
 kotlin = "2.4.10"
 coreKtx = "1.19.0"
 junit = "4.13.2"
@@ -10,8 +10,8 @@ activityCompose = "1.13.0"
 composeBom = "2026.06.01"
 retrofit = "3.0.0"
 coroutines = "1.11.0"
-robolectric = "4.17"
-roborazzi = "1.77.0"
+robolectric = "4.18.1"
+roborazzi = "1.81.0"
 litert = "1.4.0"
 
 [libraries]

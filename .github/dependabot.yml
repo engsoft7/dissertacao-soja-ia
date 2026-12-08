@@ -132,6 +132,11 @@ updates:
       # Atualizar após instalar/validar a extensão do SDK no CI.
       - dependency-name: "androidx.compose:compose-bom"
         versions: [">=2026.11.01"]
+      # O extrator Kotlin do CodeQL só aceita versões abaixo de 2.4.30; com
+      # 2.5.0 o job "android" do CodeQL falha (PR #294). Liberar quando o
+      # CodeQL anunciar suporte.
+      - dependency-name: "org.jetbrains.kotlin*"
+        versions: [">=2.4.30"]
     groups:
       android-minor-patch:
         patterns:

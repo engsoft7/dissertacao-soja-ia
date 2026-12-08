@@ -30,7 +30,7 @@ import sys
 
 import requests
 
-UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) dissertacao-soja-ia/1.0"}
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) agrointeligencia/1.0"}
 GH = {"Accept": "application/vnd.github+json", **UA}
 if os.environ.get("GITHUB_TOKEN"):
     GH["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"

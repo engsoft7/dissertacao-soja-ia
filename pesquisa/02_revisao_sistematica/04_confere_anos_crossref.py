@@ -143,7 +143,7 @@ def confere_mdpi(doi):
     try:
         r = requests.get(f'https://doi.org/{doi}', timeout=40, allow_redirects=True,
                          headers={'User-Agent': 'Mozilla/5.0 (compatible; '
-                                                'dissertacao-soja-ia/1.0)'})
+                                                'agrointeligencia/1.0)'})
     except requests.RequestException as e:
         return None, f'falhou: {e}'
     if r.status_code != 200:
@@ -176,7 +176,7 @@ def main():
             continue
         try:
             r = requests.get(API + doi, timeout=40,
-                             headers={'User-Agent': 'dissertacao-soja-ia/1.0'})
+                             headers={'User-Agent': 'agrointeligencia/1.0'})
         except requests.RequestException as e:
             falhas.append((doi, f'falhou: {e}'))
             time.sleep(ESPERA)

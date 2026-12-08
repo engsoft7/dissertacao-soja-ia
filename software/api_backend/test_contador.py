@@ -8,7 +8,9 @@ import pytest
 
 AQUI = Path(__file__).resolve().parent
 ASSETS = AQUI.parent / "aplicativo_mobile" / "app" / "src" / "main" / "assets"
-ENDERECO = re.compile(r"https://raw\.githubusercontent\.com/engsoft7/dissertacao-soja-ia/[0-9a-f]{40}/[A-Za-z0-9_./-]+")
+# Os dois nomes do repositório, como em ORIGENS_PERMITIDAS (AtualizaContador.kt): o
+# anúncio segue no nome anterior até as versões 2.10.2 e anteriores saírem de uso.
+ENDERECO = re.compile(r"https://raw\.githubusercontent\.com/engsoft7/(?:agrointeligencia|dissertacao-soja-ia)/[0-9a-f]{40}/[A-Za-z0-9_./-]+")
 
 
 def manifesto():

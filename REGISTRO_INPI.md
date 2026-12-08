@@ -231,6 +231,7 @@ cd /tmp/conferencia && <comando acima>
 | Tag `v2.7.1` (16/11/2026) — app 2.10.1 sem o cartão de fotos para treino, e Dependabot para as actions | 224 | 43.447 | `cbc1f41964c0084d2dd9f5258bf45c06ef2c3325acd0e5cb34fe369628d84599` |
 | Tag `v2.7.2` (01/12/2026) — app 2.10.2 — backup e restauração do Caderno da Safra | 227 | 43.803 | `12ad048d282046c9bc89ced1cde0abfc197aed200bf6480bfd5c0db4d62d1fd3` |
 | Tag `v2.7.3` (07/12/2026) — app 2.10.3 — fonte de preços da CONAB pela página do gov.br e contador aceita o repositório renomeado | 236 | 45.480 | `1af256f1dd9c93461d06bc1a234039196ba7897f1a3af355595f414b00c0b506` |
+| Tag `v2.7.4` (08/12/2026) — app 2.10.4: fundo escuro por trás das barras do sistema no modo escuro | 236 | 45.613 | `3232c22628800e4bff38cf010f4d7035b1ef5d6c308204178c15fa998d5dc995` |
 
 A `v2.3.8` (DOI 10.5281/zenodo.22348036) acrescenta os três geradores do
 manuscrito submetido à CEA em `pesquisa/05_artigo/` — são os primeiros
@@ -1069,6 +1070,25 @@ arquivos e 45.480 linhas. O DOI de versão desta etiqueta é
 10.5281/zenodo.24921735, atribuído pelo Zenodo no depósito disparado pela
 publicação do Release em 07/12/2026.
 
+A `v2.7.4` foi registrada pelo workflow `registra-doi.yml` na publicação do
+Release, em 08/12/2026, com o título “v2.7.4 — App 2.10.4: fundo escuro por trás
+das barras do sistema no modo escuro”. Em relação à `v2.7.3`, mudam 12
+arquivos-fonte (`pesquisa/02_revisao_sistematica/04_confere_anos_crossref.py`,
+`pesquisa/07_referencias/confere_obras_classicas.py`,
+`pesquisa/09_contagem_por_imagem/confere_bases_de_imagens.py`,
+`software/api_backend/financas.py`, `software/api_backend/mercado.py`,
+`software/api_backend/precos_conab.py`, `software/api_backend/precos_para.py`,
+`software/api_backend/test_contador.py`, `software/api_backend/test_mercado.py`,
+`software/api_backend/test_precos_para.py`,
+`software/aplicativo_mobile/app/build.gradle.kts` e
+`software/aplicativo_mobile/app/src/main/java/com/agrointeligencia/app/MainActivity.kt`).
+
+O resumo criptográfico da `v2.7.4` foi calculado pelo mesmo workflow sobre uma
+cópia limpa da etiqueta (commit `aeca8a3`), com o critério do comando acima: 236
+arquivos e 45.613 linhas. O DOI de versão desta etiqueta é
+10.5281/zenodo.24982667, atribuído pelo Zenodo no depósito disparado pela
+publicação do Release em 08/12/2026.
+
 Os treze valores registrados antes da `v2.4.2` foram recalculados em 22/10/2026
 a partir de cópias limpas dos respectivos commits, e conferem; o da `v2.4.2` foi
 calculado pela primeira vez na mesma data. A tag da defesa é a `v2.3.7`, e é do
@@ -1328,6 +1348,7 @@ O software está atualmente publicado sob **Licença MIT** (permissiva).
 - **DOI da `v2.7.0`:** 10.5281/zenodo.24288687
 - **DOI da `v2.7.1`:** 10.5281/zenodo.24294668
 - **DOI da `v2.7.2`:** 10.5281/zenodo.24723185
-- **DOI da versão mais recente (`v2.7.3`):** 10.5281/zenodo.24921735
+- **DOI da `v2.7.3`:** 10.5281/zenodo.24921735
+- **DOI da versão mais recente (`v2.7.4`):** 10.5281/zenodo.24982667
 - **Painel Web:** https://soja-para.streamlit.app
 - **API Render:** https://agrointeligencia-api.onrender.com

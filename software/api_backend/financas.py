@@ -4,8 +4,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-import requests
-
+import mercado
 from idioma import mes_por_extenso_en, textos_en
 
 
@@ -324,21 +323,19 @@ def get_custos_locais(municipio: str):
             "vtn_ha": VTN_LAVOURA_APTIDAO_BOA.get(mun)}
 
 def get_financas(municipio: str):
-    headers = {'User-Agent': 'Mozilla/5.0'}
-    brl_price_bag = 120.0
+    # Chicago convertido, só para comparação no painel. Sem resposta do Yahoo
+    # fica None e o painel omite a comparação: até 8/12/2026 ficava R$ 120,00,
+    # um número fixo apresentado como "futuro em Chicago convertido".
+    brl_price_bag = None
     try:
-        r_cbot = requests.get('https://query1.finance.yahoo.com/v8/finance/chart/ZS=F',
-                              headers=headers, timeout=8)
-        price_cents = r_cbot.json()['chart']['result'][0]['meta']['regularMarketPrice']
-        usd_price_bag = (price_cents / 100) * 2.20462
-        
-        r_usd = requests.get('https://query1.finance.yahoo.com/v8/finance/chart/BRL=X',
-                             headers=headers, timeout=8)
-        usd_brl = float(r_usd.json()['chart']['result'][0]['meta']['regularMarketPrice'])
+        soja = mercado.grafico("ZS=F", "1d", "1d", timeout=8)
+        cambio = mercado.grafico("BRL=X", "1d", "1d", timeout=8)
+        price_cents = soja['chart']['result'][0]['meta']['regularMarketPrice']
+        usd_price_bag = (price_cents / 100) * mercado.BUSHELS_POR_SACA
+        usd_brl = float(cambio['chart']['result'][0]['meta']['regularMarketPrice'])
         brl_price_bag = round(usd_price_bag * usd_brl, 2)
     except Exception as e:
         print("Erro online financas:", e, flush=True)
-        pass
 
     raw_municipio = REV_MUNICIPIOS.get(municipio, municipio)
     custos = get_custos_locais(raw_municipio)

@@ -1,4 +1,4 @@
-fastapi>=0.165.0
+fastapi>=0.165.1
 uvicorn>=0.55.0
 pandas
 # Mesmo limite dos demais requirements: a partir da 1.9 o Random Forest muda

@@ -118,12 +118,17 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(
                 colorScheme = colors
             ) {
+                // O fundo vai até as bordas, por trás das barras do sistema, e só o
+                // conteúdo fica dentro delas. Com o recuo no próprio Surface, o que
+                // aparecia atrás das barras era o fundo da janela, branco no modo escuro.
                 Surface(
-                    modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+                    modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    // A notificação de um alerta abre a aba do assunto (Alertas.kt).
-                    AgroDashboard(abaInicial = intent?.getIntExtra(Notificacoes.EXTRA_ABA, 0) ?: 0)
+                    Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
+                        // A notificação de um alerta abre a aba do assunto (Alertas.kt).
+                        AgroDashboard(abaInicial = intent?.getIntExtra(Notificacoes.EXTRA_ABA, 0) ?: 0)
+                    }
                 }
             }
         }

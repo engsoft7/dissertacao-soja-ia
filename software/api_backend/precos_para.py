@@ -165,10 +165,8 @@ def _baixa_agrolink() -> list[dict]:
 
 
 def _baixa_chicago_diario() -> dict[str, float]:
-    params = {"range": "2y", "interval": "1d"}
-    soja, cambio = (requests.get(mercado.URL.format(simbolo=s), params=params,
-                                 headers={"User-Agent": "Mozilla/5.0"}, timeout=15).json()
-                    for s in ("ZS=F", "BRL=X"))
+    # Mesmos servidores e cabeçalhos da cotação do dia (mercado.grafico).
+    soja, cambio = (mercado.grafico(s, "2y", "1d", timeout=15) for s in ("ZS=F", "BRL=X"))
     return medias_mensais(mercado.velas_em_reais(soja, cambio))
 
 

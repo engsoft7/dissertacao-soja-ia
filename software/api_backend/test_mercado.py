@@ -169,3 +169,23 @@ def test_pedido_vai_com_cabecalhos_de_navegador(monkeypatch):
     monkeypatch.setattr(mercado.requests, "get", get)
     mercado._baixa("BRL=X", "1mo")
     assert "Chrome/" in vistos["User-Agent"] and vistos["Accept"].startswith("application/json")
+
+
+def test_painel_sem_yahoo_nao_mostra_chicago_inventado(monkeypatch):
+    """Sem resposta do Yahoo, get_financas devolve Chicago vazio, e não R$ 120."""
+    import financas
+
+    def falha(*a, **k):
+        raise mercado.requests.HTTPError("429 Client Error")
+
+    monkeypatch.setattr(mercado, "grafico", falha)
+    assert financas.get_financas("Paragominas")["soja_preco_cbot_saca"] is None
+
+
+def test_painel_converte_chicago_como_a_cotacao(monkeypatch):
+    import financas
+    precos = {"ZS=F": 1000.0, "BRL=X": 5.0}
+    monkeypatch.setattr(mercado, "grafico",
+                        lambda s, *a, **k: resposta([0], [precos[s]], preco=precos[s]))
+    esperado = round(10.0 * mercado.BUSHELS_POR_SACA * 5.0, 2)
+    assert financas.get_financas("Paragominas")["soja_preco_cbot_saca"] == esperado

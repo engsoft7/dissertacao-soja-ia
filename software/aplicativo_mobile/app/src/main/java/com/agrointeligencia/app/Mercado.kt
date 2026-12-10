@@ -268,8 +268,15 @@ fun MercadoConteudo(
                 Text(stringResource(R.string.mercado_conab_regional_titulo), fontSize = 13.sp,
                      fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 regioes.take(8).forEach { r ->
+                    val variacao = r.variacao_saca?.let { v ->
+                        when {
+                            kotlin.math.abs(v) < 0.005 -> stringResource(R.string.mercado_conab_regional_estavel)
+                            v > 0 -> stringResource(R.string.mercado_conab_regional_subiu, reais(v))
+                            else -> stringResource(R.string.mercado_conab_regional_caiu, reais(-v))
+                        }
+                    }.orEmpty()
                     Text(stringResource(R.string.mercado_conab_regional_item, r.regiao_imediata,
-                                        reais(r.preco_saca), dataCurta(r.inicio), dataCurta(r.fim)),
+                                        reais(r.preco_saca), dataCurta(r.inicio), dataCurta(r.fim)) + variacao,
                          fontSize = 12.sp, color = secundaria, lineHeight = 16.sp)
                 }
                 Text(stringResource(R.string.mercado_conab_regional_nota), fontSize = 11.sp,

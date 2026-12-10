@@ -956,13 +956,25 @@ def _conab_semanal_regional(uf: str = "PA") -> list[dict]:
         return []
 
 
+def variacao_semanal_md(variacao) -> str:
+    """", ▲ R$ 1,20 na semana" (ou ▼, ou "estável na semana"); "" sem semana anterior."""
+    try:
+        v = round(float(variacao), 2)
+    except (TypeError, ValueError):
+        return ""
+    if v == 0:
+        return ", estável na semana"
+    return f", {'▲' if v > 0 else '▼'} {brl_md(abs(v), 2)} na semana"
+
+
 def referencia_conab_regional_md(regioes: list[dict]) -> str:
-    """Resumo curto, com a geografia regional explícita."""
+    """Resumo curto, com a geografia regional explícita e a variação na semana."""
     if not regioes:
         return ""
     itens = [
         f"{r['regiao_imediata']} {brl_md(float(r['preco_saca']), 2)}/sc "
-        f"({datetime.strptime(r['fim'], '%Y-%m-%d').strftime('%d/%m/%Y')})"
+        f"({datetime.strptime(r['fim'], '%Y-%m-%d').strftime('%d/%m/%Y')}"
+        f"{variacao_semanal_md(r.get('variacao_saca'))})"
         for r in regioes[:5]
     ]
     return " **CONAB semanal por região imediata (não municipal):** " + "; ".join(itens) + "."

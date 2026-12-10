@@ -52,5 +52,19 @@ class RespostasTest {
         assertEquals("150007", m.conab_semanal_regional?.first()?.cod_ibge_regiao)
         assertEquals("Paragominas", m.conab_semanal_regional?.first()?.regiao_imediata)
         assertEquals(145.8, m.conab_semanal_regional?.first()?.preco_saca ?: 0.0, 1e-9)
+        // Sem o campo novo (API antiga), a variação fica nula e a linha sai como antes.
+        assertNull(m.conab_semanal_regional?.first()?.variacao_saca)
+    }
+
+    @Test
+    fun mercadoComVariacaoSemanalDaRegiao() {
+        val m = gson.fromJson(
+            """{"conab_semanal_regional":[{"uf":"PA","cod_ibge_regiao":"150007",
+            "regiao_imediata":"Paragominas","inicio":"2026-11-30","fim":"2026-12-04",
+            "preco_saca":156.0,"preco_anterior_saca":145.8,"inicio_anterior":"2026-11-23",
+            "variacao_saca":10.2}]}""",
+            MercadoResponse::class.java
+        )
+        assertEquals(10.2, m.conab_semanal_regional?.first()?.variacao_saca ?: 0.0, 1e-9)
     }
 }

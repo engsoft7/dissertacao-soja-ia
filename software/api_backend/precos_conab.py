@@ -77,13 +77,26 @@ def mensal(uf: str, arquivo: Path | None = None) -> dict | None:
 
 
 
+# A semana anterior só conta para a variação quando é a semana de antes mesmo
+# (ou a de antes dela, se a CONAB pulou um feriado): comparar com um preço de
+# meses atrás chamaria de "variação na semana" o que não é.
+MAX_DIAS_SEMANA_ANTERIOR = 14
+
+
 def semanal_regional(uf: str, arquivo: Path | None = None) -> list[dict]:
     """Última cotação semanal disponível em cada região imediata do estado.
 
     O código IBGE de seis dígitos é regional, não municipal. O resultado nunca
     deve ser apresentado como cotação específica de um município.
+
+    Cada região traz também a semana anterior, quando ela existe e começa até
+    MAX_DIAS_SEMANA_ANTERIOR dias antes da última: "preco_anterior_saca",
+    "inicio_anterior" e "variacao_saca" (última menos anterior, em R$/saca).
+    Sem semana anterior próxima, os três vêm nulos.
     """
-    por_regiao: dict[str, dict] = {}
+    from datetime import date
+
+    semanas: dict[str, dict[str, dict]] = {}
     for linha in _linhas(arquivo or ARQUIVO_REGIONAL):
         if (linha.get("uf") or "").strip().upper() != uf.upper():
             continue
@@ -93,18 +106,27 @@ def semanal_regional(uf: str, arquivo: Path | None = None) -> list[dict]:
             inicio = linha["inicio"]
             fim = linha["fim"]
             preco = float(linha["preco_saca"])
-            from datetime import date
             date.fromisoformat(inicio)
             date.fromisoformat(fim)
         except (KeyError, TypeError, ValueError):
             continue
         if len(codigo) != 6 or not codigo.isdigit() or not nome or not PRECO_MIN <= preco <= PRECO_MAX:
             continue
-        atual = por_regiao.get(codigo)
-        if atual is None or inicio > atual["inicio"]:
-            por_regiao[codigo] = {
-                "uf": uf.upper(), "cod_ibge_regiao": codigo, "regiao_imediata": nome,
-                "inicio": inicio, "fim": fim, "preco_saca": round(preco, 2),
-                "fonte": FONTE_REGIONAL, "url": URL,
-            }
-    return sorted(por_regiao.values(), key=lambda x: (x["regiao_imediata"], x["cod_ibge_regiao"]))
+        semanas.setdefault(codigo, {})[inicio] = {
+            "uf": uf.upper(), "cod_ibge_regiao": codigo, "regiao_imediata": nome,
+            "inicio": inicio, "fim": fim, "preco_saca": round(preco, 2),
+            "fonte": FONTE_REGIONAL, "url": URL,
+        }
+    saida = []
+    for por_inicio in semanas.values():
+        datas = sorted(por_inicio)
+        ultima = dict(por_inicio[datas[-1]])
+        ultima.update(preco_anterior_saca=None, inicio_anterior=None, variacao_saca=None)
+        if len(datas) > 1:
+            anterior = por_inicio[datas[-2]]
+            dias = (date.fromisoformat(ultima["inicio"]) - date.fromisoformat(anterior["inicio"])).days
+            if 0 < dias <= MAX_DIAS_SEMANA_ANTERIOR:
+                ultima.update(preco_anterior_saca=anterior["preco_saca"], inicio_anterior=anterior["inicio"],
+                              variacao_saca=round(ultima["preco_saca"] - anterior["preco_saca"], 2))
+        saida.append(ultima)
+    return sorted(saida, key=lambda x: (x["regiao_imediata"], x["cod_ibge_regiao"]))

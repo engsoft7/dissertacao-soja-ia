@@ -258,7 +258,9 @@ data class PrecoConabRegional(
     val inicio: String,
     val fim: String,
     val preco_saca: Double,
-    val fonte: String? = null
+    val fonte: String? = null,
+    // Última semana menos a anterior, em R$/saca; nulo sem semana anterior próxima.
+    val variacao_saca: Double? = null
 )
 
 data class MercadoResponse(

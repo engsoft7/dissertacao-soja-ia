@@ -1,0 +1,3 @@
+{"paperId": "6fc65342d41e224bfdfaaf2e3df1290a4392613d", "externalIds": {"DBLP": "journals/aai/OikonomidisCK22", "DOI": "10.1080/08839514.2022.2031823", "CorpusId": 246226658}, "title": "Hybrid Deep Learning-based Models for Crop Yield Prediction", "journal": {"name": "Applied Artificial Intelligence", "volume": "36"}} 
+
+LINKS:

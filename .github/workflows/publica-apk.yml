@@ -110,7 +110,14 @@ jobs:
       - name: Compila e assina
         if: steps.chave.outputs.presente == 'sim'
         working-directory: software/aplicativo_mobile
-        run: ./gradlew --no-daemon bundleRelease assembleRelease
+        # Um 429 ou um erro 5xx do Maven Central ao baixar uma dependência não
+        # derruba a versão: o script tenta de novo (até 3 vezes); erro de
+        # compilação reprova na primeira. Uma etiqueta antiga, de antes do
+        # script, roda o gradlew direto.
+        run: |
+          s=../automacao_github/gradle_com_tentativas.sh
+          if [ -f "$s" ]; then g=(bash "$s"); else g=(./gradlew); fi
+          "${g[@]}" --no-daemon bundleRelease assembleRelease
 
       # Um segundo APK, só para arm64-v8a, a arquitetura de quase todo celular
       # Android vendido desde 2019: o universal leva as bibliotecas nativas do
@@ -244,7 +251,13 @@ jobs:
 
       - name: Desenha as imagens da loja
         working-directory: software/aplicativo_mobile
-        run: ./gradlew --no-daemon testDebugUnitTest --tests "com.agrointeligencia.app.CapturasDeTelaTest.loja*"
+        # Em 08/12/2026 este passo caiu com um 429 do Maven Central ao baixar
+        # um .jar do Robolectric. Falhas de download agora são repetidas. Uma
+        # etiqueta antiga, de antes do script, roda o gradlew direto.
+        run: |
+          s=../automacao_github/gradle_com_tentativas.sh
+          if [ -f "$s" ]; then g=(bash "$s"); else g=(./gradlew); fi
+          "${g[@]}" --no-daemon testDebugUnitTest --tests "com.agrointeligencia.app.CapturasDeTelaTest.loja*"
 
       - name: Anexa ao Release
         if: env.ETIQUETA != ''

@@ -22,6 +22,13 @@ const val MEDIA_LONGA = 21
 /** Menos velas que isso na largura, o zoom não aproxima mais: cada vela ficaria mais larga que o necessário. */
 const val VELAS_MINIMAS_NA_TELA = 8
 
+/**
+ * Velas na tela ao abrir o gráfico. O dia de Chicago tem cerca de 80 velas, e
+ * todas juntas viravam traços; as últimas 40 aparecem largas, e o dedo, os dois
+ * toques ou o botão "Período inteiro" mostram o resto.
+ */
+const val VELAS_INICIAIS = 40
+
 /** Média móvel simples dos fechamentos em [periodos] velas; nula até haver velas bastantes. */
 fun mediaMovel(fechamentos: List<Double>, periodos: Int): List<Double?> {
     if (periodos <= 0) return fechamentos.map { null }
@@ -53,6 +60,11 @@ data class JanelaVelas(val inicio: Float, val tamanho: Float) {
 }
 
 fun janelaInteira(total: Int) = JanelaVelas(0f, total.toFloat())
+
+/** A janela ao abrir: as últimas [VELAS_INICIAIS] velas, ou o período inteiro quando ele tem menos. */
+fun janelaInicial(total: Int): JanelaVelas =
+    if (total > VELAS_INICIAIS) JanelaVelas((total - VELAS_INICIAIS).toFloat(), VELAS_INICIAIS.toFloat())
+    else janelaInteira(total)
 
 /** A janela dentro do período: de [VELAS_MINIMAS_NA_TELA] velas (ou todas, se forem menos) ao período inteiro. */
 fun JanelaVelas.ajustada(total: Int): JanelaVelas {
@@ -93,11 +105,18 @@ fun JanelaVelas.velaEm(x: Float, total: Int): Int? = floor(inicio + x.coerceIn(0
     .takeIf { it in 0 until total }
 
 /**
- * Mínima e máxima do que aparece: as velas da janela, a linha do Pará e as
- * [linhas] desenhadas por cima (as médias), para a escala do eixo acompanhar o
- * zoom, como nas ferramentas de bolsa. Nula sem vela na janela.
+ * Mínima e máxima do que aparece: as velas da janela, a linha do Pará (se
+ * [comPara]) e as [linhas] desenhadas por cima (as médias), para a escala do
+ * eixo acompanhar o zoom, como nas ferramentas de bolsa. Nula sem vela na
+ * janela. Sem a linha do Pará, a escala fica só nas velas: com ela, a base de
+ * uns R$ 7 abaixo de Chicago esticava o eixo e achatava as velas.
  */
-fun faixaVisivel(velas: List<Vela>, janela: JanelaVelas, linhas: List<List<Double?>> = emptyList()): Pair<Double, Double>? {
+fun faixaVisivel(
+    velas: List<Vela>,
+    janela: JanelaVelas,
+    linhas: List<List<Double?>> = emptyList(),
+    comPara: Boolean = true,
+): Pair<Double, Double>? {
     val indices = janela.indices(velas.size)
     if (indices.isEmpty()) return null
     var minimo = Double.MAX_VALUE
@@ -106,7 +125,7 @@ fun faixaVisivel(velas: List<Vela>, janela: JanelaVelas, linhas: List<List<Doubl
         val v = velas[i]
         minimo = minOf(minimo, v.l)
         maximo = maxOf(maximo, v.h)
-        v.pa?.let { minimo = minOf(minimo, it); maximo = maxOf(maximo, it) }
+        if (comPara) v.pa?.let { minimo = minOf(minimo, it); maximo = maxOf(maximo, it) }
         linhas.forEach { linha -> linha.getOrNull(i)?.let { minimo = minOf(minimo, it); maximo = maxOf(maximo, it) } }
     }
     return minimo to maximo

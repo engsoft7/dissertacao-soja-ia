@@ -338,6 +338,7 @@
     <string name="velas_alta">Fechou acima da abertura</string>
     <string name="velas_baixa">Fechou abaixo</string>
     <string name="velas_para">Pará estimado (Chicago + base do mês)</string>
+    <string name="velas_linha_para">Linha do Pará</string>
     <string name="velas_medias">Médias móveis</string>
     <string name="velas_media">média de %1$d: %2$s</string>
     <string name="velas_legenda_media">Média móvel de %1$d velas</string>

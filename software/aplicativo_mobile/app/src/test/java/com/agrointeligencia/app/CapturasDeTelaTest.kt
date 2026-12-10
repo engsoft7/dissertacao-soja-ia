@@ -199,11 +199,12 @@ class CapturasDeTelaTest {
 
     // A tela Mercado passa da altura do celular: no aplicativo ela rola, mas a
     // captura só pega o que cabe na tela, e o fim saía espremido. Estas duas
-    // são desenhadas num celular mais alto.
-    @Config(qualifiers = "pt-rBR-w411dp-h1400dp-xxhdpi")
+    // são desenhadas num celular mais alto (1600 dp desde que o gráfico de
+    // velas cresceu para 320 dp).
+    @Config(qualifiers = "pt-rBR-w411dp-h1600dp-xxhdpi")
     @Test fun mercado_claro() = captura("mercado", false) { MercadoConteudo(mercado, false, periodoMercado) {} }
 
-    @Config(qualifiers = "pt-rBR-w411dp-h1400dp-night-xxhdpi")
+    @Config(qualifiers = "pt-rBR-w411dp-h1600dp-night-xxhdpi")
     @Test fun mercado_escuro() = captura("mercado", true) { MercadoConteudo(mercado, false, periodoMercado) {} }
 
     @Test fun resumo_claro() = captura("resumo", false) { ResumoAgronomicoCard(projecao, ultimoReal) }

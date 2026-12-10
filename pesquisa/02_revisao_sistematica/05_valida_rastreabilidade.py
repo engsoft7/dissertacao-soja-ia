@@ -41,7 +41,7 @@ def main():
         assert observado == esperado, f"{coluna}: esperado {esperado}%, observado {observado}%"
         print(f"OK {coluna}: {observado}%")
     print("OK 70 triados; 53 incluídos; 32 publicados entre 2023 e 2025.")
-    print("NOTA: este teste não valida os totais brutos do fluxograma PRISMA, pois os resultados brutos da busca não estão versionados.")
+    print("NOTA: este teste não valida os totais do fluxograma PRISMA; eles são conferidos por busca_2026-07-09/confere_busca.py, com os arquivos da busca original.")
 
 if __name__ == "__main__":
     main()

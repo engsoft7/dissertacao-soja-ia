@@ -16,6 +16,8 @@ O script de busca atualmente versionado consulta **quatro fontes**: OpenAlex, Cr
 
 Por isso, não se declara que o script atual reproduz a busca original. A diferença fica registrada para transparência; não se altera o manuscrito já submetido nem se inventa uma origem para os números. Para fechar essa lacuna em uma versão futura, seria necessário recuperar os arquivos brutos e o registro da execução original.
 
+**Atualização de 10 de dezembro de 2026.** Os arquivos da execução original foram encontrados no Google Drive do autor e estão em `02_revisao_sistematica/busca_2026-07-09/`, com o notebook executado e a saída dele. Eles reproduzem o fluxograma inteiro: 4.000 identificados (600 por consulta no OpenAlex e 400 no Crossref), 1.278 duplicatas, 2.722 triados, 1.540 excluídos e 1.182 elegíveis. Uma regra de escopo reconstruída leva dos 1.182 aos mesmos 70 triados. O Semantic Scholar foi consultado e não devolveu nenhum registro, por isso o artigo cita só o OpenAlex e o Crossref. O arXiv aparece só no comentário de cabeçalho do script, que não tem código para ele; o script consulta três fontes, e não quatro. Ver a seção 6.
+
 ### Arquivos relacionados
 - `02_revisao_sistematica/01_busca_bases_abertas.py`: implementação atualmente versionada da busca em quatro fontes.
 - `02_revisao_sistematica/03_codifica_estudos.py`: recodificação reprodutível por título e resumo.
@@ -42,7 +44,7 @@ A conferência aqui é de consistência documental e de código; não equivale �
 
 ## 4. O que esta auditoria não afirma
 
-- Não afirma que os totais intermediários do PRISMA foram reproduzidos a partir de dados brutos, pois esses dados não estão versionados.
+- Não afirma que uma nova execução da busca daria hoje os mesmos números, porque as bases mudam. O que se confere, desde 10 de dezembro de 2026, são os arquivos gravados no dia da busca (seção 6).
 - Não afirma que todos os valores, tabelas, figuras, referências ou classificações geográficas dos artigos foram auditados linha a linha.
 - Não altera nem substitui os artigos submetidos.
 - Não presume que o método atual do repositório foi exatamente o método executado na preparação do manuscrito.
@@ -74,11 +76,15 @@ O fluxo `auditoria-rastreabilidade` refaz a Tabela 1, a Figura 3 e a cobertura g
 
 As versões corrigidas dos dois artigos ficam com o autor, e o reenvio ao simpósio depende dele. Os arquivos enviados em 9 de dezembro não foram alterados.
 
+### Pendências resolvidas no mesmo dia
+
+- **Fluxograma PRISMA e bases de busca.** Os arquivos da busca de 9 de julho de 2026 estavam no Google Drive do autor e foram versionados em `02_revisao_sistematica/busca_2026-07-09/`: o notebook executado, com a saída original, os totais gravados, os 1.182 elegíveis e os 70 selecionados. `confere_busca.py` confere todos os totais do fluxograma (4.000, 1.278, 2.722, 1.540, 1.182 e 70) e roda no fluxo `auditoria-rastreabilidade`. Os 4.000 são o teto do notebook (4 consultas × 600 no OpenAlex e 4 × 400 no Crossref). O Semantic Scholar foi consultado e não devolveu nenhum registro, o que o artigo não menciona.
+- **Referência de Oikonomidis et al. (2022).** O Crossref registra para ela o número de artigo 2031822, mas esse número é de outro artigo do mesmo volume (Teive et al., DOI `10.1080/08839514.2022.2031822`). Nos 40 artigos de 2022 da revista conferidos no Crossref, o número do artigo é igual ao fim do DOI. A citação `e2031823` do artigo está certa, e o erro é do cadastro no Crossref.
+
 ### O que continua sem prova no repositório
 
-- Os totais do fluxograma PRISMA (4.000 identificados e as etapas seguintes), porque os dados brutos da busca original não estão versionados (seção 1).
-- O artigo descreve duas bases (OpenAlex e Crossref), e o script de busca versionado consulta quatro.
-- Na referência de Oikonomidis et al. (2022), o Crossref registra o número de artigo 2031822, e o artigo cita e2031823, que é o fim do DOI. A página da editora não abriu daqui, então a dúvida fica registrada sem correção.
+- O código que levou dos 1.182 aos 70 estudos não foi guardado. A regra que reproduz a seleção foi reconstruída a partir dos arquivos, e está descrita no README da pasta da busca.
+- A contagem de 18 estudos só dos Estados Unidos, da codificação por resumo, continua sem arquivo. As versões corrigidas dos artigos usam os 22 da leitura integral.
 
 ### Registro do programa no INPI
 

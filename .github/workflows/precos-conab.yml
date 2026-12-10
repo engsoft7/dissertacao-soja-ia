@@ -7,7 +7,13 @@
 # cinco estados do produto. Quando a CONAB publica semana nova, abre um PR e o
 # mergeia na hora, depois dos testes, como a coleta mensal da base. Quando a
 # coleta falha (certificado, portal fora do ar, formato novo), nada é gravado e
-# abre uma issue, uma só, comentada a cada falha nova.
+# abre uma issue, uma só, comentada no máximo uma vez por dia; quando a coleta
+# volta a funcionar, a issue é fechada sozinha.
+#
+# O portal às vezes apresenta, por minutos ou horas, o certificado de outro
+# site da CONAB (06 e 10/12/2026). O coletor tenta de novo por até 15 minutos,
+# sem nunca desligar a verificação, e o agendamento roda duas vezes por dia
+# para que uma troca passageira não deixe o dia sem coleta.
 #
 # Numa branch só mostra o que mudaria: PR e issue só a partir da main.
 name: Preços da CONAB
@@ -15,6 +21,7 @@ name: Preços da CONAB
 on:
   schedule:
     - cron: "41 11 * * *"
+    - cron: "41 23 * * *"
   workflow_dispatch:
   push:
     # Pushes do Dependabot rodam sem segredos e com o token só de leitura (ver .github/dependabot.yml).
@@ -36,7 +43,7 @@ concurrency:
 jobs:
   coleta:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     env:
       NA_MAIN: ${{ github.ref == 'refs/heads/main' }}
     steps:
@@ -51,7 +58,8 @@ jobs:
         run: |
           set -o pipefail
           python software/automacao_github/coleta_precos_conab.py --saida pesquisa/dados/conab \
-            --resumo "$RUNNER_TEMP/resumo_precos.md" 2>&1 | tee "$RUNNER_TEMP/coleta.log"
+            --resumo "$RUNNER_TEMP/resumo_precos.md" --falha "$RUNNER_TEMP/falha_precos.md" \
+            2>&1 | tee "$RUNNER_TEMP/coleta.log"
           if [ -n "$(git status --porcelain -- 'pesquisa/dados/conab/precos_soja_*.csv')" ]; then
             echo "alterado=true" >> "$GITHUB_OUTPUT"
             git status --short -- pesquisa/dados/conab/
@@ -197,10 +205,45 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           titulo="Coleta dos preços da CONAB falhou"
-          corpo="A coleta diária dos preços da soja da CONAB falhou em $(date -u +%d/%m/%Y) e nada foi gravado: ficam os preços da última coleta boa. Pode ser o certificado do portal, o portal fora do ar ou um formato novo nos arquivos ([execução]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)).
+          hoje=$(date -u +%d/%m/%Y)
+          marca="Falha da coleta em $hoje"
+          {
+            echo "$marca ([execução]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID))."
+            echo
+            if [ -s "$RUNNER_TEMP/falha_precos.md" ]; then
+              cat "$RUNNER_TEMP/falha_precos.md"
+            else
+              echo "Nada foi gravado: ficam os preços da última coleta boa."
+            fi
+            echo
+            echo '```'
+            tail -5 "$RUNNER_TEMP/coleta.log" 2>/dev/null | cut -c1-400
+            echo '```'
+          } > "$RUNNER_TEMP/corpo_issue.md"
+          n=$(gh issue list --state open --search "in:title \"$titulo\"" --json number,title \
+                -q "[.[] | select(.title == \"$titulo\")][0].number // empty")
+          if [ -z "$n" ]; then
+            gh issue create --title "$titulo" --body-file "$RUNNER_TEMP/corpo_issue.md"
+          else
+            # Uma linha por dia basta: com duas execuções diárias, a segunda falha do dia não comenta de novo.
+            ja=$(gh issue view "$n" --json body,comments \
+                   --jq "[.body, .comments[].body] | any(startswith(\"$marca\"))")
+            if [ "$ja" = "true" ]; then
+              echo "A issue #$n já registra a falha de $hoje."
+            else
+              gh issue comment "$n" --body-file "$RUNNER_TEMP/corpo_issue.md"
+            fi
+          fi
 
-          \`\`\`
-          $(tail -5 "$RUNNER_TEMP/coleta.log" 2>/dev/null | cut -c1-400)
-          \`\`\`"
-          n=$(gh issue list --state open --search "in:title \"$titulo\"" --json number -q '.[0].number')
-          if [ -n "$n" ]; then gh issue comment "$n" --body "$corpo"; else gh issue create --title "$titulo" --body "$corpo"; fi
+      # Quando a coleta volta a funcionar, a issue de falha aberta perde o sentido.
+      - name: Fecha a issue de falha quando a coleta volta
+        if: ${{ !cancelled() && steps.coleta.outcome == 'success' && env.NA_MAIN == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titulo="Coleta dos preços da CONAB falhou"
+          n=$(gh issue list --state open --search "in:title \"$titulo\"" --json number,title \
+                -q "[.[] | select(.title == \"$titulo\")][0].number // empty")
+          if [ -n "$n" ]; then
+            gh issue close "$n" --comment "A coleta voltou a funcionar em $(date -u +%d/%m/%Y) ([execução]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)), com a verificação do certificado ligada."
+          fi

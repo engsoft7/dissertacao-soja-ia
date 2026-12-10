@@ -18,7 +18,9 @@ sem aviso.
 O portal ficou com o certificado emitido para outro nome de 23/10 a 15/11/2026
 (visto pelo monitor das fontes), e a coleta esperou: baixar sem conferir o
 certificado não garante que o arquivo é da CONAB. A verificação fica sempre
-ligada.
+ligada. Desde então a troca volta por minutos ou horas (06 e 10/12/2026): a
+coleta tenta de novo, com esperas crescentes, por até 15 minutos, e, se não
+der, falha sem gravar nada e a próxima execução agendada tenta outra vez.
 
 O formato, conferido em 16/11/2026: separador ";", campos com espaços à
 direita, decimal com vírgula, valor vazio quando não houve cotação, e linhas em
@@ -61,24 +63,62 @@ PAGINA = "https://portaldeinformacoes.conab.gov.br/download-arquivos.html"
 UA = {"User-Agent": "AgroInteligencia-Dissertacao/1.0 (UFPA; pesquisa academica)"}
 
 
-# Retry curto para falhas transitórias de rede. Erros de certificado nunca são
-# contornados nem repetidos: exigem correção na origem ou no endereço oficial.
+# Retry curto para falhas transitórias de rede (timeout, conexão, 429 e 5xx).
 _REPETIR_HTTP = {429, 500, 502, 503, 504}
 
-def _get(url: str, **kwargs):
-    """GET com até 3 tentativas, backoff e respeito a Retry-After."""
+# Certificado: o portal divide o IP 160.238.29.73 com outros sites da CONAB e,
+# de vez em quando, apresenta o certificado de um deles (barramento.conab.gov.br
+# em 06/12/2026; em 10/12 o monitor das fontes viu o certificado certo às 01:04
+# UTC e a coleta, às 01:43, o errado). A troca dura minutos ou horas. A coleta
+# nunca aceita o certificado errado nem desliga a verificação: só tenta de novo,
+# com uma conexão nova, esperando cada vez mais, até ESPERA_CERTIFICADO segundos
+# no total. Se não voltar, falha e a próxima execução agendada tenta outra vez.
+ESPERA_CERTIFICADO = 900
+_PRIMEIRA_ESPERA_CERTIFICADO = 30
+
+
+def esperas_certificado(total: float = ESPERA_CERTIFICADO) -> list[float]:
+    """As esperas entre as tentativas com certificado inválido: 30, 60, 120... até somar `total`."""
+    esperas: list[float] = []
+    proxima = float(_PRIMEIRA_ESPERA_CERTIFICADO)
+    while total > 0 and sum(esperas) + proxima <= total:
+        esperas.append(proxima)
+        proxima *= 2
+    resto = total - sum(esperas)
+    if total > 0 and resto >= 1 and (not esperas or resto < proxima):
+        esperas.append(resto)
+    return esperas
+
+
+def _get(url: str, espera_certificado: float | None = None, **kwargs):
+    """GET com verificação de certificado sempre ligada.
+
+    Falha de rede, 429 e 5xx: até 3 tentativas, com backoff e respeito a
+    Retry-After. Certificado inválido: novas tentativas espaçadas até somar
+    `espera_certificado` segundos (padrão ESPERA_CERTIFICADO), sem nunca aceitar
+    o certificado errado.
+    """
     import time
-    for tentativa in range(3):
+    esperas_ssl = esperas_certificado(ESPERA_CERTIFICADO if espera_certificado is None else espera_certificado)
+    tentativa = falhas_ssl = 0
+    while True:
         try:
             resposta = requests.get(url, **kwargs)
             resposta.raise_for_status()
             return resposta
-        except requests.exceptions.SSLError:
-            raise  # Não desativar verify nem aceitar certificado incompatível.
+        except requests.exceptions.SSLError as erro:
+            # Não desativar verify nem aceitar certificado incompatível: só tentar de novo.
+            if falhas_ssl >= len(esperas_ssl):
+                raise
+            espera = esperas_ssl[falhas_ssl]
+            falhas_ssl += 1
+            print(f"Certificado inválido em {url} ({_motivo_ssl(erro)}); tentativa {falhas_ssl + 1} "
+                  f"de {len(esperas_ssl) + 1} daqui a {espera:.0f} s.", file=sys.stderr, flush=True)
         except requests.exceptions.HTTPError as erro:
             status = getattr(erro.response, "status_code", None)
             if status not in _REPETIR_HTTP or tentativa == 2:
                 raise
+            tentativa += 1
             cabecalho = getattr(erro.response, "headers", {}).get("Retry-After")
             espera = None
             if cabecalho:
@@ -89,13 +129,19 @@ def _get(url: str, **kwargs):
                         espera = (parsedate_to_datetime(cabecalho) - datetime.now(timezone.utc)).total_seconds()
                     except (TypeError, ValueError, OverflowError):
                         espera = None
-            espera = max(0.0, min(30.0, espera if espera is not None else 2 ** tentativa))
+            espera = max(0.0, min(30.0, espera if espera is not None else 2 ** (tentativa - 1)))
         except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
             if tentativa == 2:
                 raise
-            espera = min(2 ** tentativa, 8)
+            tentativa += 1
+            espera = min(2 ** (tentativa - 1), 8)
         time.sleep(espera)
-    raise RuntimeError("GET terminou sem resposta")
+
+
+def _motivo_ssl(erro: BaseException) -> str:
+    """A parte útil da mensagem do erro de certificado."""
+    m = re.search(r"certificate verify failed: ([^(]*?)\s*\(_ssl", str(erro))
+    return m.group(1).strip() if m else str(erro)[:200]
 ESTADOS = ("PA", "MT", "MA", "TO", "RO")
 SACA_KG = 60
 # Faixa de plausibilidade em R$/saca, a mesma de precos_para.py: fora dela é
@@ -412,11 +458,49 @@ def resumo(semanal: list[dict], mensal: list[dict], regional: list[dict], descar
     return "\n".join(out)
 
 
-def baixa(url: str) -> Iterator[bytes]:
+def baixa(url: str, espera_certificado: float | None = None) -> Iterator[bytes]:
     """As linhas do arquivo, com a verificação de certificado ligada (o padrão do requests)."""
-    with _get(url, headers=UA, timeout=(15, 180), stream=True) as r:
+    with _get(url, espera_certificado, headers=UA, timeout=(15, 180), stream=True) as r:
         r.raise_for_status()
         yield from r.iter_lines()
+
+
+def ultima_semana_gravada(pasta: Path) -> str | None:
+    """O fim da semana mais recente já gravada (série regional ou municipal), em ISO."""
+    fins = [l.get("fim", "") for nome in (ARQ_REGIONAL, ARQ_SEMANAL) for l in le_csv(pasta / nome)]
+    fins = [f for f in fins if re.fullmatch(r"\d{4}-\d{2}-\d{2}", f or "")]
+    return max(fins) if fins else None
+
+
+def tipo_da_falha(erro: BaseException) -> str:
+    """Uma linha que diz o que falhou, para o log e para a issue."""
+    if isinstance(erro, requests.exceptions.SSLError):
+        return (f"certificado do portal da CONAB inválido ({_motivo_ssl(erro)}), mesmo depois de "
+                "novas tentativas; a verificação continua ligada")
+    if isinstance(erro, requests.exceptions.HTTPError):
+        status = getattr(getattr(erro, "response", None), "status_code", "?")
+        return f"o portal da CONAB respondeu HTTP {status}"
+    if isinstance(erro, (requests.exceptions.Timeout, requests.exceptions.ConnectionError)):
+        return f"portal da CONAB fora do ar ou lento ({type(erro).__name__})"
+    if isinstance(erro, FormatoNovo):
+        return f"formato novo nos arquivos da CONAB: {erro}"
+    return f"{type(erro).__name__}: {erro}"
+
+
+def relatorio_de_falha(erro: BaseException, pasta: Path | None) -> str:
+    """O texto em Markdown que vai para a issue quando a coleta falha."""
+    linhas = [f"**Motivo:** {tipo_da_falha(erro)}.", ""]
+    ultima = ultima_semana_gravada(pasta) if pasta is not None else None
+    if ultima:
+        linhas.append(f"Nada foi gravado: o painel, a API e o app seguem com os preços da última coleta boa "
+                      f"(semana até {_br(ultima)}).")
+    else:
+        linhas.append("Nada foi gravado: ficam os preços da última coleta boa.")
+    if isinstance(erro, requests.exceptions.SSLError):
+        linhas += ["", "O portal às vezes apresenta, por minutos ou horas, o certificado de outro site da CONAB "
+                   "no mesmo servidor. A próxima execução agendada tenta de novo, e esta issue é fechada "
+                   "sozinha quando a coleta voltar a funcionar."]
+    return "\n".join(linhas) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -424,15 +508,26 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--diagnostico", action="store_true", help="baixa e resume, sem gravar nada")
     ap.add_argument("--saida", type=Path, help="pasta onde gravar os CSVs (pesquisa/dados/conab)")
     ap.add_argument("--resumo", type=Path, help="grava também o resumo em Markdown neste arquivo")
+    ap.add_argument("--falha", type=Path, help="se a coleta falhar, grava aqui o motivo em Markdown (para a issue)")
+    ap.add_argument("--espera-certificado", type=float, default=ESPERA_CERTIFICADO, metavar="SEGUNDOS",
+                    help=f"quanto esperar, ao todo, que o portal volte a apresentar o certificado certo "
+                         f"(padrão: {ESPERA_CERTIFICADO})")
     args = ap.parse_args(argv)
     if not args.diagnostico and args.saida is None:
         ap.error("use --diagnostico ou --saida")
 
-    semanal, d1 = semanal_por_municipio(baixa(URL_SEMANAL))
-    mensal, d2 = mensal_por_uf(baixa(URL_MENSAL))
-    regional, d3 = semanal_por_regiao_imediata(baixa(URL_REGIONAL))
-    if not semanal and not mensal and not regional:
-        raise FormatoNovo("nenhuma linha de soja em grão (preço recebido pelo produtor) nos estados do produto")
+    try:
+        semanal, d1 = semanal_por_municipio(baixa(URL_SEMANAL, args.espera_certificado))
+        mensal, d2 = mensal_por_uf(baixa(URL_MENSAL, args.espera_certificado))
+        regional, d3 = semanal_por_regiao_imediata(baixa(URL_REGIONAL, args.espera_certificado))
+        if not semanal and not mensal and not regional:
+            raise FormatoNovo("nenhuma linha de soja em grão (preço recebido pelo produtor) nos estados do produto")
+    except (requests.exceptions.RequestException, FormatoNovo) as erro:
+        print(f"FALHA na coleta: {tipo_da_falha(erro)}.", file=sys.stderr)
+        print(f"Detalhe: {type(erro).__name__}: {str(erro)[:600]}", file=sys.stderr)
+        if args.falha is not None:
+            args.falha.write_text(relatorio_de_falha(erro, args.saida), encoding="utf-8")
+        return 1
 
     if args.saida is not None and not args.diagnostico:
         semanal = _ordena_semanal(junta(le_csv(args.saida / ARQ_SEMANAL), semanal, ("uf", "cod_ibge", "inicio")))

@@ -193,7 +193,7 @@ def test_junta_guarda_o_historico_e_aceita_a_revisao():
 
 def test_main_grava_os_csvs_e_so_muda_quando_ha_novidade(tmp_path, monkeypatch, capsys):
     fontes = {cpc.URL_SEMANAL: linhas_semanais, cpc.URL_MENSAL: linhas_mensais, cpc.URL_REGIONAL: linhas_regionais}
-    monkeypatch.setattr(cpc, "baixa", lambda url: iter(fontes[url]()))
+    monkeypatch.setattr(cpc, "baixa", lambda url, *_: iter(fontes[url]()))
     resumo = tmp_path / "resumo.md"
     assert cpc.main(["--saida", str(tmp_path), "--resumo", str(resumo)]) == 0
     saida = capsys.readouterr().out
@@ -227,7 +227,7 @@ def test_main_grava_os_csvs_e_so_muda_quando_ha_novidade(tmp_path, monkeypatch, 
 
 def test_diagnostico_nao_grava(tmp_path, monkeypatch):
     fontes = {cpc.URL_SEMANAL: linhas_semanais, cpc.URL_MENSAL: linhas_mensais, cpc.URL_REGIONAL: linhas_regionais}
-    monkeypatch.setattr(cpc, "baixa", lambda url: iter(fontes[url]()))
+    monkeypatch.setattr(cpc, "baixa", lambda url, *_: iter(fontes[url]()))
     assert cpc.main(["--diagnostico", "--saida", str(tmp_path)]) == 0
     assert list(tmp_path.iterdir()) == []
 
@@ -235,9 +235,8 @@ def test_diagnostico_nao_grava(tmp_path, monkeypatch):
 def test_sem_nenhuma_soja_a_coleta_falha(monkeypatch):
     cabecalhos = {cpc.URL_SEMANAL: CAB_SEMANAL, cpc.URL_MENSAL: CAB_MENSAL,
                   cpc.URL_REGIONAL: CAB_REGIONAL}
-    monkeypatch.setattr(cpc, "baixa", lambda url: iter([cabecalhos[url].encode()]))
-    with pytest.raises(cpc.FormatoNovo, match="nenhuma linha"):
-        cpc.main(["--diagnostico"])
+    monkeypatch.setattr(cpc, "baixa", lambda url, *_: iter([cabecalhos[url].encode()]))
+    assert cpc.main(["--diagnostico"]) == 1
 
 
 def test_csvs_gravados_no_repositorio_tem_o_formato_esperado():
@@ -287,15 +286,88 @@ def test_get_repete_timeout_e_recupera(monkeypatch):
     assert chamadas == ["https://fonte-oficial.example/dados"] * 2
 
 
-def test_get_nao_repete_erro_de_certificado(monkeypatch):
+ERRO_CERTIFICADO = ("HTTPSConnectionPool(host='portaldeinformacoes.conab.gov.br', port=443): Max retries exceeded "
+                    "(Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate "
+                    "verify failed: Hostname mismatch, certificate is not valid for "
+                    "'portaldeinformacoes.conab.gov.br'. (_ssl.c:1018)\")))")
+
+
+def test_esperas_do_certificado_crescem_e_somam_o_total():
+    assert cpc.esperas_certificado(900) == [30, 60, 120, 240, 450]
+    assert sum(cpc.esperas_certificado(900)) == 900
+    assert cpc.esperas_certificado(0) == []
+    assert cpc.esperas_certificado(45) == [30, 15]
+
+
+def test_get_tenta_de_novo_quando_o_portal_troca_o_certificado(monkeypatch):
+    """O certificado de outro site da CONAB é passageiro: espera e reconecta, sem desligar a verificação."""
+    chamadas, esperas = [], []
+    resposta_ok = type("Resposta", (), {"raise_for_status": lambda self: None})()
+    respostas = [cpc.requests.exceptions.SSLError(ERRO_CERTIFICADO)] * 2 + [resposta_ok]
+    def fake_get(url, **kwargs):
+        chamadas.append(kwargs)
+        item = respostas.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+    monkeypatch.setattr(cpc.requests, "get", fake_get)
+    monkeypatch.setattr("time.sleep", esperas.append)
+    assert cpc._get("https://fonte-oficial.example/dados", 900, timeout=5) is resposta_ok
+    assert esperas == [30, 60]
+    assert all(k.get("verify", True) is True for k in chamadas)
+
+
+def test_get_desiste_do_certificado_invalido_depois_do_prazo(monkeypatch):
+    chamadas, esperas = [], []
+    def fake_get(url, **kwargs):
+        chamadas.append(url)
+        raise cpc.requests.exceptions.SSLError(ERRO_CERTIFICADO)
+    monkeypatch.setattr(cpc.requests, "get", fake_get)
+    monkeypatch.setattr("time.sleep", esperas.append)
+    with pytest.raises(cpc.requests.exceptions.SSLError):
+        cpc._get("https://fonte-oficial.example/dados", 100)
+    assert esperas == [30, 60, 10]
+    assert len(chamadas) == 4
+
+
+def test_get_sem_prazo_para_o_certificado_falha_na_hora(monkeypatch):
     chamadas = []
     def fake_get(url, **kwargs):
         chamadas.append(url)
         raise cpc.requests.exceptions.SSLError("hostname mismatch")
     monkeypatch.setattr(cpc.requests, "get", fake_get)
     with pytest.raises(cpc.requests.exceptions.SSLError):
-        cpc._get("https://fonte-oficial.example/dados")
+        cpc._get("https://fonte-oficial.example/dados", 0)
     assert len(chamadas) == 1
+
+
+def test_falha_de_certificado_nao_grava_e_explica_na_issue(tmp_path, monkeypatch, capsys):
+    (tmp_path / cpc.ARQ_REGIONAL).write_text(
+        "uf,cod_ibge_regiao,regiao_imediata,inicio,fim,preco_kg,preco_saca,unidade_medida,valor_original\n"
+        "PA,150009,Marabá,2026-11-30,2026-12-04,2.2,132,60 KG,2.2\n", encoding="utf-8")
+    antes = {f.name: f.read_bytes() for f in tmp_path.iterdir()}
+    def baixa(url, espera=None):
+        assert espera == 0
+        raise cpc.requests.exceptions.SSLError(ERRO_CERTIFICADO)
+    monkeypatch.setattr(cpc, "baixa", baixa)
+    falha = tmp_path / "falha.md"
+    assert cpc.main(["--saida", str(tmp_path), "--falha", str(falha), "--espera-certificado", "0"]) == 1
+    erro = capsys.readouterr().err
+    assert "FALHA na coleta: certificado do portal da CONAB inválido (Hostname mismatch" in erro
+    texto = falha.read_text(encoding="utf-8")
+    assert "a verificação continua ligada" in texto
+    assert "semana até 04/12/2026" in texto
+    assert "fechada sozinha" in texto
+    # Os dados bons continuam lá, intactos.
+    assert {f.name: f.read_bytes() for f in tmp_path.iterdir() if f.name != "falha.md"} == antes
+
+
+def test_tipo_da_falha_distingue_portal_fora_do_ar_e_formato_novo():
+    assert "fora do ar" in cpc.tipo_da_falha(cpc.requests.exceptions.ConnectTimeout("x"))
+    assert "formato novo" in cpc.tipo_da_falha(cpc.FormatoNovo("cabeçalho"))
+    resposta = type("R", (), {"status_code": 503})()
+    assert "HTTP 503" in cpc.tipo_da_falha(cpc.requests.exceptions.HTTPError("x", response=resposta))
+
 
 def test_get_respeita_retry_after_em_429(monkeypatch):
     class Resposta:
@@ -316,3 +388,18 @@ def test_get_respeita_retry_after_em_429(monkeypatch):
 
     assert cpc._get("https://fonte-oficial.example/dados").status_code == 200
     assert esperas == [0.0]
+
+
+def test_verificacao_do_certificado_nunca_e_desligada():
+    raiz = Path(__file__).resolve().parents[2]
+    for caminho in (Path(cpc.__file__), raiz / ".github/workflows/precos-conab.yml"):
+        texto = caminho.read_text(encoding="utf-8")
+        assert "verify=False" not in texto and "verify: false" not in texto.lower(), caminho
+
+
+def test_workflow_roda_duas_vezes_e_fecha_a_issue_quando_volta():
+    yml = (Path(__file__).resolve().parents[2] / ".github/workflows/precos-conab.yml").read_text(encoding="utf-8")
+    assert yml.count("- cron:") == 2
+    assert '--falha "$RUNNER_TEMP/falha_precos.md"' in yml
+    assert "Fecha a issue de falha quando a coleta volta" in yml
+    assert "gh issue close" in yml

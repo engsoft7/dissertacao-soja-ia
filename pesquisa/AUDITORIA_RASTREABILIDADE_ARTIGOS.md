@@ -50,3 +50,36 @@ A conferência aqui é de consistência documental e de código; não equivale �
 ## 5. Integridade dos documentos submetidos
 
 Os arquivos PDF/DOCX originais usados na comparação permanecem fora do escopo de edição. As alterações descritas neste documento são restritas a scripts, comentários, documentação e validação do repositório.
+
+## 6. Conferência de 10 de dezembro de 2026 (artigos enviados ao NDAE em 9 de dezembro)
+
+Os dois artigos enviados ao V Simpósio Internacional do NDAE, a revisão sistemática e o AgroInteligência, foram conferidos número a número contra o repositório. As 45 referências estão citadas no texto e cada citação tem a sua referência; os 32 DOIs abrem a obra certa (28 no Crossref e 4 no DataCite).
+
+### Números que passaram a ter arquivo e script
+
+| Número dos artigos | Onde está |
+|---|---|
+| Tabela 1 e Figura 3 da revisão: os 15 R² do melhor modelo e o desenho de validação de cada um | `02_revisao_sistematica/revisao_dez2026/r2_melhor_modelo.csv` e `tabela1_e_geografia.py`; bloco `tabela1_e_geografia` de `resultados.json` |
+| Cobertura geográfica dos 44 estudos | o mesmo script, a partir da coluna `pais` de `leitura_integral_48.csv` |
+| Tabela 2 do AgroInteligência, repetição por estado da Amazônia Legal (PA 40,1%; MA 9,5%; MT 12,1%; RO 35,3%; TO 21,0%; juntos 17,9%) | `10_trabalhos_futuros/11_repeticao_amazonia_legal.py` e `repeticao_amazonia_legal.json` |
+| Contador de vagens no celular: 218 fotos, erro relativo médio de 5,6%, precisão das marcas de 85% e revocação de 60% | ramo `modelo-contagem-vagens`, commit `1adb2a9b`, arquivo `celular/conferencia_no_celular.json`; é desse commit que o aplicativo baixa o modelo |
+
+O fluxo `auditoria-rastreabilidade` refaz a Tabela 1, a Figura 3 e a cobertura geográfica a cada mudança na pasta da revisão e falha se o resultado mudar.
+
+### Divergências encontradas
+
+- **Revisão, Tabela 1.** Fathi et al. (2023) estava em "não informado", mas o resumo diz que o modelo foi treinado com 2019 e 2020 e avaliado em 2021. O estudo vai para "anos não vistos": não informado passa a 6 (0,63–0,88; mediana 0,73) e anos não vistos a 2 (0,79–0,82; mediana 0,81). O total (15 estudos; 0,63–0,96; mediana 0,79) não muda.
+- **Revisão, cobertura geográfica.** O artigo diz que 18 estudos tratam só dos Estados Unidos. Esse número vinha de uma codificação por resumo que não ficou versionada e não se reproduz. Na leitura integral versionada são 22 só dos Estados Unidos, 3 dos Estados Unidos com outro país (Brasil, Índia e Uruguai) e 6 só do Brasil; o Brasil aparece em 8 estudos, e não em seis.
+- **AgroInteligência, previsão do tempo.** O erro médio no vento vai de 2,6 a 4,6 km/h nas 12 estações (`10_trabalhos_futuros/valida_tempo_inmet.json`), e não de 3 a 4,5 km/h.
+
+As versões corrigidas dos dois artigos ficam com o autor, e o reenvio ao simpósio depende dele. Os arquivos enviados em 9 de dezembro não foram alterados.
+
+### O que continua sem prova no repositório
+
+- Os totais do fluxograma PRISMA (4.000 identificados e as etapas seguintes), porque os dados brutos da busca original não estão versionados (seção 1).
+- O artigo descreve duas bases (OpenAlex e Crossref), e o script de busca versionado consulta quatro.
+- Na referência de Oikonomidis et al. (2022), o Crossref registra o número de artigo 2031822, e o artigo cita e2031823, que é o fim do DOI. A página da editora não abriu daqui, então a dúvida fica registrada sem correção.
+
+### Registro do programa no INPI
+
+O pedido nº 512026011767-4, de 1º de dezembro de 2026, declara o SHA-256 `6e0c757a…` do pacote `AgroInteligencia-INPI-d684c8818894.zip`. O hash confere com o pacote guardado pelo titular, e os 241 arquivos do pacote são idênticos aos do commit `d684c88`. A nota no início de `REGISTRO_INPI.md` registra esses valores.

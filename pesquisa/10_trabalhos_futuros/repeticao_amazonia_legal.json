@@ -1,0 +1,77 @@
+{
+  "nota": "Repetição = % dos pares de safras sucessivas (t e t−1 na base) do mesmo município com produtividade da PAM idêntica, nas bases da Tabela 6 e de 06_amazonia_legal.py. A variante compara registros seguidos do município mesmo com safra faltando entre eles, como 09_tamanho_ou_repeticao.py.",
+  "estados": {
+    "PA": {
+      "registros": 415,
+      "municipios": 38,
+      "pares_de_safras_sucessivas": 367,
+      "pares_repetidos": 147,
+      "repeticao_%": 40.1,
+      "variante_registros_seguidos": {
+        "pares": 377,
+        "repetidos": 151,
+        "repeticao_%": 40.1
+      }
+    },
+    "MA": {
+      "registros": 1043,
+      "municipios": 80,
+      "pares_de_safras_sucessivas": 944,
+      "pares_repetidos": 90,
+      "repeticao_%": 9.5,
+      "variante_registros_seguidos": {
+        "pares": 963,
+        "repetidos": 92,
+        "repeticao_%": 9.6
+      }
+    },
+    "MT": {
+      "registros": 2290,
+      "municipios": 116,
+      "pares_de_safras_sucessivas": 2129,
+      "pares_repetidos": 258,
+      "repeticao_%": 12.1,
+      "variante_registros_seguidos": {
+        "pares": 2174,
+        "repetidos": 259,
+        "repeticao_%": 11.9
+      }
+    },
+    "RO": {
+      "registros": 485,
+      "municipios": 41,
+      "pares_de_safras_sucessivas": 439,
+      "pares_repetidos": 155,
+      "repeticao_%": 35.3,
+      "variante_registros_seguidos": {
+        "pares": 444,
+        "repetidos": 156,
+        "repeticao_%": 35.1
+      }
+    },
+    "TO": {
+      "registros": 1639,
+      "municipios": 108,
+      "pares_de_safras_sucessivas": 1470,
+      "pares_repetidos": 309,
+      "repeticao_%": 21.0,
+      "variante_registros_seguidos": {
+        "pares": 1531,
+        "repetidos": 313,
+        "repeticao_%": 20.4
+      }
+    }
+  },
+  "juntos": {
+    "registros": 5872,
+    "municipios": 383,
+    "pares_de_safras_sucessivas": 5349,
+    "pares_repetidos": 959,
+    "repeticao_%": 17.9,
+    "variante_registros_seguidos": {
+      "pares": 5489,
+      "repetidos": 971,
+      "repeticao_%": 17.7
+    }
+  }
+}

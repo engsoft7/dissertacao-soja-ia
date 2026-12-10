@@ -158,6 +158,12 @@ registros da análise (no Pará, os 40,1% da dissertação):
 | Rondônia | 485 (41) | 35,3% | 323,5 | SVR | +0,077 (+0,016 a +0,134) | 0,036 |
 | Os cinco juntos | 5.872 (383) | 17,9% | 353,3 | XGBoost | +0,100 (+0,030 a +0,163) | < 0,001 |
 
+A coluna de repetição é recalculada por `10_trabalhos_futuros/11_repeticao_amazonia_legal.py`
+(saída `repeticao_amazonia_legal.json`), nas mesmas bases. O par exige as safras t e
+t−1 na base. `09_tamanho_ou_repeticao.py` compara registros seguidos mesmo com uma
+safra faltando entre eles e por isso dá valores um pouco diferentes (Maranhão 9,6%,
+Mato Grosso 11,9%).
+
 Em Mato Grosso os quatro modelos superam a referência (ganhos de +0,093 a
 +0,119, p de Holm de 0,004 a 0,013); no Maranhão, o Random Forest e o SVR, com
 o XGBoost e o MLP (+0,113 e +0,172) perto disso (p de Holm 0,064); em

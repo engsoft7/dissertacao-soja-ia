@@ -4,6 +4,32 @@
 > formulário de registro de programa de computador no Instituto Nacional da
 > Propriedade Industrial (INPI), conforme a Instrução Normativa INPI/PR nº 99/2019.
 
+> **O registro já foi pedido.** Este documento serviu para preparar o pedido e
+> não substitui os dados que constam nele. Onde os dois diferem — título,
+> linguagens, campo de aplicação, commit e hash —, valem os do pedido,
+> resumidos a seguir. As seções 1 a 9 continuam como foram escritas.
+>
+> | Campo | Valor no pedido |
+> |---|---|
+> | Pedido | Registro de Programa de Computador nº 512026011767-4, enviado ao INPI em 01/12/2026 |
+> | Título | AgroInteligência — Plataforma Integrada de Gestão e Inteligência Agrícola |
+> | Datas de criação e de publicação | 09/07/2026 |
+> | Linguagens | Python, HTML, CSS e Kotlin |
+> | Campo de aplicação | AG05, IF10 e AG09 |
+> | Tipo de programa | AP01 (aplicativos) e IA01 (inteligência artificial) |
+> | Pacote depositado | `AgroInteligencia-INPI-d684c8818894.zip` (9.280.620 bytes) |
+> | SHA-256 do pacote (o resumo declarado no pedido) | `6e0c757ac9f47647eae8343ee5ce863170d3fefcd64100cf68c09c495b76f069` |
+> | Origem do pacote | commit `d684c8818894095b1e115b926025b4f5070e0d86` (01/12/2026), 241 arquivos |
+>
+> O registro é identificado pelo SHA-256 do pacote, não por este repositório.
+> Os 241 arquivos do pacote são idênticos aos do commit `d684c88`, que está na
+> `main` e em todas as versões a partir da `v2.7.3`. O pacote fica guardado pelo
+> titular, fora do repositório, e não pode ser alterado: abri-lo e compactá-lo
+> de novo já muda o hash. A tabela da
+> seção 9.1 mede outra coisa, o hash do conjunto de arquivos-fonte de cada versão
+> do repositório; o commit-âncora `7b8375df` foi a base da preparação, não o
+> código depositado.
+
 ---
 
 ## 1. Dados do Programa
@@ -165,7 +191,8 @@ principais:
 
 Os resumos criptográficos SHA-256 abaixo abrangem **todos os arquivos-fonte**
 (Python `.py`, Kotlin `.kt` e Gradle `.kts`) do repositório — 45 arquivos e
-5.505 linhas no commit registrado no INPI. O hash é gerado de forma
+5.505 linhas no commit-âncora da preparação do registro. O pacote efetivamente
+depositado e o hash declarado ao INPI estão na nota do início. O hash é gerado de forma
 determinística: a lista de arquivos é ordenada alfabeticamente, cada arquivo
 recebe seu SHA-256 individual e, em seguida, o conjunto de hashes é resumido
 em um único hash final (hash-of-hashes).
@@ -191,7 +218,7 @@ cd /tmp/conferencia && <comando acima>
 
 | Estado | Arquivos | Linhas | SHA-256 do conjunto |
 |---|---|---|---|
-| Commit-âncora `7b8375df` (19/08/2026) — código depositado no INPI | 45 | 5.505 | `5a93dfca9511fcab534c76da4618e670e5c6ed6d33d48ac2a557963a5ef9f11d` |
+| Commit-âncora `7b8375df` (19/08/2026) — base da preparação do registro (o pacote depositado é o da nota do início) | 45 | 5.505 | `5a93dfca9511fcab534c76da4618e670e5c6ed6d33d48ac2a557963a5ef9f11d` |
 | Tag `v2.3.0` (30/08/2026) | 47 | 6.822 | `47f50a1e28486d618d8ab92e0507d984a26c0138bc863ce2c0c31cd62884c775` |
 | Tag `v2.3.1` (31/08/2026) | 47 | 6.927 | `dd2219ca6885ae934dc31fc3bc44834a2916a372f63651af1214bea7258d5ae2` |
 | Tag `v2.3.2` (03/09/2026) | 49 | 7.357 | `796a300e962b1803056e3229c2db21514bc08a8d46da4d122d4133269fd77d43` |

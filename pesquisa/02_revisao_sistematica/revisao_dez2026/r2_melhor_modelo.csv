@@ -1,0 +1,16 @@
+codigo,doi,primeiro_autor,ano,r2,r2_na_figura,fonte_r2,trecho,desenho_tabela1,fonte_desenho,regiao_brasil
+E21,10.1590/1413-7054202347002423,Batistella,2023,0.63,0.63,resumo,R² = 0.63 para MODIS e 0.60 para MSI; vale o maior R² do resumo (os resultados trocam os dois sensores),não informado,resumo,Paraná
+E27,10.1002/agj2.21473,Joshi,2024,0.70,0.70,resumo,"o R² dos modelos sobe de 0.26 para acima de 0.70 (de VE/VC a R4/R5); 0.70 é o limite inferior informado; no texto completo, 0.67",não informado,resumo,
+E25,10.5194/isprs-archives-xlviii-m-1-2023-95-2023,Erik,2023,0.72,0.72,resumo,"HistCNN, R2 de 0.72 na previsão durante a safra",não informado,resumo,
+E44,10.3390/agriculture15131337,Fu,2025,0.74,0.74,resumo,"modelo ACGM, R2 de 0.74",não informado,resumo,
+E24,10.3390/rs15235551,Fathi,2023,0.791,0.79,resumo,"3D-ResNet-BiLSTM, R2 = 0.791; treino com 2019 e 2020 e avaliação em 2021",anos não vistos,resumo,
+E15,10.1080/08839514.2022.2031823,Oikonomidis,2022,0.87,0.87,resumo,R 2 de 0.87 (o padrão de codificação não reconhece R 2 com espaço),não informado,resumo,
+E10,10.1002/agj2.20729,Barbosa dos Santos,2021,0.88,0.88,resumo,"rede neural para estimativa, R 2 = .88 (o padrão não reconhece R 2 com espaço)",não informado,resumo,MATOPIBA
+E43,10.1109/jstars.2025.3588917,Li,2025,0.71,0.71,resumo,"R² de 0.71 no conjunto de teste, com os dados anômalos mantidos",conjunto de teste,resumo,
+E39,10.32915/pleiade.v18i45.1069,Pereira,2024,0.81,0.81,resumo,"Random Forest, R² de 0,81 no conjunto de teste (0,86 no treino)",conjunto de teste,resumo,Paraná
+E32,10.1016/j.scitotenv.2024.175764,Mahdizadeh Gharakhanlou,2024,0.96,0.96,resumo,"XGBoost, R-squared de 0.96 na soja no conjunto de teste",conjunto de teste,resumo,
+E36,10.1109/jstars.2024.3435699,Wang,2024,0.79,0.79,texto completo,"SCM-GAT, R² de 0,79 na validação cruzada 5-fold e 0,70 testando cada ano à parte; o resumo não dá o valor",validação cruzada,texto completo,
+E14,10.1002/jsfa.11713,Barbosa dos Santos,2022,0.81,0.81,resumo,"Random Forest, R 2 de 0.81, avaliado por validação cruzada (o padrão não reconhece R 2 com espaço)",validação cruzada,resumo,MATOPIBA
+E11,10.1109/igarss47720.2021.9554856,Hosseini,2021,0.87,0.87,resumo,"radar e óptico juntos, R² de 0.87 (só radar: 0.79)",validação cruzada,texto completo,
+E47,10.3390/rs17010107,Fathi,2025,0.82,0.82,resumo,treino com 2019 e 2020; R2 de 0.82 em 2021 e de 0.72 em 2022,anos não vistos,resumo,
+E23,10.3390/rs15184562,Ma,2023,0.67,0.67,resumo,"rede com adaptação parcial de domínio, R2 médio de 0.67 na soja em outra zona ecológica",transferência entre regiões,resumo,

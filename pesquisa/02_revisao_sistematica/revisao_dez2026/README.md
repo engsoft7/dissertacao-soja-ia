@@ -56,11 +56,14 @@ O total passa a 44 (`alteracoes.csv`):
 | `lista_textos_completos.csv` | Os 48 estudos com código (E01 a E48) e acesso provável ao texto completo |
 | `leitura_integral_48.csv` | A ficha da leitura integral de cada um dos 48, com a localização das evidências no texto |
 | `leitura_integral_48.py` | Confere a planilha, recalcula as medidas da leitura integral e confere com `resultados.json` |
+| `r2_melhor_modelo.csv` | Os 15 R² do melhor modelo (Figura 3 e Tabela 1), com o trecho de onde vem cada valor e o desenho de validação informado |
+| `tabela1_e_geografia.py` | Recalcula a Tabela 1, o resumo da Figura 3 e a cobertura geográfica dos 44, e confere com `resultados.json` |
 
 ```
 python pesquisa/02_revisao_sistematica/revisao_dez2026/codifica_dez2026.py
 python pesquisa/02_revisao_sistematica/revisao_dez2026/concordancia_selecao.py
 python pesquisa/02_revisao_sistematica/revisao_dez2026/leitura_integral_48.py
+python pesquisa/02_revisao_sistematica/revisao_dez2026/tabela1_e_geografia.py
 ```
 
 O script codifica o estudo incluído pelas regras de `../03_codifica_estudos.py`,
@@ -205,6 +208,40 @@ doi.org, feita pelo workflow `le-documentos-publicos.yml` (URLs em
 para o artigo de Patel e Bunkar (J. Agrometeorol. 27(2):227–229) e que o 2917 é
 outro artigo do mesmo número (tendência de chuva e temperatura no vale de
 Nubra, Ladakh, p. 221–226). O erro está no PDF; nada muda na revisão.
+
+## Tabela 1, Figura 3 e cobertura geográfica (10 de dezembro de 2026)
+
+Os 15 valores de R² da Figura 3 e o desenho de validação de cada um, que
+agrupa a Tabela 1, estavam só no script das figuras, fora do repositório.
+Agora ficam em `r2_melhor_modelo.csv`, com o trecho do resumo (ou do texto
+completo, para Wang et al., 2024) de onde vem cada número. `tabela1_e_geografia.py`
+recalcula a tabela e a figura.
+
+**A conferência achou um estudo no grupo errado.** O resumo de Fathi et al.
+(2023), o 3D-ResNet-BiLSTM com R² de 0,791, diz que os modelos foram treinados
+com 2019 e 2020 e avaliados em 2021. É, portanto, avaliação em ano não visto, e
+não desenho não informado. A versão do artigo enviada em 9/12/2026 o pôs em
+"não informado". A Tabela 1 correta é:
+
+| Desenho de validação informado no resumo | n | R²: faixa | R²: mediana |
+|---|---|---|---|
+| Não informado | 6 | 0,63–0,88 | 0,73 |
+| Conjunto de teste | 3 | 0,71–0,96 | 0,81 |
+| Validação cruzada | 3 | 0,79–0,87 | 0,81 |
+| Anos não vistos | 2 | 0,79–0,82 | 0,81 |
+| Transferência entre regiões | 1 | 0,67 | 0,67 |
+| Total | 15 | 0,63–0,96 | 0,79 |
+
+O total, a faixa e a mediana geral não mudam, e a Figura 3 também não.
+
+**Cobertura geográfica.** A frase "18 dos 44 estudos tratam só dos Estados
+Unidos" vinha de uma codificação por resumo que não foi versionada: era o "19
+dos 53" da versão original menos um estudo retirado, e não pode ser refeita. A
+leitura do texto completo, versionada na coluna `pais` de
+`leitura_integral_48.csv`, dá **22 só dos EUA**, 3 que comparam os EUA com o
+Brasil, a Índia ou o Uruguai, **6 só do Brasil** (3 no Paraná, 1 em Goiás e 2
+no MATOPIBA) e 13 de outros países ou sem país informado. O Brasil aparece em 8
+estudos, contando a comparação com os EUA e o estudo global.
 
 ## O que ainda não está aqui
 

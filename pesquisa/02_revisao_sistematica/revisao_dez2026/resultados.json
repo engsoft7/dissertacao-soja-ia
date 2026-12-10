@@ -115,5 +115,90 @@
     "desenho_de_validacao": {"divisão temporal": 19, "divisão aleatória treino e teste": 13, "divisão espacial": 5, "validação cruzada aleatória": 5, "ano ou safra deixado de fora": 3, "não descrito": 3},
     "escala": {"município ou condado": 32, "talhão": 14, "estado ou região": 1, "país": 1},
     "com_problema_no_r2": 23
+  },
+  "tabela1_e_geografia": {
+    "quando": "10 de dezembro de 2026",
+    "tabela_r2": "r2_melhor_modelo.csv",
+    "script": "tabela1_e_geografia.py",
+    "tabela1": {
+      "não informado": {
+        "n": 6,
+        "min": 0.63,
+        "max": 0.88,
+        "mediana": 0.73
+      },
+      "conjunto de teste": {
+        "n": 3,
+        "min": 0.71,
+        "max": 0.96,
+        "mediana": 0.81
+      },
+      "validação cruzada": {
+        "n": 3,
+        "min": 0.79,
+        "max": 0.87,
+        "mediana": 0.81
+      },
+      "anos não vistos": {
+        "n": 2,
+        "min": 0.791,
+        "max": 0.82,
+        "mediana": 0.8055
+      },
+      "transferência entre regiões": {
+        "n": 1,
+        "min": 0.67,
+        "max": 0.67,
+        "mediana": 0.67
+      }
+    },
+    "figura3": {
+      "n": 15,
+      "min": 0.63,
+      "max": 0.96,
+      "mediana": 0.791,
+      "do_resumo": 14,
+      "do_texto_completo": [
+        "E36"
+      ]
+    },
+    "desenho_lido_no_texto_completo": [
+      "E36",
+      "E11"
+    ],
+    "geografia": {
+      "fonte": "coluna pais de leitura_integral_48.csv (texto completo), 44 incluídos",
+      "so_eua": 22,
+      "so_brasil": 6,
+      "eua_com_outro_pais": [
+        "E01: Brasil; EUA",
+        "E16: EUA; Índia",
+        "E29: Estados Unidos; Uruguai"
+      ],
+      "outros": [
+        "E08: Japão",
+        "E11: Argentina",
+        "E17: Global (destaque para Argentina, Brasil, EUA, China e Índia)",
+        "E18: Áustria",
+        "E19: Hungria",
+        "E26: Índia",
+        "E31: Argentina",
+        "E32: Canadá",
+        "E40: China",
+        "E42: Uruguai",
+        "E44: China",
+        "E46: não informado",
+        "E48: Índia"
+      ],
+      "regiao_dos_estudos_so_do_brasil": {
+        "E02": "Paraná",
+        "E03": "Goiás",
+        "E10": "MATOPIBA",
+        "E14": "MATOPIBA",
+        "E21": "Paraná",
+        "E39": "Paraná"
+      },
+      "com_o_brasil_entre_os_paises": 8
+    }
   }
 }

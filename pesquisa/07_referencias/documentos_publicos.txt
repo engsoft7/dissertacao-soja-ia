@@ -167,3 +167,14 @@ https://centraldesistemas.sbc.org.br/ecos/eradeeramiaNO2-2026
 # a tabela de valores da página de inscrições é uma imagem
 https://www2.sbc.org.br/erad_eramia-no2/2026/assets/images/tabela-inscricoes-erad.png
 https://share.google/kbhkLL1pr9r3mesGh
+#
+# Oikonomidis, Catal e Kassahun (2022), Applied Artificial Intelligence 36(1): número do artigo.
+# O Crossref registra 2031822, que é o número de outro artigo do mesmo volume; o DOI termina em 2031823.
+https://api.openalex.org/works/doi:10.1080/08839514.2022.2031823
+https://api.semanticscholar.org/graph/v1/paper/DOI:10.1080/08839514.2022.2031823?fields=title,journal,externalIds
+https://doaj.org/api/search/articles/doi%3A%2210.1080%2F08839514.2022.2031823%22
+https://api.figshare.com/v2/articles/25441756
+https://qspace.qu.edu.qa/handle/10576/36801?show=full
+https://www.tandfonline.com/doi/pdf/10.1080/08839514.2022.2031823
+navegador https://www.tandfonline.com/doi/full/10.1080/08839514.2022.2031823
+navegador https://qspace.qu.edu.qa/handle/10576/36801?show=full

@@ -279,6 +279,29 @@ def test_referencia_da_conab_na_legenda_do_preco():
     assert frase({"mes": "2026-10", "preco_saca": None}, "no Pará") == ""
 
 
+def test_referencia_regional_da_conab_mostra_a_variacao_na_semana():
+    """Cada região sai com a data e, quando há semana anterior, a variação."""
+    from datetime import datetime
+    painel = _funcoes_do_painel(nomes=("referencia_conab_regional_md", "variacao_semanal_md", "brl_md", "brl"),
+                                constantes=(), extras={"datetime": datetime})
+    frase = painel["referencia_conab_regional_md"]
+    regioes = [
+        {"regiao_imediata": "Paragominas", "preco_saca": 156.0, "fim": "2026-12-04", "variacao_saca": 10.2},
+        {"regiao_imediata": "Redenção", "preco_saca": 115.8, "fim": "2026-12-04", "variacao_saca": -6.0},
+        {"regiao_imediata": "Santarém", "preco_saca": 136.2, "fim": "2026-12-04", "variacao_saca": 0.0},
+        {"regiao_imediata": "Altamira", "preco_saca": 130.0, "fim": "2026-12-04", "variacao_saca": None},
+        {"regiao_imediata": "Marabá", "preco_saca": 132.0, "fim": "2026-12-04"},
+    ]
+    texto = frase(regioes)
+    assert "Paragominas R\\$ 156,00/sc (04/12/2026, ▲ R\\$ 10,20 na semana)" in texto
+    assert "Redenção R\\$ 115,80/sc (04/12/2026, ▼ R\\$ 6,00 na semana)" in texto
+    assert "Santarém R\\$ 136,20/sc (04/12/2026, estável na semana)" in texto
+    # Sem semana anterior (ou API antiga, sem o campo), fica só a data.
+    assert "Altamira R\\$ 130,00/sc (04/12/2026)" in texto
+    assert "Marabá R\\$ 132,00/sc (04/12/2026)" in texto
+    assert frase([]) == ""
+
+
 def test_sobre_do_painel_segue_a_portaria_em_uso(tmp_path):
     """O "Sobre" citava a Portaria SDA/MAPA nº 1.579/2026 e a safra 2026/2027
     por extenso, e a descrição da rota da API, a mesma portaria.

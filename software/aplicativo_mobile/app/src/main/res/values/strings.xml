@@ -309,6 +309,9 @@
     <string name="mercado_conab_mensal">CONAB, preço recebido pelo produtor %1$s, média de %3$s: R$ %4$s/sc</string>
     <string name="mercado_conab_regional_titulo">CONAB, preço semanal por região imediata</string>
     <string name="mercado_conab_regional_item">%1$s: R$ %2$s/sc · %3$s a %4$s</string>
+    <string name="mercado_conab_regional_subiu">" · ▲ R$ %1$s na semana"</string>
+    <string name="mercado_conab_regional_caiu">" · ▼ R$ %1$s na semana"</string>
+    <string name="mercado_conab_regional_estavel">" · estável na semana"</string>
     <string name="mercado_conab_regional_nota">Referência regional; não é cotação específica de um município.</string>
     <string name="mercado_aviso">Informação de mercado, não recomendação de compra ou venda.</string>
     <string name="pracas_titulo">Soja %1$s, cotação do dia</string>

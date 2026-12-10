@@ -98,3 +98,40 @@ def test_semanal_regional_ignora_linhas_invalidas_ou_de_outro_estado(tmp_path):
     dados = pc.semanal_regional("PA", a)
     assert len(dados) == 1
     assert dados[0]["regiao_imediata"] == "Paragominas"
+
+
+def test_semanal_regional_traz_a_variacao_sobre_a_semana_anterior(tmp_path):
+    a = tmp_path / "regional.csv"
+    a.write_text(
+        "uf,cod_ibge_regiao,regiao_imediata,inicio,fim,preco_kg,preco_saca,unidade_medida,valor_original\n"
+        "PA,150007,Paragominas,2026-11-23,2026-11-27,2.43,145.8,60 KG,2.43\n"
+        "PA,150007,Paragominas,2026-11-30,2026-12-04,2.6,156,60 KG,2.6\n"
+        "PA,150012,Redenção,2026-11-23,2026-11-27,2.03,121.8,60 KG,2.03\n"
+        "PA,150012,Redenção,2026-11-30,2026-12-04,1.93,115.8,60 KG,1.93\n"
+        "PA,150013,Santarém,2026-11-30,2026-12-04,2.27,136.2,60 KG,2.27\n",
+        encoding="utf-8")
+    dados = {x["regiao_imediata"]: x for x in pc.semanal_regional("PA", a)}
+    assert dados["Paragominas"]["variacao_saca"] == 10.2
+    assert dados["Paragominas"]["preco_anterior_saca"] == 145.8
+    assert dados["Paragominas"]["inicio_anterior"] == "2026-11-23"
+    assert dados["Redenção"]["variacao_saca"] == -6.0
+    # Só uma semana: sem variação, e a cotação continua a da semana.
+    assert dados["Santarém"]["variacao_saca"] is None
+    assert dados["Santarém"]["preco_saca"] == 136.2
+
+
+def test_semanal_regional_nao_compara_com_semana_distante(tmp_path):
+    """Comparar com um preço de dois meses antes não é "variação na semana"."""
+    a = tmp_path / "regional.csv"
+    a.write_text(
+        "uf,cod_ibge_regiao,regiao_imediata,inicio,fim,preco_kg,preco_saca,unidade_medida,valor_original\n"
+        "PA,150007,Paragominas,2026-09-28,2026-10-02,2.0,120,60 KG,2.0\n"
+        "PA,150007,Paragominas,2026-11-30,2026-12-04,2.6,156,60 KG,2.6\n"
+        "PA,150012,Redenção,2026-11-16,2026-11-20,2.03,121.8,60 KG,2.03\n"
+        "PA,150012,Redenção,2026-11-30,2026-12-04,1.93,115.8,60 KG,1.93\n",
+        encoding="utf-8")
+    dados = {x["regiao_imediata"]: x for x in pc.semanal_regional("PA", a)}
+    assert dados["Paragominas"]["variacao_saca"] is None
+    assert dados["Paragominas"]["preco_anterior_saca"] is None
+    # Uma semana pulada (feriado) ainda conta.
+    assert dados["Redenção"]["variacao_saca"] == -6.0

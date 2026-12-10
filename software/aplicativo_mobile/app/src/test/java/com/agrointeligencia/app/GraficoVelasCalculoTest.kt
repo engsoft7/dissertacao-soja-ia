@@ -116,4 +116,33 @@ class GraficoVelasCalculoTest {
         assertEquals(136.5 to 141.0, faixaVisivel(comPara, JanelaVelas(25f, 10f)))
         assertNull(faixaVisivel(emptyList(), janelaInteira(0)))
     }
+
+    @Test
+    fun linha_do_para_desligada_nao_estica_a_escala() {
+        // Pará uns R$ 7 abaixo de Chicago: com a linha, o eixo vai de 152 a 162;
+        // sem ela, só a faixa das velas, e elas ficam altas na tela.
+        val velas = (0 until 40).map { i -> vela(i, 159.0 + i * 0.05, 160.0 + i * 0.05, pa = 152.0 + i * 0.05) }
+        val j = janelaInteira(40)
+        assertEquals(152.0, faixaVisivel(velas, j)!!.first, 1e-9)
+        val soVelas = faixaVisivel(velas, j, comPara = false)!!
+        assertEquals(159.0, soVelas.first, 1e-9)
+        assertEquals(160.0 + 39 * 0.05, soVelas.second, 1e-9)
+    }
+
+    @Test
+    fun abre_nas_ultimas_velas_e_amplia_cada_uma() {
+        // Um dia de Chicago (~80 velas) abre nas últimas 40, encostado no fim.
+        val j = janelaInicial(80)
+        assertEquals(40f, j.inicio, erro)
+        assertEquals(VELAS_INICIAIS.toFloat(), j.tamanho, erro)
+        assertEquals(40..79, j.indices(80))
+        assertFalse(j.inteira(80))
+        // A vela nova do minuto seguinte continua à vista.
+        val depois = j.comVelasNovas(80, 81)
+        assertEquals(41f, depois.inicio, erro)
+        assertEquals(80, depois.indices(81).last)
+        // Período curto (pregão abrindo, 6 meses em semanas) mostra tudo.
+        assertEquals(janelaInteira(26), janelaInicial(26))
+        assertTrue(janelaInicial(VELAS_INICIAIS).inteira(VELAS_INICIAIS))
+    }
 }

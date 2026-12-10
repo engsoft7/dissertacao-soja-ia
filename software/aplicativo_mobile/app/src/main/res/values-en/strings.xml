@@ -330,6 +330,7 @@
     <string name="velas_alta">Closed above the open</string>
     <string name="velas_baixa">Closed below</string>
     <string name="velas_para">Pará estimated (Chicago + month\'s basis)</string>
+    <string name="velas_linha_para">Pará line</string>
     <string name="velas_medias">Moving averages</string>
     <string name="velas_media">%1$d-candle average: %2$s</string>
     <string name="velas_legenda_media">%1$d-candle moving average</string>

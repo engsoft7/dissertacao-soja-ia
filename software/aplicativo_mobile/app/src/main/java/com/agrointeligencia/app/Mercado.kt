@@ -478,6 +478,7 @@ fun GraficoMensalPara(meses: List<MesPara>, fonte: String, isDark: Boolean) {
 
 /** Chave, em AgroAppCache, da escolha de mostrar as médias móveis no gráfico de velas. */
 internal const val PREF_MEDIAS_MOVEIS = "mercado_medias_moveis"
+internal const val PREF_LINHA_PARA = "mercado_linha_para"
 
 /**
  * Gráfico de velas de Chicago em reais, como nas ferramentas de bolsa: dois
@@ -487,6 +488,7 @@ internal const val PREF_MEDIAS_MOVEIS = "mercado_medias_moveis"
  * móveis de 9 e de 21 velas se ligam por um botão, e a escolha fica guardada.
  * As contas estão em GraficoVelasCalculo.kt.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GraficoVelas(velas: List<Vela>, isDark: Boolean, periodo: String) {
     if (velas.isEmpty()) return
@@ -503,22 +505,25 @@ fun GraficoVelas(velas: List<Vela>, isDark: Boolean, periodo: String) {
     val corCruz = MaterialTheme.colorScheme.onSurface
     val corFundoCruz = MaterialTheme.colorScheme.inverseSurface
     val corTextoCruz = MaterialTheme.colorScheme.inverseOnSurface
-    // A linha do Pará entra na escala: com base positiva ela fica acima das
-    // velas e sairia do quadro.
-    val comPara = velas.any { it.pa != null }
+    // A linha do Pará fica desligada ao abrir: ela entra na escala (senão
+    // sairia do quadro), e a base de uns R$ 7 esticava o eixo e achatava as
+    // velas. O valor estimado já aparece no quadro azul acima; o botão a liga.
+    val temPara = velas.any { it.pa != null }
     val cPara = corPara(isDark)
     val total = velas.size
     val velasAtuais by rememberUpdatedState(velas)
 
     val prefs = remember { context.getSharedPreferences("AgroAppCache", Context.MODE_PRIVATE) }
     var medias by remember { mutableStateOf(prefs.getBoolean(PREF_MEDIAS_MOVEIS, false)) }
+    var linhaPara by remember { mutableStateOf(prefs.getBoolean(PREF_LINHA_PARA, false)) }
+    val comPara = temPara && linhaPara
     val curta = remember(velas) { mediaMovel(velas.map { it.c }, MEDIA_CURTA) }
     val longa = remember(velas) { mediaMovel(velas.map { it.c }, MEDIA_LONGA) }
 
     // A parte do período na tela, com o número de velas a que ela se refere:
-    // trocar de período volta ao período inteiro, e a vela nova de cada
-    // atualização mantém quem olhava o fim olhando o fim (comVelasNovas).
-    var estadoJanela by remember(periodo) { mutableStateOf(janelaInteira(total) to total) }
+    // trocar de período volta às últimas velas (janelaInicial), e a vela nova
+    // de cada atualização mantém quem olhava o fim olhando o fim (comVelasNovas).
+    var estadoJanela by remember(periodo) { mutableStateOf(janelaInicial(total) to total) }
     fun janelaAtual(): JanelaVelas =
         estadoJanela.let { (j, t) -> if (t == total) j else j.comVelasNovas(t, total) }.ajustada(total)
     fun mudaJanela(nova: JanelaVelas) { estadoJanela = nova.ajustada(total) to total }
@@ -532,7 +537,7 @@ fun GraficoVelas(velas: List<Vela>, isDark: Boolean, periodo: String) {
     val indiceTocado = tocada?.let { t -> velas.indexOfFirst { it.t == t } }?.takeIf { it >= 0 }
 
     val linhas = if (medias) listOf(curta, longa) else emptyList()
-    val (minDado, maxDado) = faixaVisivel(velas, janela, linhas) ?: (velas.minOf { it.l } to velas.maxOf { it.h })
+    val (minDado, maxDado) = faixaVisivel(velas, janela, linhas, comPara) ?: (velas.minOf { it.l } to velas.maxOf { it.h })
     val (minEixo, maxEixo) = faixaDoEixo(minDado, maxDado)
     val marcas = eixoRedondo(minEixo, maxEixo)
     val minP = marcas.first()
@@ -597,7 +602,7 @@ fun GraficoVelas(velas: List<Vela>, isDark: Boolean, periodo: String) {
     )
 
     Canvas(
-        modifier = Modifier.fillMaxWidth().height(240.dp).padding(top = 6.dp, bottom = 6.dp)
+        modifier = Modifier.fillMaxWidth().height(320.dp).padding(top = 6.dp, bottom = 6.dp)
             .semantics {
                 contentDescription = descricao
                 estadoZoom?.let { stateDescription = it }
@@ -652,7 +657,9 @@ fun GraficoVelas(velas: List<Vela>, isDark: Boolean, periodo: String) {
         fun x(i: Int) = padX + (i - janela.inicio + 0.5f) * passo
         // Com poucas velas (o pregão noturno acabou de abrir, ou o zoom no
         // máximo), cada uma ocuparia a largura do gráfico; o corpo tem largura máxima.
-        val corpo = (passo * 0.6f).coerceIn(1f, 14.dp.toPx())
+        val corpo = (passo * 0.7f).coerceIn(1.5.dp.toPx().coerceAtMost(passo * 0.9f), 18.dp.toPx())
+        // Pavio mais grosso nas velas largas, sem passar do corpo nas finas.
+        val pavio = (corpo / 6f).coerceIn(1.dp.toPx(), 2.dp.toPx()).coerceAtMost(corpo)
         fun y(p: Double) = (h - ((p - minP) / faixa * h)).toFloat()
         val paint = Paint().apply { color = corTexto.toArgb(); textSize = 11.sp.toPx(); isAntiAlias = true }
         val yUltima = y(ultima.c)
@@ -678,7 +685,7 @@ fun GraficoVelas(velas: List<Vela>, isDark: Boolean, periodo: String) {
             for (i in desenho) {
                 val v = velas[i]
                 val cor = if (v.c >= v.o) alta else baixa
-                drawLine(color = cor, start = Offset(x(i), y(v.h)), end = Offset(x(i), y(v.l)), strokeWidth = 1.dp.toPx())
+                drawLine(color = cor, start = Offset(x(i), y(v.h)), end = Offset(x(i), y(v.l)), strokeWidth = pavio)
                 val topo = y(maxOf(v.o, v.c))
                 val base = y(minOf(v.o, v.c))
                 drawRect(color = cor, topLeft = Offset(x(i) - corpo / 2, topo),
@@ -732,13 +739,20 @@ fun GraficoVelas(velas: List<Vela>, isDark: Boolean, periodo: String) {
         }
     }
 
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(
             selected = medias,
             onClick = { medias = !medias; prefs.edit().putBoolean(PREF_MEDIAS_MOVEIS, medias).apply() },
             label = { Text(stringResource(R.string.velas_medias)) },
             leadingIcon = { Icon(Icons.Filled.Timeline, contentDescription = null, modifier = Modifier.size(18.dp)) }
         )
+        if (temPara) {
+            FilterChip(
+                selected = linhaPara,
+                onClick = { linhaPara = !linhaPara; prefs.edit().putBoolean(PREF_LINHA_PARA, linhaPara).apply() },
+                label = { Text(stringResource(R.string.velas_linha_para)) },
+            )
+        }
         if (!janela.inteira(total)) {
             AssistChip(
                 onClick = { mudaJanela(janelaInteira(total)); tocada = null },

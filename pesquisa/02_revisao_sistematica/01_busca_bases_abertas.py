@@ -1,6 +1,7 @@
 # ==========================================================================
 #  REVISÃO SISTEMÁTICA DA LITERATURA — EXECUÇÃO REAL
-#  Bases abertas: OpenAlex, Crossref, Semantic Scholar, arXiv
+#  Bases abertas: OpenAlex, Crossref e Semantic Scholar
+#  A execução de 9/7/2026, que gerou o fluxograma do artigo, está em busca_2026-07-09/
 #  Gera: números reais do PRISMA + planilha de triagem para você ler
 #  Rode no Google Colab.
 # ==========================================================================

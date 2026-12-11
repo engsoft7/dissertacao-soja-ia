@@ -27,7 +27,7 @@ jobs:
       - name: Instalar dependências
         run: python -m pip install --disable-pip-version-check pandas
       - name: Verificar sintaxe dos scripts Python alterados
-        run: python -m py_compile pesquisa/02_revisao_sistematica/01_busca_bases_abertas.py pesquisa/02_revisao_sistematica/03_codifica_estudos.py pesquisa/02_revisao_sistematica/04_confere_anos_crossref.py pesquisa/02_revisao_sistematica/05_valida_rastreabilidade.py pesquisa/05_artigo/gera_carta_cea.py pesquisa/05_artigo/gera_manuscrito_cea.py pesquisa/07_referencias/confere_obras_classicas.py pesquisa/02_revisao_sistematica/revisao_dez2026/codifica_dez2026.py pesquisa/02_revisao_sistematica/revisao_dez2026/concordancia_selecao.py pesquisa/02_revisao_sistematica/revisao_dez2026/leitura_integral_48.py
+        run: python -m py_compile pesquisa/02_revisao_sistematica/01_busca_bases_abertas.py pesquisa/02_revisao_sistematica/03_codifica_estudos.py pesquisa/02_revisao_sistematica/04_confere_anos_crossref.py pesquisa/02_revisao_sistematica/05_valida_rastreabilidade.py pesquisa/05_artigo/gera_carta_cea.py pesquisa/05_artigo/gera_manuscrito_cea.py pesquisa/07_referencias/confere_obras_classicas.py pesquisa/02_revisao_sistematica/revisao_dez2026/codifica_dez2026.py pesquisa/02_revisao_sistematica/revisao_dez2026/concordancia_selecao.py pesquisa/02_revisao_sistematica/revisao_dez2026/leitura_integral_48.py pesquisa/02_revisao_sistematica/revisao_dez2026/tabela1_e_geografia.py pesquisa/02_revisao_sistematica/busca_2026-07-09/confere_busca.py
       - name: Recalcular e validar indicadores rastreáveis
         run: python pesquisa/02_revisao_sistematica/05_valida_rastreabilidade.py
       - name: Recalcular a revisão de dezembro de 2026 (artigo do NDAE) e conferir a tabela versionada
@@ -38,6 +38,10 @@ jobs:
         run: python pesquisa/02_revisao_sistematica/revisao_dez2026/concordancia_selecao.py
       - name: Recalcular as medidas da leitura integral dos 48
         run: python pesquisa/02_revisao_sistematica/revisao_dez2026/leitura_integral_48.py
+      - name: Recalcular a Tabela 1, a Figura 3 e a cobertura geográfica
+        run: python pesquisa/02_revisao_sistematica/revisao_dez2026/tabela1_e_geografia.py
+      - name: Conferir o fluxograma PRISMA com os arquivos da busca de 9 de julho de 2026
+        run: python pesquisa/02_revisao_sistematica/busca_2026-07-09/confere_busca.py
       - name: Publicar tabela recalculada
         uses: actions/upload-artifact@v7
         with:

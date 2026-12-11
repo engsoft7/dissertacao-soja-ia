@@ -1,0 +1,20 @@
+{
+  "identificacao": 4000,
+  "duplicatas_removidas": 1278,
+  "triados": 2722,
+  "excluidos_triagem": 1540,
+  "elegiveis_leitura_integral": 1182,
+  "incluidos": "preencher apos leitura",
+  "por_base": {
+    "OpenAlex": 1694,
+    "Crossref": 1028
+  },
+  "periodo": "2015-2025",
+  "queries": [
+    "(\"machine learning\" OR \"deep learning\") AND (\"yield prediction\" OR \"yield forecasting\") AND (soybean OR crop)",
+    "\"crop yield prediction\" AND \"machine learning\"",
+    "\"soybean yield\" AND (\"machine learning\" OR \"artificial intelligence\")",
+    "\"yield forecasting\" AND (\"random forest\" OR \"neural network\" OR \"XGBoost\")"
+  ],
+  "data_da_busca": "2026-07-09"
+}
